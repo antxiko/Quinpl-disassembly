@@ -1,0 +1,6 @@
+0x9672  # saltado por los `jr` de b02:9660/9670: depuracion, escribe el puntero del mapa en hexadecimal
+0x8001  # sigue a la instruccion partida b15:7FFE-b02:8000 (ld de,0010h), con el banco 0x15 en 0x6000
+0x875A  # `ret` suelto sin llamar (ni puntero en la ROM)
+0x8902  # `ret` suelto sin llamar
+0x938A  # sin llamar: `ld a,(E012)` y sigue en tabla_byte
+0x9394  # sin llamar: `ld a,(E015)` y sigue en tabla_palabra

@@ -1,0 +1,11 @@
+# Banco 0x07: datos. Los dibujos de los sprites.
+D 0x6000 0x6200 sprites_comunes Los dibujos comunes de sprites (512 bytes) a la VRAM 0xF000 (b0:520F)
+F 0x6000 16
+D 0x6200 0x6500 sprites_trajes Los del jugador con cada traje: 0x6200/0x6380 (0), 0x6280/0x6400 (1), 0x6300/0x6480 (2), a 0xF200 y 0xF280
+F 0x6200 16
+D 0x6500 0x65C0 sprites_colores Los colores de 64 lineas de sprites (b0:5332)
+F 0x6500 16
+D 0x65C0 0x6680 sprites_otros Mas dibujos: 0x65C0 (96 bytes a 0xF3A0) y 0x6640 (32 bytes a 0xF380)
+F 0x65C0 16
+D 0x6680 0x8000 sprites_enemigos Las piezas de dibujos de los enemigos (256 bytes; 512 las 0x0B y 0x0C), segun b0:5442
+F 0x6680 16

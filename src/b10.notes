@@ -1,0 +1,9 @@
+# Banco 0x10: datos. Mapas de las fases 1-10, el dibujo del titulo y las cuatro demos.
+D 0x6000 0x6080 mapas_10_piezas Punteros a los guiones de piezas (b02:9491); el primero es tambien el del dibujo del titulo (b0:41AE)
+F 0x6000 w8
+D 0x6080 0x60A8 mapas_10_fases Los tramos de cada fase: cuatro numeros de guion (0 = no hay mas) (b02:9439)
+F 0x6080 4
+D 0x60A8 0x7800 mapas_10_guiones Los guiones de piezas de las fases y del titulo (b02:94AC), con sus objetos (b02:973A) y enemigos (b02:9786)
+D 0x7800 0x8000 demos Las pulsaciones grabadas de las cuatro demos (fases 1, 15, 24 y 38): 512 bytes cada una, un byte cada 16 cuadros (palanca y botones, b0:5781)
+F 0x7800 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

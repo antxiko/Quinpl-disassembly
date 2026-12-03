@@ -1,0 +1,6 @@
+# Banco 0x17: datos. Mapas de las fases 41-50 y de la 52 (0x33).
+D 0x6000 0x6080 mapas_17_piezas Punteros a los guiones de piezas
+F 0x6000 w8
+D 0x6080 0x60A8 mapas_17_fases Los tramos de cada fase
+F 0x6080 4
+D 0x60A8 0x8000 mapas_17_guiones Los guiones de piezas, objetos y enemigos

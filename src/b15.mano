@@ -1,0 +1,201 @@
+# Banco 0x15: el de los jefes, en 0x6000 (b03:A147). Tambien lo pone el sonido en 0x8000 para leer datos.
+D 0x6000 0x70E0 jefes_datos Datos del banco: los que lee el motor de sonido con el banco en 0x8000 (b14) y los de los jefes
+B 0x70E0 ===== Los jefes =====
+L 0x70E0 pieza_fuera Borra la pieza IY (16 bytes) y quita su sprite
+L 0x70E5 pieza_fuera_bucle Bucle
+L 0x710F cosas_a_cero Las 16 cosas de 0xE7A0 a cero y sus sprites fuera
+L 0x7114 cosas_a_cero_bucle Bucle
+L 0x7121 cosas_fuera Sprites fuera
+L 0x7127 jefe_a Jefes de tipo 1, 3 y 4 (b03:A17F): estado 0 nace abajo a la derecha (Y 0x9F, X 0xC0) con sus piezas
+L 0x7164 jefe_a_4 El 4 con +9 = 2
+L 0x7170 jefe_a_anda Estado 1: anda de lado (b15:7893), se vuelve hacia el jugador cada 0x20-0x3F cuadros; si toca al jugador, muere
+L 0x71A3 jefe_a_gira Al acabarse la cuenta, estado 2 y mira hacia el jugador (el del turno)
+L 0x71BC jefe_a_mira Hacia donde esta el jugador
+L 0x71C8 jefe_a_izq A la izquierda
+L 0x71CC jefe_a_cuenta Cuenta nueva al azar
+L 0x71D5 jefe_a_toca Paso de la animacion y choque con los jugadores (b15:721C, b15:722D)
+L 0x71F5 jefe_mata El jugador muere (0xE61B)
+L 0x71FD jefe_a_toca_j1 Con el jugador 1
+L 0x7211 jefe_a_sigue Sigue
+L 0x721C cerca_y Cy si la Y de A esta de 8 a 0x27 puntos por debajo del jefe
+L 0x722B lejos_jefe A = 0, NC
+L 0x722D cerca_x Cy si la X de A esta a menos de 8 puntos del jefe
+L 0x723C jefe_a_ataca Estado 2: ataca soltando piezas (b15:74E6, tipos 0x18 y 0x19)
+L 0x7266 jefe_a_suelta_19 Una pieza 0x19
+L 0x726B jefe_a_suelta_18 Una pieza 0x18
+L 0x7273 jefe_a_golpes Algun tiro le da? (b15:728F)
+L 0x727B jefe_a_golpes_bucle Los seis tiros
+L 0x728F jefe_golpe El tiro IX le da al jefe IY segun su forma (tipos 1 y 3 con su caja)
+L 0x72B9 jefe_golpe_abajo Solo los tiros que suben
+L 0x72C9 jefe_golpe_3 La caja del 3
+L 0x72E2 jefe_golpe_1 La caja del 1
+L 0x72F5 jefe_golpe_x En X
+L 0x7304 jefe_golpe_frente Desde delante (direccion distinta) y volando: le da
+L 0x7314 jefe_golpe_si El tiro rebota (0x16); Cy
+L 0x731E jefe_golpe_pierde El tiro se pierde
+L 0x7326 jefe_golpe_no NC
+L 0x7328 jefe_golpe_x2 En X por el otro lado
+L 0x7337 jefe_golpe_pierde_2 Se pierde
+L 0x7339 jefe_herido Herido: un golpe mas (+0x0F), sonido 9, estado 4 (16 cuadros)
+L 0x7352 jefe_a_espera Estado 3: espera
+L 0x7365 jefe_a_espera_cuenta Cuenta y vuelve a andar; el 2, con una pausa al azar
+L 0x7382 jefe_a_pausa Guarda
+L 0x7387 jefe_a_herido Estado 4: parpadea siete pasos (b15:7401, 7409, 7411 segun el tipo); al cuarto golpe, vencido
+L 0x73AC jefe_a_herido_dibujos Los dibujos del parpadeo
+L 0x73C0 jefe_a_herido_pon Guarda
+L 0x73C9 jefe_a_dibujo El dibujo segun tipo y direccion (b15:7419-745F)
+L 0x73DC jefe_a_dibujo_4 El 4
+L 0x73DE jefe_a_dibujo_1 El 1
+L 0x73F1 jefe_a_dibujo_pon Pinta
+L 0x73F3 jefe_a_dibujo_3 El 3
+D 0x7401 0x746F jefe_a_dibujos Las tablas de dibujos del jefe: parpadeo (7401, 7409, 7411) y por tipo y direccion (7419-745F)
+L 0x746F jefe_piezas_sprites Los cuatro sprites del jefe (+0, +0x10, +0x40, +0x50) con sus dibujos
+L 0x74C1 jefe_piezas_x La X de las piezas de abajo
+L 0x74D7 jefe_piezas_dibujo El dibujo de las de abajo
+L 0x74E6 suelta_pieza Una cosa de tipo L en 0xE7A0 en el sitio y direccion del jefe
+L 0x74F8 suelta_busca Busca hueco libre
+L 0x750A suelta_pon La pone
+L 0x7520 jefe_b Jefe de tipo 2 (b03:A17F): nace abajo (Y 0xAF, X 0xC0)
+L 0x7526 jefe_b_nace Nace
+L 0x754C jefe_b_anda Estado 1: anda y salta hacia el jugador; suelta piezas 0x1C cada 20 pasos
+L 0x7570 jefe_b_mira Hacia el jugador
+L 0x757E jefe_b_direccion Su direccion
+L 0x7584 jefe_b_suelta Cada 20 pasos una pieza 0x1C
+L 0x7594 jefe_b_salta A saltar: 0x60 cuadros
+L 0x759E jefe_b_salto Estado 2: salta
+L 0x75B8 jefe_b_vuelve Da la vuelta
+L 0x75C9 jefe_b_herido Estado 3: herido
+L 0x75EB jefe_b_parpadeo Parpadeo
+L 0x7600 jefe_b_golpes Algun tiro le da? (b15:7626)
+L 0x7608 jefe_b_golpes_bucle Los seis
+L 0x761A jefe_b_herido_ya Herido: estado 3, 128 cuadros
+L 0x7626 jefe_b_golpe El tiro IX le da
+L 0x765C jefe_b_golpe_si Rebota, Cy
+L 0x7666 jefe_b_golpe_pierde Se pierde
+L 0x766E jefe_b_golpe_no NC
+L 0x7670 jefe_b_golpe_x En X
+L 0x768E jefe_b_dibujo El dibujo (paso de 0xE642)
+L 0x769E jefe_b_dibujo_dir Segun la direccion (b15:76E4, 76EC)
+L 0x76AA jefe_b_dibujo_pon Pinta
+D 0x76E4 0x76F4 jefe_b_dibujos Los dibujos del jefe 2 por direccion
+L 0x76F4 jefe_c Jefe de tipo 5 (b03:A17F)
+L 0x76FD jefe_c_vuela Estado 1: vuela en curva (b15:7847)
+L 0x7710 jefe_c_curva Al acabar la curva, hacia el jugador
+L 0x7727 jefe_c_mira Direccion
+L 0x7733 jefe_c_izq Izquierda
+L 0x7737 jefe_c_cuenta Cuenta al azar
+L 0x774F jefe_c_paso Paso de la curva
+L 0x7755 jefe_c_y Y + la curva
+L 0x7772 jefe_c_ataca Estado 2: ataca
+L 0x779D jefe_c_golpes Golpes de los tiros
+L 0x77A5 jefe_c_golpes_bucle Los seis
+L 0x77B3 jefe_c_curva_2 La otra curva (b15:7867)
+L 0x77BD jefe_c_dibujo Dibujo
+L 0x77C0 jefe_c_herido Herido
+L 0x77CB jefe_c_golpe El tiro IX le da (los que suben no)
+L 0x77D9 jefe_c_golpe_y En Y
+L 0x77EA jefe_c_golpe_x En X
+L 0x77FB jefe_c_golpe_si Volando: rebota (Cy); clavado: se pierde
+L 0x780C jefe_c_rebota Rebota
+L 0x7816 jefe_c_baja Estado 3: baja hasta 0xAF
+L 0x7820 jefe_c_herido_cuenta Cuenta
+D 0x7847 0x7893 jefe_c_curvas Las curvas del jefe 5
+L 0x7893 jefe_bordes De lado un punto; en los bordes (0x10, 0xDF) da la vuelta; Cy si ha llegado
+L 0x789D jefe_bordes_mira Mira los bordes
+L 0x78AE jefe_borde_izq El de la izquierda
+L 0x78B8 jefe_borde_der El de la derecha
+L 0x78C2 toca_jefe_grande Choque con los jugadores con la caja grande (8 puntos a cada lado)
+L 0x78CA toca_jefe Con la caja pequena
+L 0x78D0 toca_jefe_mira El jugador del turno
+L 0x78E2 toca_jefe_caja Dentro de la caja: muere
+L 0x78F3 jefe_mata_jugador El jugador muere (0xE61B)
+B 0x78F9 ===== Las piezas que sueltan los jefes =====
+L 0x7A1A pieza_x Y de lado: 1 o 2 puntos (cada 4 pasos)
+L 0x7A2E pieza_x_paso Paso
+L 0x7A37 pieza_x_2 2 puntos
+L 0x7A43 pieza_x_1 1 punto
+L 0x7A4D pieza_x_pon Guarda; fuera de los bordes se borra
+L 0x7A5C pieza_fuera_2 Se borra
+L 0x7A5F pieza_choques La 0x1B se puede romper con los tiros; las demas matan al tocar
+L 0x7A6E pieza_choques_bucle Los seis tiros
+L 0x7A80 pieza_choques_fin Fin
+L 0x7A86 pieza_tiro El tiro IX
+L 0x7A8D pieza_tiro_y En Y
+L 0x7A9E pieza_tiro_x En X
+L 0x7AAF pieza_tiro_vuela Solo volando
+L 0x7AB8 pieza_rota El tiro rebota, sonido 5, 0xE240
+L 0x7ACE pieza_mata La caja: 0x0A/0xF6 la 0x1B, 0x04/0xFC las demas
+L 0x7ADA pieza_mata_caja Caja pequena
+L 0x7ADD pieza_mata_j1 El jugador 1
+L 0x7AEA pieza_mata_x En X
+L 0x7AF7 pieza_mata_si Muere
+L 0x7AFA pieza_mata_j2 El jugador 2
+L 0x7B06 pieza_mata_x2 En X
+L 0x7B12 pieza_mata_si2 Muere
+D 0x7B15 0x7B96 piezas_curvas Las curvas de las piezas (b15:7B15, 7B26, 7B36, 7B46, 7B66)
+B 0x7B96 ===== El ultimo jefe y el final =====
+L 0x7B96 jefe_final Jefe de tipo 6 (la fase 0x33): estados 0-9, con los textos del final (b02:82DE, b02:83B3) y la musica 0x0C
+L 0x7BD6 jefe_final_1 Estado 1
+L 0x7BEF jefe_final_x Se mueve de lado
+L 0x7C06 jefe_final_cuenta Cuenta al azar
+L 0x7C21 jefe_final_paso Paso
+L 0x7C36 jefe_final_2 Estado 2
+L 0x7C4A jefe_final_2b Sigue
+L 0x7C4F jefe_final_3 Estado 3: sube hasta 0x30
+L 0x7C61 jefe_final_sube Sube
+L 0x7C67 jefe_final_4 Estado 4: el texto letra a letra (b0:4A81)
+L 0x7C7F jefe_final_texto Guarda casilla y texto
+L 0x7C95 jefe_final_texto_2 El de b02:82DE
+L 0x7C9D jefe_final_letra Una letra
+L 0x7CB9 jefe_final_5 Estado 5
+L 0x7CD5 jefe_final_musica Silencio, musica 0x0C, 0xE240 = 9
+L 0x7CE5 jefe_final_6 Estado 6: el texto de b02:83B3
+L 0x7D17 jefe_final_7 Estado 7
+L 0x7D3C jefe_final_8 Estado 8: parpadeo (b02:81D8)
+L 0x7D64 jefe_final_9 Estado 9
+L 0x7DE6 jefe_final_dibujo Dibujo en la casilla 0x016E
+L 0x7DF2 jefe_final_cosas Las cosas del final
+L 0x7E02 jefe_final_cosa Una
+L 0x70EF jefe_vencido El jefe vencido: las cosas de 0xE7A0 a cero (b15:710F) y en su sitio la explosion (una cosa 0x1E, b15:7F5A)
+L 0x78F9 pieza_1b Pieza 0x1B (b03:A0BC): cae con su curva (b15:7B46); con 0xE240 en 8 o mas, se borra
+L 0x7914 pieza_1b_pon Guarda
+L 0x7917 pieza_1b_cae Cae
+L 0x793A pieza_1b_baja 4 puntos
+L 0x7944 pieza_1b_curva La curva
+L 0x7953 pieza_1b_dibujo Dibujo 0xE0 + paso
+L 0x7965 pieza_1a Pieza 0x1A: sube y baja (b15:7B66)
+L 0x7979 pieza_1a_paso Paso
+L 0x7987 pieza_1a_curva La curva
+L 0x7997 pieza_18 Piezas 0x18, 0x19 y 0x1C: dibujo 0x70 y su vuelo
+L 0x799D pieza_18_nace Nace
+L 0x79B5 pieza_18_vuela Vuela
+L 0x79DB pieza_18_3 3 puntos
+L 0x79DF pieza_18_curva De b15:7B15
+L 0x79E5 pieza_18_y Y + A
+L 0x79EE pieza_18_otra Las otras curvas (b15:7B26, 7B36)
+L 0x7A08 pieza_18_paso Paso
+L 0x7A0D pieza_18_y2 Y + la curva
+L 0x7E0C jefe_final_colores Colores de las cosas del final
+L 0x7E1E jefe_final_10 Estado 0x0A
+L 0x7E43 jefe_final_11 Estado 0x0B: espera a que los jugadores bajen (Y 0xA8)
+L 0x7E6A jefe_final_j2 El jugador 2
+L 0x7E94 jefe_final_texto_3 El texto de b02:839D
+L 0x7EA4 jefe_final_texto_4 El texto de b02:8359
+L 0x7EB4 jefe_final_12 Ultimo estado: texto letra a letra
+L 0x7EC8 jefe_final_texto_5 El de b02:83B3
+L 0x7ED5 jefe_final_dibuja Al dibujo
+L 0x7ED7 jefe_final_salta Con 0xE240 en 8 o mas, estado 3
+L 0x7EE2 jefe_final_sprite El dibujo del jefe final (b15:7F48 o 7F51 el 7)
+L 0x7EE8 jefe_final_sprite_tabla La tabla
+L 0x7EF5 jefe_final_sprite_pon Pinta
+D 0x7F48 0x7F5A jefe_final_dibujos Los dibujos del jefe final (3 bytes por paso)
+B 0x7F5A ===== La explosion del jefe =====
+L 0x7F5A explosion_jefe Cosa 0x1E: 16 trozos desde el centro del jefe, cada uno con su modo de movimiento (b02:801E); a los 0x90 cuadros, fase superada
+L 0x7F6A explosion_trozo Cada trozo en el sitio del jefe
+L 0x7FAD explosion_mueve Los 16 trozos se mueven (b02:801E) y parpadean
+L 0x7FC3 explosion_parpadeo Pasado el cuadro 0x14, uno si y uno no
+L 0x7FCC explosion_pos Posicion
+L 0x7FD4 explosion_pos_2 La otra
+L 0x7FDA explosion_sprite Su sprite; fuera de la pantalla se apaga
+L 0x7FF6 explosion_trozo_fuera Fuera (Y 0xEC); sigue en b02:8000 (la instruccion de 7FFE esta partida)
+D 0x7FFE 0x8000 instruccion_partida_b15 Los dos primeros bytes de `ld de,0010h` (11 10): el 00 es el primer byte del banco 2 (b02:8000)

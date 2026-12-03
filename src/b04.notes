@@ -1,0 +1,4 @@
+# Banco 0x04: datos. Puntos en crudo (SCREEN 5, 4 bits por punto) de 256 x 64: las letras del juego.
+D 0x6000 0x8000 letras_40 256 x 64 puntos que el titulo copia con HMMC a la pagina 3 de la VRAM, Y 0x40-0x7F (b0:501D): letras de los tableros
+F 0x6000 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

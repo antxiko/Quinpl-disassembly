@@ -1,0 +1,3 @@
+0xA002  # sigue a la instruccion partida b02:9FFF-b03:A001 (ld a,(iy+3))
+0xAE4F  # `ret` suelto sin llamar (ni puntero en la ROM)
+0xB7D4  # `ret` suelto sin llamar

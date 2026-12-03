@@ -1,0 +1,4 @@
+# Banco 0x05: datos. Puntos en crudo de 256 x 64: mas letras del juego.
+D 0x6000 0x8000 letras_80 256 x 64 puntos a la pagina 3, Y 0x80-0xBF (b0:502E): letras de los tableros
+F 0x6000 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

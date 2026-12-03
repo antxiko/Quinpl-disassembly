@@ -1,0 +1,69 @@
+# Banco 0x01: el de casa en 0x6000. Los mapas de las fases de bonificacion y de la fase 0x32, y la presentacion de Bit2.
+D 0x6000 0x7600 mapas_bonificacion Los mapas de las fases de bonificacion (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000), tramos de cada fase (0x6080) y los guiones (b02:93F8)
+B 0x7600 ===== La presentacion de Bit2 =====
+L 0x7600 presentacion El logotipo de Bit2 en SCREEN 2 con cuatro sprites que vuelan 128 pasos; un boton (A del jugador 1) la salta
+C 0x7606 fondo y borde 0, tinta 0xFF
+C 0x7617 SCREEN 2 (CHGMOD con A = 2)
+C 0x761F paleta 0x0F
+C 0x7624 VRAM 0x0000-0x7FFF a 0
+C 0x762E R#1 bit 1: sprites de 16 x 16
+C 0x763C los patrones del logotipo (b01:7CE0, 0x190 bytes) en los tres tercios
+C 0x7660 y sus colores (b01:7E70) en los tres tercios
+C 0x7684 los patrones de los sprites (b01:7849, 128 bytes) a VRAM 0x3800
+C 0x7690 los cuatro sprites de 0xE700: Y 0xE0, X 0, dibujos 0, 4, 8, 0x0C, colores 0x0A, 0x0B, 0x0F, 4
+C 0x76D3 el logotipo en la tabla de nombres: 11 filas de 12 (b01:77C5) desde la casilla 0x18EA
+C 0x76F0 H.TIMI = jp 560A: los mandos en cada cuadro mientras dura
+C 0x7710 MSX2 (0x002D): R#8 sin el bit 1 (sprites encendidos)
+L 0x7724 presentacion_vuela Cada 3 cuadros, los cuatro sprites se mueven lo que diga el camino (b01:78E9, 128 pasos de Y, X)
+C 0x777B al acabar, los dibujos del final y 128 cuadros de espera
+L 0x778B presentacion_espera Espera 128 cuadros o el boton
+L 0x779B presentacion_fin H.TIMI = `ret` otra vez
+L 0x77A2 sprites_presentacion Los cuatro sprites de 0xE700 a la tabla de 0xE680 (4 bytes cada uno)
+L 0x77B8 sprites_a_1b00 Los atributos a la VRAM 0x1B00 (la de SCREEN 2)
+D 0x77C5 0x7849 logotipo_nombres El logotipo: 11 filas de 12 nombres de patron
+F 0x77C5 12
+D 0x7849 0x78C9 presentacion_sprites Los dibujos de los sprites de la presentacion (4 x 32 bytes)
+F 0x7849 16
+D 0x78C9 0x79E9 camino_presentacion El camino de los sprites: pasos (Y, X con signo) desde b01:78E9 + 2 * (+6); el +6 empieza en negativo, asi que se lee desde 0x78C9 (work/cob.json)
+F 0x78C9 2
+D 0x79E9 0x7CE0 sin_lectores_b01 Bytes que no lee la presentacion (carga desde 0x7CE0) ni se leen en la cobertura de work/cob.json
+D 0x7CE0 0x7E70 logotipo_patrones Los patrones del logotipo (50 de 8 bytes)
+F 0x7CE0 8
+D 0x7E70 0x8000 logotipo_colores Sus colores (50 de 8 bytes) y lo que sobra hasta el final del banco
+F 0x7E70 8
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x7600 boton_a: A = 0xE600
+C 0x7603 presentacion_fin: H.TIMI = `ret` otra vez
+C 0x7607 0xF3EA BAKCLR
+C 0x760a 0xF3EB BDRCLR
+C 0x7611 0xF3E9 FORCLR
+C 0x7621 pon_paleta: Paleta A de la tabla de b0
+C 0x7633 0xF3E0 RG1SAV
+C 0x76d0 sprites_presentacion: Los cuatro sprites de 0xE700 a la tabla de 0xE680
+C 0x76f2 0xE017 la interrupcion mueve la partida
+C 0x76fd 0xFD9F H.TIMI
+C 0x7704 boton_a: A = 0xE600
+C 0x7707 presentacion_fin: H.TIMI = `ret` otra vez
+C 0x770a boton_a: A = 0xE600
+C 0x770d presentacion_fin: H.TIMI = `ret` otra vez
+C 0x7716 0xFFE7 RG8SAV
+C 0x771b 0xFFE7 RG8SAV
+C 0x7724 sprites_presentacion: Los cuatro sprites de 0xE700 a la tabla de 0xE680
+C 0x7727 sprites_a_1b00: Los atributos a la VRAM 0x1B00
+C 0x772a boton_a: A = 0xE600
+C 0x772d presentacion_fin: H.TIMI = `ret` otra vez
+C 0x7730 0xE640 contador de cuadros 0
+C 0x7738 0xE640 contador de cuadros 0
+C 0x7745 HL + A
+C 0x7748 acarreo
+C 0x776b sprites_presentacion: Los cuatro sprites de 0xE700 a la tabla de 0xE680
+C 0x776e sprites_a_1b00: Los atributos a la VRAM 0x1B00
+C 0x7788 0xE640 contador de cuadros 0
+C 0x778b boton_a: A = 0xE600
+C 0x778e presentacion_fin: H.TIMI = `ret` otra vez
+C 0x7791 0xE640 contador de cuadros 0
+C 0x7798 presentacion_fin: H.TIMI = `ret` otra vez
+C 0x779e 0xFD9F H.TIMI
+C 0x77a2 0xE700 objetos-sprite (32 x 16 bytes)
+C 0x77a5 0xE680 atributos de los sprites
+C 0x77b8 0xE680 atributos de los sprites

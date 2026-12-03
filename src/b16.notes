@@ -1,0 +1,6 @@
+# Banco 0x16: datos. Los dibujos de los sprites de los jefes.
+D 0x6000 0x7800 sprites_jefes Los dibujos de los jefes: 2 KB desde 0x6000, 0x6400, 0x6800, 0x6C00, 0x7000 o 0x7400 segun el jefe (b0:53A2), a la VRAM 0xF400; y 0x7400-0x77FF a 0xE400 en todas las fases (b0:5352)
+F 0x6000 16
+D 0x7800 0x8000 sprites_jefes_fin El final del banco; el titulo copia el banco entero como puntos a la pagina 3, Y 0xC0 (b0:503F), y la fuente escribe encima
+F 0x7800 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

@@ -1,0 +1,2 @@
+0x7008  # sin llamar: `ld e,a / ld a,b / inc a` y salta a psg_registro_b
+0x7016  # sin llamar: R#6 (ruido) = A

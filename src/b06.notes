@@ -1,0 +1,6 @@
+# Banco 0x06: datos. Puntos en crudo de 256 x 64 y la fuente de letras.
+D 0x6000 0x6380 fuente_letras La fuente de letras y cifras: 0x380 bytes de dos bits por punto que b0:5EAF desempaqueta en la pagina 3 (Y 0xC0); el titulo copia tambien estos bytes como puntos (b0:500D)
+F 0x6000 16
+D 0x6380 0x8000 letras_00 El resto de los 256 x 64 puntos que el titulo copia a la pagina 3, Y 0x00-0x3F (b0:500D): letras del titulo y de los tableros
+F 0x6380 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

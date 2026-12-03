@@ -1,0 +1,17 @@
+0x4010  # INIT de la cabecera
+0x5521  # H.KEYI: el juego pone `jp 5521` en 0xFD9A
+0x453A  # huerfano: ni call, ni jp, ni puntero en la ROM; no se ejecuta en work/cob.json
+0x4DB3  # huerfano (igual): R#23 = 0
+0x4DC1  # huerfano (igual): una vida menos
+0x4DD9  # huerfano (igual): una vida mas
+0x549A  # saltado por el `jr` de b0:5498 (codigo de antes, sin llamar)
+0x54BD  # sin llamar: otra version de b0:54B1
+0x54E6  # saltado por el `jr` de b0:54E4: `ld bc,3`
+0x54F4  # sin llamar: colores de sprites de 0xC000 a 0xF800
+0x588B  # sin llamar (ni puntero en la ROM): R#7 del PSG
+0x5895  # sin llamar: R#6 del PSG
+0x57B7  # saltado: los `jr` de b0:57A4/57AD/57B5 van todos a 57BD
+0x51E5  # sin llamar (ni puntero en la ROM): borra la ficha IY de 32 bytes
+0x51F8  # sin llamar: Cy si la Y de IY - la de IX esta entre B y C
+0x5207  # sin llamar: lo mismo con la X
+0x5CC8  # sin llamar: `inc hl / jr` al bucle del fundido

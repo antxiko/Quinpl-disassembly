@@ -1,0 +1,491 @@
+# Banco 0x14: el motor de sonido, en 0x6000, con el banco 0x15 en 0x8000 (sus datos). Lo llama la interrupcion de
+# cada cuadro (b0:55CB). Dos motores: MSX-MUSIC (OPLL, puertos 0x7C/0x7D) si 0xE00C, y el PSG si no.
+B 0x6000 ===== El motor de sonido =====
+L 0x6000 sonido Un cuadro de sonido: con MSX-MUSIC el motor FM (b14:60B5), si no el del PSG (b14:664E)
+L 0x600A opll_instrumento_propio Los 8 registros del instrumento propio del OPLL (R#0-R#7) desde 0xEE10
+L 0x601F opll_volumenes Los volumenes de los canales 0-6 (R#0x30-0x36) con el volumen general (0xEE0D); y los de la bateria (R#0x36-0x38)
+L 0x604C opll_escribe Registro C del OPLL = A (puerto 0x7C el registro, 0x7D el valor)
+L 0x6058 opll_volumen El nibble bajo de A es el volumen (0 = el mas alto): se le suma 15 - 0xEE0D (tope 15) y se escribe en el registro C
+L 0x6074 opll_espera La espera entre los dos `out`: un `ret`
+D 0x6075 0x607C opll_relleno Bytes de la espera de antes (sin lectores)
+L 0x607C opll_bateria_tonos R#0x0E = A y las frecuencias fijas de la bateria (b14:6076: R#0x16-0x18 y R#0x26-0x28)
+D 0x6076 0x607C bateria_tonos Las frecuencias de los tres canales de bateria (tono bajo, alto)
+L 0x60B5 fm Un cuadro con MSX-MUSIC: la musica pedida (si es mas importante que la que suena), el efecto pedido y los seis canales FM de 0xEE20 (48 bytes) y la bateria
+C 0x60B5 0xEC02 pedida contra 0xEC03 sonando: gana el numero mas alto
+L 0x60CA fm_musica_nueva La pedida pasa a sonar y empieza (b14:6478)
+L 0x60D7 fm_efecto El efecto pedido (0xEC00) pasa a sonar (0xEC01) y empieza (b14:6533)
+L 0x60EA fm_canales Los seis canales: leer la pista (b14:6214), tecla (b14:6106) y tono (b14:6132)
+L 0x6106 fm_tecla_nota Al empezar nota (+0 = 2): su frecuencia (+6, +7) a +0x22, +0x23 y la tecla puesta (0x10)
+L 0x6124 fm_tecla_suelta Al acabar (+4 = 2): tecla quitada (0x80)
+L 0x6132 fm_tono Si hay vibrato (+0x13) o cambio de tecla (+0x0F): R#0x20+canal (tecla, octava, bit 8) y R#0x10+canal (frecuencia baja)
+L 0x613D fm_tono_escribe Escribe los dos registros del canal (+0x25, +0x24)
+B 0x615A ===== La bateria =====
+L 0x615A bateria La pista de bateria (0xEF40): cada golpe dura lo que diga el tempo (b14:65E5)
+L 0x617B bateria_paso Cuenta atras; al acabarse, el golpe siguiente de la pista; 0xFF: se acaba la frase y se pasa a la siguiente
+L 0x61A4 bateria_frase La frase siguiente de la lista (+0x0A, +0x0B): 0xFF vuelve al principio de la lista (+8, +9); 0xFE nn nn salta
+L 0x61C0 bateria_vuelta Al principio de la lista
+L 0x61CE bateria_nueva La frase: su puntero de b14:723C
+L 0x61DC bateria_golpe Los instrumentos del golpe (bits 0-4) con el modo bateria (bit 5) en R#0x0E
+L 0x61EC bateria_suelta Al cuadro siguiente los suelta
+L 0x61FC bateria_suelta_2 Los suelta (deja el bit 5 y el bombo)
+L 0x620C bateria_escribe R#0x0E = A
+B 0x6214 ===== Leer la pista de un canal FM =====
+L 0x6214 fm_pista Si toca (+0 = 1), lee la pista (+1, +2): ordenes de 0xF7 en adelante, notas y silencios
+L 0x624A fm_nota Nota o silencio: el nibble alto es la nota (0 = silencio) y el bajo la duracion (0x0F: la da el byte de despues)
+L 0x6271 fm_silencio Silencio: tecla fuera (+4 = 2) y su duracion
+L 0x6288 fm_silencio_tabla Duracion de la tabla del tempo (b14:65E8)
+L 0x62A3 fm_nota_tecla Nota: tecla dentro (+4 = 1) y su duracion
+L 0x62BE fm_nota_tabla Duracion de la tabla del tempo (b14:661B)
+L 0x62E9 fm_nota_octava El byte siguiente: octava (nibble alto) o instrumento y volumen
+L 0x6305 fm_nota_frecuencia La frecuencia de la nota
+L 0x6326 fm_nota_hecha +0 = 2: empieza en el cuadro siguiente
+L 0x632A fm_pista_sigue Guarda donde sigue la pista
+L 0x6334 fm_fin 0xFF: si hay que repetir (+0x10), vuelve al principio; si no, el canal se calla
+L 0x6354 fm_fin_repite Vuelve al principio guardado
+L 0x636B fm_fin_calla Se calla el canal; si es un efecto, se devuelve el canal a la musica (b14:6599)
+L 0x637A fm_fin_efecto El efecto acabo
+L 0x637D fm_calla Canal a cero
+L 0x6380 fm_calla_bucle Los 48 bytes del canal a cero
+L 0x63E5 fm_instrumento 0xF7: instrumento propio (8 bytes) al OPLL
+L 0x6416 fm_instrumento_resta Indice - 0x10
+L 0x6423 fm_instrumento_ptr Su puntero
+L 0x6426 fm_instrumento_copia Los 8 bytes a 0xEE10 y al OPLL
+L 0x6436 fm_duracion Mientras suena (+0 = 3): cuenta atras de la duracion (+5); al acabar, lee la siguiente
+L 0x6456 fm_duracion_fin A leer
+L 0x645D fm_tecla_fuera La tecla se suelta un poco antes (+4)
+L 0x6464 fm_tecla_cuenta Cuenta
+L 0x6477 fm_nada Nada
+L 0x6478 fm_empieza_musica Empieza la musica 0xEC03 (FM): volumen general 15, canales a cero, sus registros, los instrumentos de la cancion y las seis pistas y la de bateria (b14:72C8)
+L 0x649F fm_instrumentos_cancion Los numeros de instrumento de la cancion + 2 (los tonos de la bateria)
+L 0x64C8 fm_cancion_x14 Cada cancion ocupa 14 bytes en su tabla: seis pistas y la bateria
+L 0x64D0 fm_pistas Seis canales: su pista (+1, +2) y el principio para repetir (+8, +9)
+L 0x64D3 fm_pista_una Una pista; si empieza por 0xFF, el canal no suena
+L 0x6504 fm_pista_siguiente Canal siguiente (48 bytes) y al final la bateria (0xEF40)
+L 0x652F fm_volumenes Los volumenes al OPLL
+L 0x6533 fm_empieza_efecto Empieza el efecto 0xEC01: su pista (b14:714A) en el canal de efectos (0xEEB0), que le quita uno a la musica
+L 0x654C efecto_x2 Indice por dos
+L 0x6554 efecto_pista Su pista y el canal en marcha
+L 0x6588 tabla_b14 A = (HL + A)
+L 0x658C tabla_b14_lee Lee
+L 0x658F tabla_palabra_b14 DE = palabra A de HL
+L 0x6594 tabla_palabra_b14_lee Lee
+L 0x6599 fm_silencio_total Todo callado: estado (0xEE00-0xEFFF) a cero, los nueve canales FM sin tecla y nada pedido ni sonando
+L 0x65AA fm_teclas_fuera R#0x20-0x28 a 0
+L 0x65BF fm_canales_registros Los registros de cada canal: 0x10+n (frecuencia), 0x20+n (tecla), 0x30+n (instrumento y volumen) y su numero
+L 0x65D0 fm_canal_registros Uno
+D 0x65E5 0x664E tablas_tempo Las tablas de duraciones de cada tempo (0xEE0C): bateria (65E5), silencios (65E8), notas (661B)
+B 0x664E ===== El motor del PSG =====
+L 0x664E psg Un cuadro sin MSX-MUSIC: el efecto pedido (b14:6F7C) y la musica pedida (b14:6FA7), las tres pistas de 0xEE20/0xEE40/0xEE60 y el canal de efectos de 0xEE80, y todo al PSG
+L 0x6661 psg_musica La musica pedida si gana a la que suena
+L 0x6676 psg_musica_nueva La pedida
+L 0x6679 psg_musica_empieza Pasa a sonar y empieza
+L 0x6683 psg_pistas Las tres pistas: leer (b14:6B73) y la envolvente del tono (b14:6B06)
+L 0x66B4 psg_fundido El fundido de salida segun 0xEE1D (1: lento 0x20, 2: 0x80 cuadros por paso; 8: 0x0A)
+L 0x66C0 fundido_lento Un paso del fundido cada B cuadros: 0xEE1C (lo que se baja el volumen)
+L 0x66DB fundido_pon Guarda
+L 0x66E0 fundido_otro Otro fundido
+L 0x66E8 fundido_cuenta Cuenta
+L 0x66FF fundido_paso Paso siguiente
+L 0x6703 fundido_volumen 0xEE1C = 15 - pasos; a 0, se calla
+L 0x671E eco El eco: 0xEE39 cuenta la posicion en el bufer de 0xED00; los canales B y C repiten al A unos cuadros mas tarde (0xEE59, 0xEE79)
+L 0x6731 eco_paso Posicion del eco, de 0 a 7
+L 0x673C eco_b Retraso del canal B: 2 cuadros
+L 0x6744 eco_b_pon Guarda
+L 0x6752 eco_c_pon El del canal C: 4 cuadros
+L 0x6755 psg_canal_a El canal A: tono, volumen y mezclador (0xEE04-0xEE06) segun su estado
+L 0x6760 psg_canal_a_nota Al empezar nota: volumen y frecuencia
+L 0x678A psg_canal_a_ruido Ruido o tono en el mezclador (0xE001, el R#7 que se manda)
+L 0x6794 psg_canal_a_mezcla Guarda el mezclador y marca el cambio (0xEE17)
+L 0x67A1 psg_canal_a_sigue Solo el volumen
+L 0x67A7 psg_canal_b El canal B: el efecto (0xEE80) le gana a la musica (0xEE40)
+L 0x67BA psg_canal_b_musica La musica
+L 0x67CD psg_canal_b_estado Estado
+L 0x67D4 psg_canal_b_nota Nota nueva
+L 0x67D8 psg_canal_b_pon Volumen y frecuencia
+L 0x67FA psg_canal_b_ruido Mezclador
+L 0x6804 psg_canal_b_mezcla Guarda
+L 0x6811 psg_canal_b_sigue Solo el volumen
+L 0x6819 psg_canal_b_efecto El efecto en el canal B
+L 0x6843 psg_canal_b_efecto_sigue Volumen del efecto
+L 0x6849 psg_canal_c El canal C: igual que el A
+L 0x6854 psg_canal_c_nota Nota nueva
+L 0x687E psg_canal_c_ruido Mezclador
+L 0x6888 psg_canal_c_mezcla Guarda
+L 0x6895 psg_canal_c_sigue Solo el volumen
+L 0x689B psg_escribe_a Al PSG el canal A: frecuencia (con el vibrato, b14:68C6), volumen menos el fundido, y al bufer del eco
+L 0x68C6 vibrato_a Frecuencia - el vibrato (+0x1A, +0x1B); A = 1 si lo hay
+L 0x68E2 vibrato_resta Resta sin bajar de 0
+L 0x68EA vibrato_guarda Si no es fijo (+0x12), se queda
+L 0x68F8 frecuencia_a R#1 y R#0
+L 0x6907 psg_a_sin_cambio Sin cambio de nota: solo si hay vibrato
+L 0x691F volumen_a R#8 = volumen - fundido
+L 0x692D volumen_a_pon Escribe
+L 0x6933 eco_guarda Si hay eco (+0x1F), guarda volumen y frecuencia en el bufer (0xED00 + 2 * posicion)
+L 0x694E eco_volumen El volumen del eco, 2 menos
+L 0x6956 eco_escribe Volumen * 16 + frecuencia alta, y la baja
+L 0x6966 psg_escribe_b El canal B: o el efecto, o el eco del A (+0x1D), o su musica
+L 0x697B eco_b_lee El eco del A con el retraso de 0xEE59
+L 0x6987 eco_lee Lee el bufer: volumen / 2 y la frecuencia
+L 0x69A7 psg_escribe_b_musica La musica del canal B
+L 0x69C1 vibrato_b Vibrato del B
+L 0x69DD vibrato_b_resta Resta
+L 0x69E0 vibrato_b_guarda Guarda
+L 0x69EE frecuencia_b R#3 y R#2
+L 0x69FD psg_b_sin_cambio Sin cambio
+L 0x6A03 frecuencia_b_pon La de antes
+L 0x6A13 volumen_b R#9
+L 0x6A21 volumen_b_pon Escribe
+L 0x6A27 eco_c El eco en el canal C
+L 0x6A5B psg_escribe_c El canal C
+L 0x6A75 vibrato_c Vibrato del C
+L 0x6A91 vibrato_c_resta Resta
+L 0x6A94 vibrato_c_guarda Guarda
+L 0x6AA2 frecuencia_c R#5 y R#4
+L 0x6AB1 psg_c_sin_cambio Sin cambio
+L 0x6AB7 frecuencia_c_pon La de antes
+L 0x6AC7 volumen_c R#10
+L 0x6AD5 volumen_c_pon Escribe
+L 0x6ADB psg_ruido El ruido (R#6) si cambio (0xEE1A)
+L 0x6AED psg_mezclador El mezclador (R#7) si cambio (0xEE17)
+L 0x6B06 envolvente La envolvente de tono del canal IY (+0x13): cada +0x14 cuadros un paso de su tabla (b14:70F8); 0 = nada
+L 0x6B15 envolvente_paso Paso siguiente
+L 0x6B32 envolvente_tabla La tabla de la envolvente
+L 0x6B46 envolvente_ptr Su puntero
+L 0x6B4B envolvente_valor El valor de este paso (nibble alto: cuanto; bajo: veces)
+L 0x6B67 envolvente_suma Suma
+L 0x6B6A envolvente_guarda En +0x1A, +0x1B
+B 0x6B73 ===== Leer la pista de un canal del PSG =====
+L 0x6B73 psg_pista Si toca (+0 = 1), lee la pista: ordenes desde 0xF7, notas y silencios
+L 0x6BD7 psg_silencio Silencio: su duracion de la tabla del tempo (0xEE19)
+L 0x6BEC psg_silencio_lee Lee
+L 0x6BEE psg_silencio_pon Duracion y a esperar
+L 0x6BF5 psg_ruido_nota Nota de ruido (nibble alto 1): la frecuencia del ruido de b14:7031
+L 0x6C15 psg_ruido_tabla Tabla del ruido
+L 0x6C1C psg_ruido_pon Guarda
+L 0x6C27 psg_nota La nota (nibble alto - 2) y su envolvente de volumen
+L 0x6C37 psg_nota_volumen Los dos bytes de volumen
+L 0x6C5A psg_duracion La duracion (0x0F: el byte siguiente)
+L 0x6C66 psg_duracion_tabla De la tabla del tempo
+L 0x6C7B psg_duracion_lee Lee
+L 0x6C7D psg_duracion_pon Guarda
+L 0x6C80 psg_octava La octava (byte siguiente) y la frecuencia de la nota (b14:7040)
+L 0x6CA0 psg_frecuencia_directa Frecuencia dada en la pista
+L 0x6CA8 psg_frecuencia_tabla De la tabla de notas
+L 0x6CAF psg_frecuencia_lee Lee
+L 0x6CC4 psg_frecuencia_alta El byte alto
+L 0x6CCB psg_frecuencia_pon En +6, +7
+L 0x6CD4 psg_nota_hecha +0 = 2 y guarda donde sigue la pista
+L 0x6CE2 psg_fin 0xFF: repite si quedan vueltas (+0x0C), si no se calla y la musica acaba
+L 0x6D02 psg_fin_repite Al principio guardado
+L 0x6D19 psg_fin_calla Musica acabada (0xEC03), mezclador callado, el canal a cero
+L 0x6D26 psg_canal_cero Bucle
+L 0x6D2C psg_salta 0xFE nn nn: el punto de vuelta
+L 0x6D3F psg_volumen_orden Orden con dos bytes de volumen
+L 0x6D76 psg_tempo Tempo (0xEE19)
+L 0x6D7F psg_vibrato Vibrato: cuanto (+0x13), si se queda (+0x12) y su velocidad
+L 0x6D91 psg_vibrato_pon Guarda
+L 0x6DA9 psg_orden_sigue Byte siguiente
+L 0x6DAD psg_eco Eco: el retraso (+0x1F) y el bufer a cero
+L 0x6DBA psg_eco_pon Guarda
+L 0x6DC2 psg_eco_borra Borra el bufer
+L 0x6DCD psg_eco_borra_bucle Bucle
+L 0x6DD5 psg_envolvente_orden Envolvente de tono: encendida o apagada
+L 0x6DE5 psg_envolvente_on Encendida, de uno en uno
+L 0x6E03 psg_fundido_orden El fundido (0xEE1D)
+L 0x6E11 psg_fundido_pon Guarda
+L 0x6E18 psg_duracion_ruido Cuenta atras de la nota de ruido
+L 0x6E2D psg_espera Cuenta atras de la nota; al acabar, a leer
+L 0x6E3F psg_volumen_env La envolvente de volumen (+3, +4: puntero; +0x11 el paso)
+L 0x6E46 psg_volumen_env_1 Una sola vez
+L 0x6E59 psg_volumen_env_paso Paso siguiente
+L 0x6E78 psg_volumen_env_lee Volumen de este paso
+L 0x6E82 psg_volumen_env_fin Fin
+L 0x6E84 psg_volumen_env_pon Guarda
+L 0x6E90 psg_efecto_pista La pista del canal de efectos (0xEE80)
+L 0x6EC2 psg_efecto_volumen Volumen del efecto
+L 0x6EE5 psg_efecto_duracion Duracion
+L 0x6EE8 psg_efecto_fin Fin del efecto
+L 0x6386 fm_vuelta 0xFE nn nn: nuevo principio (+8, +9) y sigue alli
+L 0x63D0 fm_tempo 0xFC n: tempo (0xEE0C)
+L 0x63D9 fm_fb 0xFB n: si n no es 0, se salta tres bytes mas
+L 0x63E1 fm_orden_sigue Byte siguiente
+L 0x6B83 psg_orden Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD dos bytes de volumen, 0xFC tempo, 0xFB vibrato, 0xFA eco, 0xF9 envolvente de tono, 0xF8 fundido
+L 0x6F08 psg_efecto_repite El efecto vuelve a empezar
+L 0x6F1F psg_efecto_acaba Efecto acabado (0xEC01 = 0) y el canal B vuelve a la musica (0xEE15)
+L 0x6F2C psg_efecto_cero Bucle
+L 0x6F32 psg_efecto_vuelta 0xFE en el efecto
+L 0x6F45 psg_efecto_volumen_orden 0xFD en el efecto
+L 0x6F7C psg_empieza_efecto Empieza el efecto 0xEC01: el canal 0xEE80 a cero y su pista (b14:714A)
+L 0x6F81 psg_efecto_cero_bucle Bucle
+L 0x6FA7 psg_empieza_musica Empieza la musica 0xEC03: los tres canales a cero y sus pistas (b14:7818, tres por cancion)
+L 0x6FAC psg_musica_cero Bucle
+L 0x6FC3 psg_musica_pistas Las tres pistas
+L 0x6FC9 psg_musica_pista Una
+L 0x6FE6 psg_volumen Registro B (8, 9 o 10: volumen) = E con 2 menos en el nibble bajo
+L 0x6FF4 psg_volumen_resta 2 menos sin bajar de 0
+L 0x6FFE psg_volumen_pon Guarda
+L 0x7000 psg_registro_b Registro B
+L 0x7001 psg_wrtpsg WRTPSG (registro A, valor E)
+L 0x7004 psg_escribe Registro B = A
+L 0x700D psg_mezclador_pon R#7 = (A & 0x3F) | 0x80
+L 0x701B psg_calla Todo callado: R#7 = 0xBF y el estado a cero
+L 0x702B psg_calla_bucle Bucle
+D 0x7031 0x7040 ruido_tabla Frecuencias del ruido de las notas de ruido
+D 0x7040 0x70F8 notas_psg Los periodos del PSG de las notas (doce por octava, dos bytes)
+F 0x7040 w12
+D 0x70F8 0x714A envolventes_tono Las envolventes de tono (punteros y pasos)
+D 0x714A 0x723C efectos Los efectos de sonido: punteros (b14:714A) y sus pistas
+D 0x723C 0x72C8 bateria_frases Las frases de bateria del OPLL (punteros y golpes)
+D 0x72C8 0x7818 canciones_fm Las canciones de MSX-MUSIC: 14 bytes cada una (seis pistas y la bateria) y sus pistas
+D 0x7818 0x8000 canciones_psg Las canciones del PSG: tres pistas cada una (b14:7818) y sus pistas
+L 0x6399 fm_frase 0xFD n nn nn: toca la frase de nn n veces (guarda la vuelta en +0x0A, +0x0B y la cuenta en +0x0C)
+L 0x6224 fm_orden Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD frase n veces, 0xFC tempo, 0xFB un byte (y tres mas si no es 0), 0xF7 instrumento propio
+D 0x609D 0x60B5 frecuencias_fm Los F-Number del OPLL de las doce notas (palabras de 9 bits: 0x157, 0x2B5 ... 0x343)
+F 0x609D w12
+L 0x7008 psg_registro_mas_1 Sin llamar: registro B + 1 = A
+L 0x7016 psg_ruido_r6 Sin llamar: R#6 (frecuencia del ruido) = A
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x6000 0xE00C slot de MSX-MUSIC (0: no hay)
+C 0x6004 psg: Un cuadro sin MSX-MUSIC
+C 0x6007 fm: Un cuadro con MSX-MUSIC
+C 0x6014 opll_espera: La espera entre los dos `out`
+C 0x6028 opll_volumen: El nibble bajo de A es el volumen
+C 0x6034 opll_volumen: El nibble bajo de A es el volumen
+C 0x6044 opll_escribe: Registro C del OPLL = A
+C 0x6048 opll_escribe: Registro C del OPLL = A
+C 0x6050 opll_espera: La espera entre los dos `out`
+C 0x6070 opll_escribe: Registro C del OPLL = A
+C 0x607e opll_escribe: Registro C del OPLL = A
+C 0x608e opll_escribe: Registro C del OPLL = A
+C 0x6094 opll_escribe: Registro C del OPLL = A
+C 0x60bb 0xEC03 musica sonando
+C 0x60c2 0xEC02 musica pedida
+C 0x60ca 0xEC02 musica pedida
+C 0x60cd 0xEC03 musica sonando
+C 0x60d1 0xEC02 musica pedida
+C 0x60d4 fm_empieza_musica: Empieza la musica 0xEC03
+C 0x60d7 0xEC00 efecto pedido
+C 0x60dd 0xEC00 efecto pedido
+C 0x60e0 0xEC01 efecto sonando
+C 0x60e4 0xEC00 efecto pedido
+C 0x60e7 fm_empieza_efecto: Empieza el efecto 0xEC01
+C 0x60f1 fm_pista: Si toca
+C 0x60f4 fm_tecla_nota: Al empezar nota
+C 0x60f7 fm_tono: Si hay vibrato
+C 0x6102 bateria: La pista de bateria
+C 0x614f opll_escribe: Registro C del OPLL = A
+C 0x6156 opll_escribe: Registro C del OPLL = A
+C 0x6170 tabla_b14: A =
+C 0x619b tabla_b14: A =
+C 0x61bd bateria_frase: La frase siguiente de la lista
+C 0x61d8 tabla_palabra_b14: DE = palabra A de HL
+C 0x6210 opll_escribe: Registro C del OPLL = A
+C 0x621b fm_duracion: Mientras suena
+C 0x6227 fm_fin: 0xFF
+C 0x622c fm_vuelta: 0xFE nn nn
+C 0x6231 fm_frase: 0xFD n nn nn
+C 0x6236 fm_tempo: 0xFC n
+C 0x623b fm_fb: 0xFB n
+C 0x6240 fm_instrumento: 0xF7
+C 0x626a 0xEC01 efecto sonando
+C 0x626e fm_nota_tecla: Nota
+C 0x6285 fm_pista_sigue: Guarda donde sigue la pista
+C 0x6290 tabla_palabra_b14: DE = palabra A de HL
+C 0x6296 tabla_b14: A =
+C 0x62a0 fm_pista_sigue: Guarda donde sigue la pista
+C 0x62bb fm_nota_octava: El byte siguiente
+C 0x62c6 tabla_palabra_b14: DE = palabra A de HL
+C 0x62cc tabla_b14: A =
+C 0x62dd tabla_palabra_b14: DE = palabra A de HL
+C 0x62e3 tabla_b14: A =
+C 0x62ed /2
+C 0x62ef /4
+C 0x62f1 /8
+C 0x630c tabla_b14: A =
+C 0x6317 /2
+C 0x6319 /4
+C 0x631b /8
+C 0x6351 fm_pista: Si toca
+C 0x6368 fm_pista: Si toca
+C 0x6373 0xEC01 efecto sonando
+C 0x637a fm_silencio_total: Todo callado
+C 0x637f HL = la ficha
+C 0x6396 fm_pista: Si toca
+C 0x63cd fm_pista: Si toca
+C 0x63d6 fm_orden: Ordenes
+C 0x63e2 fm_orden: Ordenes
+C 0x6404 tabla_b14: A =
+C 0x640f opll_volumen: El nibble bajo de A es el volumen
+C 0x6413 fm_orden: Ordenes
+C 0x642e opll_instrumento_propio: Los 8 registros del instrumento propio del OPLL
+C 0x6433 fm_orden: Ordenes
+C 0x6453 opll_escribe: Registro C del OPLL = A
+C 0x645a fm_pista: Si toca
+C 0x648a fm_canales_registros: Los registros de cada canal
+C 0x6494 0xEC03 musica sonando
+C 0x6497 tabla_palabra_b14: DE = palabra A de HL
+C 0x64a7 0xEC03 musica sonando
+C 0x64ad tabla_palabra_b14: DE = palabra A de HL
+C 0x64b9 opll_instrumento_propio: Los 8 registros del instrumento propio del OPLL
+C 0x64c3 0xEC03 musica sonando
+C 0x64cc HL + A
+C 0x64cf acarreo
+C 0x652c opll_bateria_tonos: R#0x0E = A y las frecuencias fijas de la bateria
+C 0x652f opll_volumenes: Los volumenes de los canales 0-6
+C 0x6547 0xEC01 efecto sonando
+C 0x6550 HL + A
+C 0x6553 acarreo
+C 0x6584 opll_escribe: Registro C del OPLL = A
+C 0x6588 HL + A
+C 0x658b acarreo
+C 0x658f x2: palabras
+C 0x6590 HL + A
+C 0x6599 0xEE00 estado del motor de sonido
+C 0x65ab opll_escribe: Registro C del OPLL = A
+C 0x65b3 0xEC02 musica pedida
+C 0x65b6 0xEC03 musica sonando
+C 0x65b9 0xEC00 efecto pedido
+C 0x65bc 0xEC01 efecto sonando
+C 0x664e 0xEC00 efecto pedido
+C 0x6654 0xEC00 efecto pedido
+C 0x6657 0xEC01 efecto sonando
+C 0x665b 0xEC00 efecto pedido
+C 0x665e psg_empieza_efecto: Empieza el efecto 0xEC01
+C 0x6661 0xEC02 musica pedida
+C 0x6667 0xEC03 musica sonando
+C 0x666e 0xEC02 musica pedida
+C 0x6676 0xEC02 musica pedida
+C 0x6679 0xEC03 musica sonando
+C 0x667d 0xEC02 musica pedida
+C 0x6680 psg_empieza_musica: Empieza la musica 0xEC03
+C 0x6688 psg_pista: Si toca
+C 0x668b envolvente: La envolvente de tono del canal IY
+C 0x6692 psg_pista: Si toca
+C 0x6695 envolvente: La envolvente de tono del canal IY
+C 0x669c psg_pista: Si toca
+C 0x669f envolvente: La envolvente de tono del canal IY
+C 0x66a6 psg_efecto_pista: La pista del canal de efectos
+C 0x66d6 psg_calla: Todo callado
+C 0x67b7 psg_canal_c: El canal C
+C 0x68a6 vibrato_a: Frecuencia - el vibrato
+C 0x68b1 volumen_a: R#8 = volumen - fundido
+C 0x68b8 eco_guarda: Si hay eco
+C 0x68c3 eco_guarda: Si hay eco
+C 0x68fb psg_escribe: Registro B = A
+C 0x6901 psg_escribe: Registro B = A
+C 0x6907 vibrato_a: Frecuencia - el vibrato
+C 0x6913 psg_escribe: Registro B = A
+C 0x691c psg_escribe: Registro B = A
+C 0x6930 psg_volumen: Registro B
+C 0x6937 psg_escribe_b: El canal B
+C 0x696a psg_escribe_b_musica: La musica del canal B
+C 0x6971 eco_b_lee: El eco del A con el retraso de 0xEE59
+C 0x697f psg_escribe_b_musica: La musica del canal B
+C 0x698a x2: palabras
+C 0x698b HL + A
+C 0x698e /2
+C 0x6990 /4
+C 0x6992 /8
+C 0x69a4 frecuencia_b_pon: La de antes
+C 0x69b2 vibrato_b: Vibrato del B
+C 0x69f1 psg_escribe: Registro B = A
+C 0x69f7 psg_escribe: Registro B = A
+C 0x69fd vibrato_b: Vibrato del B
+C 0x6a08 psg_escribe: Registro B = A
+C 0x6a10 psg_escribe: Registro B = A
+C 0x6a24 psg_volumen: Registro B
+C 0x6a2f psg_escribe_c: El canal C
+C 0x6a3a x2: palabras
+C 0x6a3b HL + A
+C 0x6a3e /2
+C 0x6a40 /4
+C 0x6a42 /8
+C 0x6a58 frecuencia_c_pon: La de antes
+C 0x6a66 vibrato_c: Vibrato del C
+C 0x6aa5 psg_escribe: Registro B = A
+C 0x6aab psg_escribe: Registro B = A
+C 0x6ab1 vibrato_c: Vibrato del C
+C 0x6abc psg_escribe: Registro B = A
+C 0x6ac4 psg_escribe: Registro B = A
+C 0x6ad8 psg_volumen: Registro B
+C 0x6aea psg_escribe: Registro B = A
+C 0x6b02 psg_mezclador_pon: R#7 =
+C 0x6b42 HL + A
+C 0x6b45 acarreo
+C 0x6b7a psg_espera: Cuenta atras de la nota
+C 0x6b86 psg_fin: 0xFF
+C 0x6b8b psg_salta: 0xFE nn nn
+C 0x6b90 psg_volumen_orden: Orden con dos bytes de volumen
+C 0x6b95 psg_tempo: Tempo
+C 0x6b9a psg_vibrato: Vibrato
+C 0x6b9f psg_eco: Eco
+C 0x6ba4 psg_envolvente_orden: Envolvente de tono
+C 0x6ba9 psg_fundido_orden: El fundido
+C 0x6bde x2: palabras
+C 0x6bdf HL + A
+C 0x6be8 HL + A
+C 0x6beb acarreo
+C 0x6bf2 psg_nota_hecha: +0 = 2 y guarda donde sigue la pista
+C 0x6c12 psg_octava: La octava
+C 0x6c18 HL + A
+C 0x6c1b acarreo
+C 0x6c24 psg_duracion_tabla: De la tabla del tempo
+C 0x6c29 nibble alto
+C 0x6c2c abajo
+C 0x6c33 HL + A
+C 0x6c36 acarreo
+C 0x6c47 nibble alto
+C 0x6c4a abajo
+C 0x6c63 psg_duracion_pon: Guarda
+C 0x6c6d x2: palabras
+C 0x6c6e HL + A
+C 0x6c77 HL + A
+C 0x6c7a acarreo
+C 0x6c9d psg_nota_hecha: +0 = 2 y guarda donde sigue la pista
+C 0x6ca5 psg_frecuencia_pon: En +6, +7
+C 0x6cab HL + A
+C 0x6cae acarreo
+C 0x6cc0 HL + A
+C 0x6cc3 acarreo
+C 0x6cff psg_pista: Si toca
+C 0x6d16 psg_pista: Si toca
+C 0x6d19 0xEC03 musica sonando
+C 0x6d25 HL = la ficha
+C 0x6d3c psg_pista: Si toca
+C 0x6d73 psg_pista: Si toca
+C 0x6d7c psg_orden: Ordenes
+C 0x6daa psg_orden: Ordenes
+C 0x6dc7 0xEE00 estado del motor de sonido
+C 0x6dd2 psg_orden: Ordenes
+C 0x6e15 psg_orden: Ordenes
+C 0x6e27 psg_volumen_env_paso: Paso siguiente
+C 0x6e2a psg_efecto_pista: La pista del canal de efectos
+C 0x6e3c psg_pista: Si toca
+C 0x6e6d /2
+C 0x6e6f /4
+C 0x6e71 /8
+C 0x6e75 psg_volumen_env_pon: Guarda
+C 0x6e7f psg_volumen_env_pon: Guarda
+C 0x6e97 psg_duracion_ruido: Cuenta atras de la nota de ruido
+C 0x6ea3 psg_efecto_fin: Fin del efecto
+C 0x6ea8 psg_efecto_vuelta: 0xFE en el efecto
+C 0x6ead psg_efecto_volumen_orden: 0xFD en el efecto
+C 0x6ebe HL + A
+C 0x6ec1 acarreo
+C 0x6ed2 nibble alto
+C 0x6ed5 abajo
+C 0x6ee5 psg_duracion: La duracion
+C 0x6f05 psg_efecto_pista: La pista del canal de efectos
+C 0x6f1c psg_efecto_pista: La pista del canal de efectos
+C 0x6f20 0xEC01 efecto sonando
+C 0x6f2b HL = la ficha
+C 0x6f42 psg_efecto_pista: La pista del canal de efectos
+C 0x6f79 psg_efecto_pista: La pista del canal de efectos
+C 0x6f8d 0xEC01 efecto sonando
+C 0x6f90 x2: palabras
+C 0x6f91 HL + A
+C 0x6fb8 0xEC03 musica sonando
+C 0x6fbf HL + A
+C 0x6fc2 acarreo
+C 0x7023 psg_mezclador_pon: R#7 =
+C 0x7026 0xEE00 estado del motor de sonido
