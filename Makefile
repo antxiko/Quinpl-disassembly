@@ -99,4 +99,29 @@ web:
 clean:
 	rm -f $(WORK)/b*.trace.json $(WORK)/b*.blocks $(WORK)/b*.out.bin $(WORK)/reensamblada.rom
 
-.PHONY: all comprueba trace listado verify sanity densidad test clean imagenes web
+# ---------------------------------------------------------------------------
+# El disquete (MSX2+ Enhanced): disk/quinpl.dsk, que tampoco se distribuye. Los modulos de codigo
+# (tools/disco_modulos.py) se trazan desde lo que se ejecuta (work/cob_disco.json), sus notas se componen con lo
+# pasado del cartucho (tools/notas_disco.py, tools/anota_disco.py) y disco-verify rehace el .dsk por sha256:
+# los modulos ensamblados y lo demas del original.
+# ---------------------------------------------------------------------------
+DSK     = disk/quinpl.dsk
+MODULOS_DISCO = $(shell python3 tools/disco.py nombres)
+
+disco-trace:
+	python3 tools/disco.py trazar
+
+disco-notas:
+	python3 tools/notas_disco.py
+	python3 tools/anota_disco.py
+
+disco-listado: disco-trace
+	@mkdir -p src/disco
+	@for m in $(MODULOS_DISCO); do 	  touch src/disco/$$m.notes; 	  python3 tools/mkasm.py $(WORK)/disco/$$m.bin `python3 tools/disco.py org $$m` 	        $(WORK)/disco/$$m.trace.json src/disco/$$m.notes $(WORK)/msx.sym src/disco/quinpl_$$m.asm 	        "QUINPL - disquete MSX2+ - $$m" > /dev/null || exit 1; 	done
+
+disco-verify:
+	@for m in $(MODULOS_DISCO); do 	  sh tools/verify_build.sh src/disco/quinpl_$$m.asm $(WORK)/disco/$$m.bin 	     `python3 tools/disco.py org $$m` $(WORK)/disco/$$m.out.bin > $(WORK)/disco/$$m.verify.txt || 	     { cat $(WORK)/disco/$$m.verify.txt; exit 1; }; 	done
+	@python3 tools/disco.py monta $(WORK)/disco/rehecho.dsk
+	@cmp $(WORK)/disco/rehecho.dsk $(DSK) && echo "disco rehecho byte a byte: OK"
+
+.PHONY: all comprueba trace listado verify sanity densidad test clean imagenes web disco-trace disco-notas disco-listado disco-verify

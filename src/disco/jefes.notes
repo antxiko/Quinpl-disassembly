@@ -1,0 +1,261 @@
+L 0x973b y_mas_d Y + D [b02:8078]
+L 0x97a7 x_mas_d X + D [b02:8082]
+L 0x974e curva_siguiente Paso siguiente, de 0 a 39 [b02:80C0]
+L 0x984c paso_corto_siguiente Paso siguiente, de 0 a 9 [b02:81A3]
+L 0x876a jefe_vencido El jefe vencido: las cosas de 0xDCA0 a cero (0x878A) y en su sitio la explosion (una cosa 0x1E, b15:7F5A) [b15:70EF]
+L 0x878f cosas_a_cero_bucle Bucle [b15:7114]
+C 0x878f 256 bytes de 0xDCA0 a 0
+C 0x8794 y las 16 Y a 0xEC
+L 0x87a2 jefe_a Jefes de tipo 1, 3 y 4 (b03:A17F): estado 0 nace abajo a la derecha (Y 0x9F, X 0xC0) con sus piezas [b15:7127]
+L 0x87df jefe_a_4 El 4 con +9 = 2 [b15:7164]
+L 0x87eb jefe_a_anda Estado 1: anda de lado (0x8F0E), se vuelve hacia el jugador cada 0x20-0x3F cuadros; si toca al jugador, muere [b15:7170]
+L 0x881e jefe_a_gira Al acabarse la cuenta, estado 2 y mira hacia el jugador (el del turno) [b15:71A3]
+L 0x8837 jefe_a_mira Hacia donde esta el jugador [b15:71BC]
+L 0x8847 jefe_a_cuenta Cuenta nueva al azar [b15:71CC]
+L 0x8850 jefe_a_toca Paso de la animacion y choque con los jugadores (0x8897, 0x88A8) [b15:71D5]
+L 0x8878 jefe_a_toca_j1 Con el jugador 1 [b15:71FD]
+L 0x888c jefe_a_sigue Sigue [b15:7211]
+L 0x8897 cerca_y Cy si la Y de A esta de 8 a 0x27 puntos por debajo del jefe [b15:721C]
+L 0x88a8 cerca_x Cy si la X de A esta a menos de 8 puntos del jefe [b15:722D]
+L 0x88b7 jefe_a_ataca Estado 2: ataca soltando piezas (0x8B61, tipos 0x18 y 0x19) [b15:723C]
+L 0x88e1 jefe_a_suelta_19 Una pieza 0x19 [b15:7266]
+L 0x88e6 jefe_a_suelta_18 Una pieza 0x18 [b15:726B]
+L 0x88f6 jefe_a_golpes_bucle Los seis tiros [b15:727B]
+L 0x890a jefe_golpe El tiro IX le da al jefe IY segun su forma (tipos 1 y 3 con su caja) [b15:728F]
+L 0x89b4 jefe_herido Herido: un golpe mas (+0x0F), sonido 9, estado 4 (16 cuadros) [b15:7339]
+L 0x8a02 jefe_a_herido Estado 4: parpadea siete pasos (0x8A7C, 0x8A84, 0x8A8C segun el tipo); al cuarto golpe, vencido [b15:7387]
+L 0x8a27 jefe_a_herido_dibujos Los dibujos del parpadeo [b15:73AC]
+L 0x8a3b jefe_a_herido_pon Guarda [b15:73C0]
+L 0x8a44 jefe_a_dibujo El dibujo segun tipo y direccion (0x8A94-0x8ADA) [b15:73C9]
+L 0x8a59 jefe_a_dibujo_1 El 1 [b15:73DE]
+L 0x8a6e jefe_a_dibujo_3 El 3 [b15:73F3]
+L 0x8aea jefe_piezas_sprites Los cuatro sprites del jefe (+0, +0x10, +0x40, +0x50) con sus dibujos [b15:746F]
+L 0x8b3c jefe_piezas_x La X de las piezas de abajo [b15:74C1]
+L 0x8b52 jefe_piezas_dibujo El dibujo de las de abajo [b15:74D7]
+L 0x8b61 suelta_pieza Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe [b15:74E6]
+L 0x8b85 suelta_pon La pone [b15:750A]
+L 0x8ba1 jefe_b_nace Nace [b15:7526]
+L 0x8bc7 jefe_b_anda Estado 1: anda y salta hacia el jugador; suelta piezas 0x1C cada 20 pasos [b15:754C]
+L 0x8beb jefe_b_mira Hacia el jugador [b15:7570]
+L 0x8bf9 jefe_b_direccion Su direccion [b15:757E]
+L 0x8bff jefe_b_suelta Cada 20 pasos una pieza 0x1C [b15:7584]
+L 0x8c0f jefe_b_salta A saltar: 0x60 cuadros [b15:7594]
+L 0x8c19 jefe_b_salto Estado 2: salta [b15:759E]
+L 0x8c33 jefe_b_vuelve Da la vuelta [b15:75B8]
+L 0x8c44 jefe_b_herido Estado 3: herido [b15:75C9]
+L 0x8c66 jefe_b_parpadeo Parpadeo [b15:75EB]
+L 0x8c83 jefe_b_golpes_bucle Los seis [b15:7608]
+L 0x8c95 jefe_b_herido_ya Herido: estado 3, 128 cuadros [b15:761A]
+L 0x8ca1 jefe_b_golpe El tiro IX le da [b15:7626]
+L 0x8ceb jefe_b_golpe_x En X [b15:7670]
+L 0x8d09 jefe_b_dibujo El dibujo (paso de 0xBD92) [b15:768E]
+L 0x8d19 jefe_b_dibujo_dir Segun la direccion (0x8D5F, 0x8D67) [b15:769E]
+L 0x8d25 jefe_b_dibujo_pon Pinta [b15:76AA]
+L 0x8d6f jefe_c Jefe de tipo 5 (b03:A17F) [b15:76F4]
+L 0x8d78 jefe_c_vuela Estado 1: vuela en curva (0xBC26) [b15:76FD]
+L 0x8d8b jefe_c_curva Al acabar la curva, hacia el jugador [b15:7710]
+L 0x8db2 jefe_c_cuenta Cuenta al azar [b15:7737]
+L 0x8dd0 jefe_c_y Y + la curva [b15:7755]
+L 0x8ded jefe_c_ataca Estado 2: ataca [b15:7772]
+L 0x8e20 jefe_c_golpes_bucle Los seis [b15:77A5]
+L 0x8e2e jefe_c_curva_2 La otra curva (0x8EE2) [b15:77B3]
+L 0x8e3b jefe_c_herido Herido [b15:77C0]
+L 0x8e46 jefe_c_golpe El tiro IX le da (los que suben no) [b15:77CB]
+L 0x8e54 jefe_c_golpe_y En Y [b15:77D9]
+L 0x8e65 jefe_c_golpe_x En X [b15:77EA]
+L 0x8e76 jefe_c_golpe_si Volando: rebota (Cy); clavado: se pierde [b15:77FB]
+L 0x8e91 jefe_c_baja Estado 3: baja hasta 0xAF [b15:7816]
+L 0x8e9b jefe_c_herido_cuenta Cuenta [b15:7820]
+L 0x8f4b toca_jefe_mira El jugador del turno [b15:78D0]
+B 0x8f74 ===== Las piezas que sueltan los jefes =====
+L 0x8f74 pieza_1b Pieza 0x1B (b03:A0BC): cae con su curva (0x91C1); con 0xBD40 en 8 o mas, se borra [b15:78F9]
+L 0x8f92 pieza_1b_cae Cae [b15:7917]
+L 0x8fbf pieza_1b_curva La curva [b15:7944]
+L 0x8fce pieza_1b_dibujo Dibujo 0xE0 + paso [b15:7953]
+L 0x8ff4 pieza_1a_paso Paso [b15:7979]
+L 0x9002 pieza_1a_curva La curva [b15:7987]
+L 0x9012 pieza_18 Piezas 0x18, 0x19 y 0x1C: dibujo 0x70 y su vuelo [b15:7997]
+L 0x9018 pieza_18_nace Nace [b15:799D]
+L 0x9030 pieza_18_vuela Vuela [b15:79B5]
+L 0x9056 pieza_18_3 3 puntos [b15:79DB]
+L 0x9060 pieza_18_y Y + A [b15:79E5]
+L 0x9069 pieza_18_otra Las otras curvas (0x91A1, 0x91B1) [b15:79EE]
+L 0x9083 pieza_18_paso Paso [b15:7A08]
+L 0x9095 pieza_x Y de lado: 1 o 2 puntos (cada 4 pasos) [b15:7A1A]
+L 0x90a9 pieza_x_paso Paso [b15:7A2E]
+L 0x90b2 pieza_x_2 2 puntos [b15:7A37]
+L 0x90c8 pieza_x_pon Guarda; fuera de los bordes se borra [b15:7A4D]
+L 0x90da pieza_choques La 0x1B se puede romper con los tiros; las demas matan al tocar [b15:7A5F]
+L 0x90e9 pieza_choques_bucle Los seis tiros [b15:7A6E]
+L 0x90fb pieza_choques_fin Fin [b15:7A80]
+L 0x9101 pieza_tiro El tiro IX [b15:7A86]
+L 0x9108 pieza_tiro_y En Y [b15:7A8D]
+L 0x9119 pieza_tiro_x En X [b15:7A9E]
+L 0x912a pieza_tiro_vuela Solo volando [b15:7AAF]
+L 0x9133 pieza_rota El tiro rebota, sonido 5, 0xBD40 [b15:7AB8]
+L 0x9149 pieza_mata La caja: 0x0A/0xF6 la 0x1B, 0x04/0xFC las demas [b15:7ACE]
+L 0x9155 pieza_mata_caja Caja pequena [b15:7ADA]
+L 0x9158 pieza_mata_j1 El jugador 1 [b15:7ADD]
+L 0x9165 pieza_mata_x En X [b15:7AEA]
+L 0x9175 pieza_mata_j2 El jugador 2 [b15:7AFA]
+L 0x9181 pieza_mata_x2 En X [b15:7B06]
+L 0x918d pieza_mata_si2 Muere [b15:7B12]
+B 0x9211 ===== El ultimo jefe y el final =====
+L 0x9211 jefe_final Jefe de tipo 6 (la fase 0x33): estados 0-9, con los textos del final (0x999C, 0x9A6F) y la musica 0x0C [b15:7B96]
+L 0x9251 jefe_final_1 Estado 1 [b15:7BD6]
+L 0x926a jefe_final_x Se mueve de lado [b15:7BEF]
+L 0x9281 jefe_final_cuenta Cuenta al azar [b15:7C06]
+L 0x929c jefe_final_paso Paso [b15:7C21]
+L 0x92b1 jefe_final_2 Estado 2 [b15:7C36]
+L 0x92c5 jefe_final_2b Sigue [b15:7C4A]
+L 0x92ca jefe_final_3 Estado 3: sube hasta 0x30 [b15:7C4F]
+L 0x92dc jefe_final_sube Sube [b15:7C61]
+L 0x92e2 jefe_final_4 Estado 4: el texto letra a letra (0x49D2) [b15:7C67]
+L 0x92fa jefe_final_texto Guarda casilla y texto [b15:7C7F]
+L 0x9310 jefe_final_texto_2 El de 0x999C [b15:7C95]
+L 0x9318 jefe_final_letra Una letra [b15:7C9D]
+L 0x9334 jefe_final_5 Estado 5 [b15:7CB9]
+L 0x9350 jefe_final_musica Silencio, musica 0x0C, 0xBD40 = 9 [b15:7CD5]
+L 0x9360 jefe_final_6 Estado 6: el texto de 0x9A6F [b15:7CE5]
+L 0x9392 jefe_final_7 Estado 7 [b15:7D17]
+L 0x93b7 jefe_final_8 Estado 8: parpadeo (0x9896) [b15:7D3C]
+L 0x93df jefe_final_9 Estado 9 [b15:7D64]
+L 0x9461 jefe_final_dibujo Dibujo en la casilla 0x016E [b15:7DE6]
+L 0x946d jefe_final_cosas Las cosas del final [b15:7DF2]
+L 0x947d jefe_final_cosa Una [b15:7E02]
+L 0x9487 jefe_final_colores Colores de las cosas del final [b15:7E0C]
+L 0x9499 jefe_final_10 Estado 0x0A [b15:7E1E]
+L 0x94be jefe_final_11 Estado 0x0B: espera a que los jugadores bajen (Y 0xA8) [b15:7E43]
+L 0x94e5 jefe_final_j2 El jugador 2 [b15:7E6A]
+L 0x950f jefe_final_texto_3 El texto de 0x9A59 [b15:7E94]
+L 0x951f jefe_final_texto_4 El texto de 0x9A15 [b15:7EA4]
+L 0x952f jefe_final_12 Ultimo estado: texto letra a letra [b15:7EB4]
+L 0x9543 jefe_final_texto_5 El de 0x9A6F [b15:7EC8]
+L 0x9552 jefe_final_salta Con 0xBD40 en 8 o mas, estado 3 [b15:7ED7]
+L 0x955d jefe_final_sprite El dibujo del jefe final (0x95C3 o 0x95CC el 7) [b15:7EE2]
+L 0x9563 jefe_final_sprite_tabla La tabla [b15:7EE8]
+L 0x9570 jefe_final_sprite_pon Pinta [b15:7EF5]
+L 0x9684 explosion_trozo_fuera Fuera (Y 0xEC); sigue en 0x8000 (la instruccion de 7FFE esta partida) [b15:7FF6]
+# --- AUTO (tools/anota_disco.py) ---
+C 0x8584 0xCF00 objetos (16 x 16 bytes)
+C 0x86bd 0xBC7B scroll: fila de casillas de arriba
+C 0x86c1 0xBC4F fila de arriba del todo del tablero
+C 0x86cb sube_pantalla: Sube todo una linea (juego)
+C 0x86ce pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de (juego)
+C 0x86d6 0xBC7B scroll: fila de casillas de arriba
+C 0x86de 0xBC7B scroll: fila de casillas de arriba
+C 0x86f0 0xBC43 lineas de scroll dentro de la casilla
+C 0x86fd 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x8703 0xBD34 fase especial
+C 0x8727 0xBD34 fase especial
+C 0x8731 0xBD35 turno en la fase especial
+C 0x8784 0xBD34 fase especial
+C 0x8787 silencio: Calla todo (juego)
+C 0x87dc jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x87e1 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x87e8 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x87ed jefe_a_ataca: Estado 2
+C 0x87f0 toca_jefe_grande: Choque con los jugadores con la caja grande (juego_8000)
+C 0x87f6 jefe_a_toca: Paso de la animacion y choque con los jugadores
+C 0x87ff pieza_x_1: 1 punto (juego_8000)
+C 0x882e 0xBD35 turno en la fase especial
+C 0x8850 0xBD92 contador de cuadros 2
+C 0x8861 cerca_y: Cy si la Y de A esta de 8 a 0x27 puntos por debajo del jefe
+C 0x8864 jefe_a_toca_j1: Con el jugador 1
+C 0x886a cerca_x: Cy si la X de A esta a menos de 8 puntos del jefe
+C 0x886d jefe_a_toca_j1: Con el jugador 1
+C 0x8872 0xBD6B vida perdida o tiempo acabado
+C 0x8875 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x887b cerca_y: Cy si la Y de A esta de 8 a 0x27 puntos por debajo del jefe
+C 0x887e jefe_a_sigue: Sigue
+C 0x8884 cerca_x: Cy si la X de A esta a menos de 8 puntos del jefe
+C 0x8887 jefe_a_sigue: Sigue
+C 0x8891 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x88b9 jefe_a_espera: Estado 3 (juego_8000)
+C 0x88bc toca_jefe_grande: Choque con los jugadores con la caja grande (juego_8000)
+C 0x88dc suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jef
+C 0x88e3 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jef
+C 0x88e8 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jef
+C 0x88eb jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x88f0 0xDC40 objetos del tablero
+C 0x88f7 jefe_golpe: El tiro IX le da al jefe IY segun su forma
+C 0x88fa jefe_herido: Herido
+C 0x8907 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x89bc pide_sonido: Efecto A (juego)
+C 0x8a22 jefe_vencido: El jefe vencido
+C 0x8b96 pide_sonido: Efecto A (juego)
+C 0x8bc4 jefe_b_dibujo_dir: Segun la direccion
+C 0x8bcb toca_jefe: Con la caja pequena (juego_8000)
+C 0x8bda pieza_x_1: 1 punto (juego_8000)
+C 0x8be2 0xBD35 turno en la fase especial
+C 0x8c0a suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jef
+C 0x8c1d toca_jefe: Con la caja pequena (juego_8000)
+C 0x8c25 0xBD92 contador de cuadros 2
+C 0x8c58 pide_sonido: Efecto A (juego)
+C 0x8c60 jefe_b_dibujo_dir: Segun la direccion
+C 0x8c63 jefe_vencido: El jefe vencido
+C 0x8c78 jefe_b_dibujo_dir: Segun la direccion
+C 0x8c7d 0xDC40 objetos del tablero
+C 0x8c84 jefe_b_golpe: El tiro IX le da
+C 0x8d09 0xBD92 contador de cuadros 2
+C 0x8d75 jefe_b_nace: Nace
+C 0x8d7c toca_jefe: Con la caja pequena (juego_8000)
+C 0x8d88 pieza_x_1: 1 punto (juego_8000)
+C 0x8d99 0xBD35 turno en la fase especial
+C 0x8ddd 0xBD92 contador de cuadros 2
+C 0x8def jefe_c_baja: Estado 3
+C 0x8df2 toca_jefe: Con la caja pequena (juego_8000)
+C 0x8df5 pieza_x_1: 1 punto (juego_8000)
+C 0x8df8 0xBD92 contador de cuadros 2
+C 0x8e1a 0xDC40 objetos del tablero
+C 0x8e21 jefe_c_golpe: El tiro IX le da
+C 0x8e38 jefe_b_dibujo_dir: Segun la direccion
+C 0x8e9e jefe_b_parpadeo: Parpadeo
+C 0x8eb4 pide_sonido: Efecto A (juego)
+C 0x8ebc jefe_b_dibujo_dir: Segun la direccion
+C 0x8ebf jefe_vencido: El jefe vencido
+C 0x8f51 0xBD35 turno en la fase especial
+C 0x8f70 0xBD6B vida perdida o tiempo acabado
+C 0x8f94 pieza_1b_dibujo: Dibujo 0xE0 + paso
+C 0x8fce 0xBD92 contador de cuadros 2
+C 0x8fdd pieza_18_vuela: Vuela
+C 0x900f pieza_x: Y de lado
+C 0x9039 pieza_x: Y de lado
+C 0x90e3 0xDC40 objetos del tablero
+C 0x90ea pieza_tiro: El tiro IX
+C 0x913d pide_sonido: Efecto A (juego)
+C 0x923b jefe_final_cuenta: Cuenta al azar
+C 0x924e jefe_final_cuenta: Cuenta al azar
+C 0x9291 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jef
+C 0x92a4 jefe_final_salta: Con 0xBD40 en 8 o mas, estado 3
+C 0x92ae jefe_final_salta: Con 0xBD40 en 8 o mas, estado 3
+C 0x92c2 jefe_final_salta: Con 0xBD40 en 8 o mas, estado 3
+C 0x92c7 jefe_final_sprite_tabla: La tabla
+C 0x92d9 jefe_final_sprite: El dibujo del jefe final
+C 0x92eb jefe_final_sprite: El dibujo del jefe final
+C 0x92ee 0xBC13 segunda vuelta
+C 0x9307 0xBD78 columna del texto
+C 0x9324 letra_si_toca: Cada 8 cuadros (juego)
+C 0x9338 jefe_final_letra: Una letra
+C 0x933b jefe_final_sprite: El dibujo del jefe final
+C 0x9341 0xBC13 segunda vuelta
+C 0x9345 jefe_final_musica: Silencio, musica 0x0C, 0xBD40 = 9
+C 0x934a 0xBD6C fase superada
+C 0x9350 silencio: Calla todo (juego)
+C 0x9355 pide_musica: Musica A (juego)
+C 0x935d jefe_final_sprite: El dibujo del jefe final
+C 0x93a2 dibujo_letras: Un dibujo de letras en la casilla HL (juego)
+C 0x93b4 jefe_final_texto: Guarda casilla y texto
+C 0x93be jefe_final_letra: Una letra
+C 0x93d9 dibujo_letras: Un dibujo de letras en la casilla HL (juego)
+C 0x93e1 jefe_final_10: Estado 0x0A
+C 0x943a dibujo_letras: Un dibujo de letras en la casilla HL (juego)
+C 0x945e jefe_final_texto: Guarda casilla y texto
+C 0x9467 dibujo_letras: Un dibujo de letras en la casilla HL (juego)
+C 0x94a0 jefe_final_letra: Una letra
+C 0x94e5 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x951c jefe_final_texto: Guarda casilla y texto
+C 0x952c jefe_final_texto: Guarda casilla y texto
+C 0x9532 jefe_final_letra: Una letra
+C 0x953f 0xBD6C fase superada
+C 0x98b3 dibujo_letras: Un dibujo de letras en la casilla HL (juego)

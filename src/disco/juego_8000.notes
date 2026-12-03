@@ -1,0 +1,130 @@
+B 0x8500 ===== La presentacion de Bit2 =====
+L 0x8500 presentacion El logotipo de Bit2 en SCREEN 2 con cuatro sprites que vuelan 128 pasos; un boton (A del jugador 1) la salta [b01:7600]
+C 0x8506 fondo y borde 0, tinta 0xFF
+C 0x8517 SCREEN 2 (CHGMOD con A = 2)
+C 0x851f paleta 0x0F
+C 0x8524 VRAM 0x0000-0x7FFF a 0
+C 0x852e R#1 bit 1: sprites de 16 x 16
+C 0x853c los patrones del logotipo (0x8BE0, 0x190 bytes) en los tres tercios
+C 0x8560 y sus colores (0x8D70) en los tres tercios
+C 0x8584 los patrones de los sprites (0x8749, 128 bytes) a VRAM 0x3800
+C 0x8590 los cuatro sprites de 0xDC00: Y 0xE0, X 0, dibujos 0, 4, 8, 0x0C, colores 0x0A, 0x0B, 0x0F, 4
+C 0x85d3 el logotipo en la tabla de nombres: 11 filas de 12 (0x86C5) desde la casilla 0x18EA
+C 0x85f0 H.TIMI = jp 0x5560: los mandos en cada cuadro mientras dura
+C 0x8610 MSX2 (0x002D): R#8 sin el bit 1 (sprites encendidos)
+L 0x8624 presentacion_vuela Cada 3 cuadros, los cuatro sprites se mueven lo que diga el camino (0x87E9, 128 pasos de Y, X) [b01:7724]
+C 0x867b al acabar, los dibujos del final y 128 cuadros de espera
+L 0x868b presentacion_espera Espera 128 cuadros o el boton [b01:778B]
+L 0x869b presentacion_fin H.TIMI = `ret` otra vez [b01:779B]
+L 0x86a2 sprites_presentacion Los cuatro sprites de 0xDC00 a la tabla de 0xBC80 (4 bytes cada uno) [b01:77A2]
+C 0x86ab Y, X, dibujo y color
+C 0x86b0 el resto de la ficha (12 bytes)
+C 0x86b5 los cuatro
+L 0x8559 x_mas_1 X + 1 [b02:8080]
+B 0x82be ===== MSX-MUSIC y la SRAM del FM-PAC =====
+L 0x82be busca_msx_music Busca en los 16 slots la ROM de MSX-MUSIC: "APRLOPLL" en 0x4018 (0xBC0D = 1) [b02:97CC]
+C 0x82cb cada slot en la pagina 1 (ENASLT con H = 0x40)
+L 0x82ea siguiente_slot Slot siguiente: 0x00-0x03, luego los expandidos 0x80-0x8F [b02:97F8]
+C 0x82ea el slot siguiente
+C 0x82ec pasado el 0x8F, ninguno
+C 0x82f1 el secundario: de 0 a 3, luego el primario siguiente
+C 0x82f8 del 0x0F... al 0x80 (expandido)
+L 0x82fc busca_pac2 Si no: "PAC2OPLL" (el FM-PAC); se enciende su OPLL con 0x7FF6 = 1 (0xBC0D = 2) [b02:980A]
+C 0x832c el slot siguiente
+C 0x832e pasado el 0x8F, ninguno
+C 0x8333 secundario de 0 a 3
+C 0x833a expandido
+L 0x833e sin_fm Ninguno: 0xBC0C = 0xBC0D = 0 [b02:984C]
+L 0x83a4 prueba_sram Abierta: si 0x5400 guarda 0x4D y 0x4F, es la SRAM (0xBC0E = 0x54, 0xBC0F = el slot) [b02:98B0]
+L 0x83e8 abre_sram Pone la SRAM del FM-PAC en la pagina 1 y la abre (0x4D, 0x69) [b02:98F4]
+L 0x8412 carga_partida Si la SRAM tiene la firma, copia 26 bytes de 0x5610 y los reparte (0x8451); A = 0; si no, A = 0xFF [b02:9928]
+L 0x8451 reparte_partida Fase, vidas, tanda y vuelta (4), objetos (10) y puntuacion (12) desde 0xBD70 [b02:9967]
+L 0x8f37 rebota_der_2 Direccion 0 [b03:AD09]
+L 0x8f2d jefe_a_izq A la izquierda [b15:71C8]
+L 0x8934 jefe_golpe_abajo Solo los tiros que suben [b15:72B9]
+L 0x8944 jefe_golpe_3 La caja del 3 [b15:72C9]
+L 0x895d jefe_golpe_1 La caja del 1 [b15:72E2]
+L 0x8970 jefe_golpe_x En X [b15:72F5]
+L 0x897f jefe_golpe_frente Desde delante (direccion distinta) y volando: le da [b15:7304]
+L 0x898f jefe_golpe_si El tiro rebota (0x16); Cy [b15:7314]
+L 0x8999 jefe_golpe_pierde El tiro se pierde [b15:731E]
+L 0x89a3 jefe_golpe_x2 En X por el otro lado [b15:7328]
+L 0x89cd jefe_a_espera Estado 3: espera [b15:7352]
+L 0x89e0 jefe_a_espera_cuenta Cuenta y vuelve a andar; el 2, con una pausa al azar [b15:7365]
+L 0x89fd jefe_a_pausa Guarda [b15:7382]
+L 0x8a57 jefe_a_dibujo_4 El 4 [b15:73DC]
+L 0x8a6c jefe_a_dibujo_pon Pinta [b15:73F1]
+L 0x8b73 suelta_busca Busca hueco libre [b15:74F8]
+L 0x8b9b jefe_b Jefe de tipo 2 (b03:A17F): nace abajo (Y 0xAF, X 0xC0) [b15:7520]
+L 0x8f0e jefe_bordes De lado un punto; en los bordes (0x10, 0xDF) da la vuelta; Cy si ha llegado [b15:7893]
+L 0x8f18 jefe_bordes_mira Mira los bordes [b15:789D]
+L 0x8f29 jefe_borde_izq El de la izquierda [b15:78AE]
+L 0x8f33 jefe_borde_der El de la derecha [b15:78B8]
+L 0x8f3d toca_jefe_grande Choque con los jugadores con la caja grande (8 puntos a cada lado) [b15:78C2]
+L 0x8f45 toca_jefe Con la caja pequena [b15:78CA]
+L 0x8f5d toca_jefe_caja Dentro de la caja: muere [b15:78E2]
+L 0x8fb5 pieza_1b_baja 4 puntos [b15:793A]
+L 0x8fe0 pieza_1a Pieza 0x1A: sube y baja (0x91E1) [b15:7965]
+# --- AUTO (tools/anota_disco.py) ---
+C 0x8021 0xBDA0 orden del VDP (R#32-R#46)
+C 0x802a 0xBDA2 orden: Y de origen
+C 0x8072 0xBDA0 orden del VDP (R#32-R#46)
+C 0x80a4 0xF3EA BAKCLR
+C 0x80a7 0xF3E9 FORCLR
+C 0x80aa 0xF3EB BDRCLR
+C 0x80ce 0xBDA0 orden del VDP (R#32-R#46)
+C 0x80dd 0xBDA0 orden del VDP (R#32-R#46)
+C 0x80e3 0xBDA0 orden del VDP (R#32-R#46)
+C 0x8126 silencio: Calla todo (juego)
+C 0x8141 0xBC0B tanda de musica de la fase
+C 0x816e 0xBDA0 orden del VDP (R#32-R#46)
+C 0x82c2 0xBC0B tanda de musica de la fase
+C 0x82df 0xBC0C slot de MSX-MUSIC (0: no hay)
+C 0x82e4 0xBC0D MSX-MUSIC: 1 APRLOPLL, 2 PAC2OPLL
+C 0x82ff 0xBC0B tanda de musica de la fase
+C 0x831c 0xBC0C slot de MSX-MUSIC (0: no hay)
+C 0x8321 0xBC0D MSX-MUSIC: 1 APRLOPLL, 2 PAC2OPLL
+C 0x833f 0xBC0C slot de MSX-MUSIC (0: no hay)
+C 0x8342 0xBC0D MSX-MUSIC: 1 APRLOPLL, 2 PAC2OPLL
+C 0x835c 0xBC0B tanda de musica de la fase
+C 0x839b 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x839e 0xBC0F slot de la SRAM del FM-PAC
+C 0x83bb 0xBC0F slot de la SRAM del FM-PAC
+C 0x83c0 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x83e9 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x83ee 0xBC0F slot de la SRAM del FM-PAC
+C 0x8408 0xBC0B tanda de musica de la fase
+C 0x8412 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x8418 abre_sram: Pone la SRAM del FM-PAC en la pagina 1 y la abre
+C 0x842b 0xBD70 casilla del reloj
+C 0x8436 reparte_partida: Fase, vidas, tanda y vuelta
+C 0x8451 0xBD70 casilla del reloj
+C 0x8454 0xBC10 fase (0-0x33)
+C 0x845c 0xBC20 objetos que lleva el jugador (5)
+C 0x8464 0xBD00 puntuacion en cifras (8)
+C 0x8503 presentacion_fin: H.TIMI = `ret` otra vez
+C 0x8507 0xF3EA BAKCLR
+C 0x850a 0xF3EB BDRCLR
+C 0x8511 0xF3E9 FORCLR
+C 0x8521 pon_paleta: Paleta A de la tabla de 0x4D6D (juego)
+C 0x8533 0xF3E0 RG1SAV
+C 0x85d0 sprites_presentacion: Los cuatro sprites de 0xDC00 a la tabla de 0xBC80
+C 0x85f2 0xBC17 la interrupcion mueve la partida
+C 0x85fd 0xFD9F H.TIMI
+C 0x8607 presentacion_fin: H.TIMI = `ret` otra vez
+C 0x860d presentacion_fin: H.TIMI = `ret` otra vez
+C 0x8616 0xFFE7 RG8SAV
+C 0x861b 0xFFE7 RG8SAV
+C 0x8624 sprites_presentacion: Los cuatro sprites de 0xDC00 a la tabla de 0xBC80
+C 0x862d presentacion_fin: H.TIMI = `ret` otra vez
+C 0x8630 0xBD90 contador de cuadros 0
+C 0x8638 0xBD90 contador de cuadros 0
+C 0x866b sprites_presentacion: Los cuatro sprites de 0xDC00 a la tabla de 0xBC80
+C 0x8688 0xBD90 contador de cuadros 0
+C 0x868e presentacion_fin: H.TIMI = `ret` otra vez
+C 0x8691 0xBD90 contador de cuadros 0
+C 0x8698 presentacion_fin: H.TIMI = `ret` otra vez
+C 0x869e 0xFD9F H.TIMI
+C 0x86a2 0xDC00 objetos-sprite (32 x 16 bytes)
+C 0x86a5 0xBC80 atributos de los sprites
+C 0x86b8 0xBC80 atributos de los sprites

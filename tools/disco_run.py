@@ -36,6 +36,9 @@ class Disco(Partida):
             self.vdp.ident = 0x04                 # S#1 bits 1-5 = 2: V9958 (el disco lo mira en 0x8287)
         self.pag1_disco = False
         self.lecturas = []
+        self.origen = [None] * 0x10000          # de que byte del disco viene cada byte de la RAM (sector * 512 + i)
+        self.codigo_disco = set()                # bytes del disco ejecutados (como primer byte de instruccion)
+        self._ult = None
         self.dta = 0x0080
         self.mem[0xFB22] = SLOT_DISCO
         self.mem[0xFCC1] = 0x00                   # EXPTBL: la BIOS en el slot 0, sin expandir
@@ -45,9 +48,20 @@ class Disco(Partida):
         self.mem[0xF37D] = 0xC9                   # el BDOS: se atrapa al llamarlo
         self.mem[0xFD9A] = self.mem[0xFD9F] = 0xC9
 
-    # la memoria es RAM en las cuatro paginas: escribir siempre escribe (el mapper del cartucho no existe aqui)
+    # la memoria es RAM en las cuatro paginas: escribir siempre escribe (el mapper del cartucho no existe aqui).
+    # Las copias de LDI/LDIR/LDD/LDDR llevan consigo el origen del byte copiado; lo demas lo borra.
+    def _leer(self, d):
+        self._ult = d & 0xFFFF
+        return super()._leer(d)
+
     def _escribir(self, d, v):
-        self.mem[d & 0xFFFF] = v & 0xFF
+        d &= 0xFFFF
+        self.mem[d] = v & 0xFF
+        op = getattr(self, "_op", None)
+        if op is not None and op >= 0 and self.mem[op] == 0xED and self.mem[(op + 1) & 0xFFFF] in (0xA0, 0xB0, 0xA8, 0xB8):
+            self.origen[d] = self.origen[self._ult] if self._ult is not None else None
+        else:
+            self.origen[d] = None
 
     def pon_banco(self, ventana, banco):
         pass
@@ -71,7 +85,7 @@ class Disco(Partida):
         sec = (self.d << 8) | self.e
         n, dest = self.b, (self.h << 8) | self.l
         escribe = self.f & 1
-        self.lecturas.append(("phydio", self.cuadro, sec, n, dest, self._llamado_desde()))
+        self.lecturas.append(("escribe" if escribe else "phydio", self.cuadro, sec, n, dest, self._llamado_desde()))
         for k in range(n):
             o = (sec + k) * SECTOR
             if escribe:
@@ -79,6 +93,7 @@ class Disco(Partida):
             else:
                 for i in range(SECTOR):
                     self.mem[(dest + k * SECTOR + i) & 0xFFFF] = self.dsk[o + i]
+                    self.origen[(dest + k * SECTOR + i) & 0xFFFF] = o + i
         self.f &= ~1                              # sin error
         self.b = 0
 
@@ -92,6 +107,7 @@ class Disco(Partida):
             self.lecturas.append(("bdos", self.cuadro, sec, n, self.dta, self._llamado_desde()))
             for k in range(n * SECTOR):
                 self.mem[(self.dta + k) & 0xFFFF] = self.dsk[sec * SECTOR + k]
+                self.origen[(self.dta + k) & 0xFFFF] = sec * SECTOR + k
             self.a = 0
         else:
             raise RuntimeError("BDOS 0x%02X sin hacer" % c)
@@ -100,7 +116,13 @@ class Disco(Partida):
         sp = self.sp
         return self.mem[sp] | (self.mem[(sp + 1) & 0xFFFF] << 8)
 
+    parada = None                                 # pc donde pararse (paso() no avanza; parado = True)
+    parado = False
+
     def paso(self):
+        if self.parada is not None and self.pc == self.parada:
+            self.parado = True
+            return
         if self.pc == 0x4010 and self.pag1_disco:
             self.phydio()
             self.pc = self._pop()
@@ -109,6 +131,9 @@ class Disco(Partida):
             self.bdos()
             self.pc = self._pop()
             return
+        o = self.origen[self.pc]
+        if o is not None:
+            self.codigo_disco.add(o)
         super().paso()
 
     def foto_yjk(self, pagina=None):
@@ -122,6 +147,8 @@ class Disco(Partida):
     def arranca(self):
         """Como el MSX con disco: el sector 0 en 0xC000 y `call 0xC01E` con Cy = 1."""
         self.mem[0xC000:0xC200] = self.dsk[:SECTOR]
+        for i in range(SECTOR):
+            self.origen[0xC000 + i] = i
         self.sp = 0xF000
         self._push(0x0000)
         self.f |= 1
@@ -134,3 +161,30 @@ if __name__ == "__main__":
     for _ in range(10):
         d.cuadros(60)
         print(d.cuadro, hex(d.pc), d.lecturas[-3:])
+
+
+def en_fase(fase, msx2mas=True):
+    """Una partida del disco que empieza en la fase `fase`: salta la introduccion con ESPACIO (0x60C8 lo mira), espera
+    al bucle del titulo (0x41B3), pulsa ESPACIO y al llegar a 0x4257 (la fase, con 0xBC10 ya borrada en 0x4227) pone
+    la fase. Como quinpl_run.en_fase."""
+    d = Disco(msx2mas=msx2mas)
+    d.arranca()
+    for k in range(400):
+        d.teclas = {8: 0xFE} if k % 20 < 3 else {}
+        d.cuadros(10)
+        if (None, 0x41B3) in d.ejecutado:
+            break
+    d.teclas = {}
+    d.cuadros(20)
+    d.teclas = {8: 0xFE}
+    d.parada = 0x4257
+    for _ in range(200):
+        d.cuadros(1)
+        if d.parado:
+            break
+    else:
+        raise RuntimeError("no llega a 0x4257")
+    d.parada, d.parado = None, False
+    d.teclas = {}
+    d.mem[0xBC10] = fase
+    return d
