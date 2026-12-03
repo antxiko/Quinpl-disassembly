@@ -10,16 +10,6 @@
 
 
 ; ----------------------------------------------------------------------
-; Etiquetas que no caen en ninguna posicion emitida del listado
-; (destinos fuera del binario o dentro de una instruccion).
-; ----------------------------------------------------------------------
-espera_opll:	equ 0x04021
-pon_borde:	equ 0x0412a
-psg_registro_b:	equ 0x0426e
-pieza_18_curva:	equ 0x04335
-flecha_partida:	equ 0x06a2d
-
-; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x4000..0x4010  (16 bytes)
 DATA_4000:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 4000  ................
@@ -32,15 +22,12 @@ DATA_4000:
 L_4010:
 	di			;4010
 	ld sp,(0fc4ah)		;4011
-jefe_33:		; El de la fase 0x33 (0x7400) [b00:53BB]
-	ld hl,0fd9fh		;4015
-caja_normal:		; Caja de 8 puntos [b03:B80A]
+	ld hl,0fd9fh		;4015   ; 0xFD9F H.TIMI
 	ld de,08153h		;4018
 	ld bc,00005h		;401b
 	ldir		;401e
 	ld a,0c9h		;4020   ; `ret` en H.KEYI y H.TIMI mientras se prepara todo
-eco_c_pon:		; El del canal C: 4 cuadros [b14:6752]
-	ld (0fd9ah),a		;4022   ; 0xFD9A eco: retraso del C
+	ld (0fd9ah),a		;4022   ; 0xFD9A H.KEYI
 	ld (0fd9fh),a		;4025   ; 0xFD9F H.TIMI
 	call 00041h		;4028   ; BIOS DISSCR - Inhibits the screen display
 	call 00138h		;402b   ; BIOS RSLREG - Reads the primary slot register | slot primario de la pagina 1 (la del cartucho)
@@ -63,18 +50,16 @@ eco_c_pon:		; El del canal C: 4 cuadros [b14:6752]
 	ld a,(hl)			;4043
 	and 00ch		;4044   ; bits 2-3: el secundario de la pagina 1
 	or c			;4046
-	ld (0bc0bh),a		;4047   ; guarda el slot del cartucho en 0xE00B (formato ENASLT)
+	ld (0bc0bh),a		;4047   ; guarda el slot del cartucho en 0xBC0B (formato ENASLT)
 	di			;404a
-tabla_byte_e012:		; Sin llamar: A = 0xE012 y sigue en tabla_byte [b02:938A]
-	ld a,(0bc0bh)		;404b   ; 0xE012 tanda de musica de la fase
+	ld a,(0bc0bh)		;404b   ; 0xBC0B slot del cartucho (formato ENASLT)
 	ld hl,0bc00h		;404e   ; 0xBC00 partida de verdad (1) o demo (0)
 	ld (hl),000h		;4051
 	ld de,0bc01h		;4053
 	ld bc,02200h		;4056
 	ldir		;4059
-	ld (0bc0bh),a		;405b
-golpe_comun:		; Los demas: 0x8500 y el choque con el jugador (b03:B7D5) [b03:AA15]
-	call 08500h		;405e   ; tiros_aturden: Algun tiro
+	ld (0bc0bh),a		;405b   ; 0xBC0B slot del cartucho (formato ENASLT)
+	call 08500h		;405e   ; presentacion: El logotipo de Bit2 en SCREEN 2 con cuatro sprites que vuela (juego_8000)
 	ld a,005h		;4061   ; SUB-ROM 0x01B5 = CHGMOD con A = 5: SCREEN 5
 	ld ix,001b5h		;4063   ; IX = la rutina 0x01B5 de la SUB-ROM
 	call 0015fh		;4067   ; BIOS EXTROM - Calls a routine in SUB-ROM. Most common way
@@ -106,7 +91,7 @@ golpe_comun:		; Los demas: 0x8500 y el choque con el jugador (b03:B7D5) [b03:AA1
 	ld (hl),a			;409a
 	inc hl			;409b
 	ld (hl),080h		;409c
-	ld hl,0bd20h		;409e   ; 0xE220: la lista del retrazado (parte de arriba)
+	ld hl,0bd20h		;409e   ; 0xBD20: la lista del retrazado (parte de arriba)
 	ld a,(0f3dfh)		;40a1   ; 0xF3DF RG0SAV
 	and 0efh		;40a4
 	ld (hl),a			;40a6
@@ -126,10 +111,9 @@ golpe_comun:		; Los demas: 0x8500 y el choque con el jugador (b03:B7D5) [b03:AA1
 	inc hl			;40bb
 	ld (hl),088h		;40bc
 	inc hl			;40be
-	call 08358h		;40bf   ; b02:9866 busca la SRAM del FM-PAC y b02:97CC el MSX-MUSIC
+	call 08358h		;40bf   ; 0x8358 busca la SRAM del FM-PAC y 0x82BE el MSX-MUSIC
 	call 082beh		;40c2   ; b02 busca_msx_music: Busca en los 16 slots la ROM de MSX-MUSIC
 	call 0827ah		;40c5   ; es_msx2_mas: El numero del VDP en S#1 (juego_8000)
-entrada_10:		; Un 0 (o en la segunda vuelta, de 10 a 15): la 10 [b03:BF9B]
 	ld a,00ah		;40c8   ; los cuatro juegos de letras desde el disco: b:8000 (A = 0x0A), b:8005 (8), b:800A (9) y el siguiente (7)
 	call 08000h		;40ca
 	ld a,008h		;40cd
@@ -137,10 +121,9 @@ entrada_10:		; Un 0 (o en la segunda vuelta, de 10 a 15): la 10 [b03:BF9B]
 	ld a,009h		;40d2
 	call 0800ah		;40d4
 	ld a,007h		;40d7
-fase_especial_hecha:		; La fase especial: espera a la animacion de 0xBD39 [b00:48C5]
-	call 0800fh		;40d9   ; espera_musica: Espera a que acabe la musica
+	call 0800fh		;40d9
 	ld a,001h		;40dc
-	ld (0bc02h),a		;40de   ; 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+	ld (0bc02h),a		;40de
 	call silencio		;40e1
 	ld a,003h		;40e4   ; fila 3 bit 3 (tecla F) pulsada al arrancar: 0xBC0E = 0, no se usa la SRAM del FM-PAC
 	call 00141h		;40e6   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
@@ -149,17 +132,17 @@ fase_especial_hecha:		; La fase especial: espera a la animacion de 0xBD39 [b00:4
 	xor a			;40ed
 	ld (0bc0eh),a		;40ee   ; 0xBC0E SRAM del FM-PAC (0x54 si la hay)
 L_40F1:
-	ld a,008h		;40f1   ; fila 8 bit 3 (DEL) pulsada al arrancar: b02:98D1 borra la partida guardada en el FM-PAC
+	ld a,008h		;40f1   ; fila 8 bit 3 (DEL) pulsada al arrancar: 0x83C5 borra la partida guardada en el FM-PAC; sin DEL ni se mira la BS
 	call 00141h		;40f3   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	bit 3,a		;40f6
 	jr nz,L_410B		;40f8
 	call 083c5h		;40fa   ; b02 borra_partida: Borra la partida guardada
-	ld a,007h		;40fd   ; fila 7 bit 5 (BS) pulsada al arrancar: 0xE003 = 1
+	ld a,007h		;40fd   ; con DEL pulsada, tambien la BS (fila 7 bit 5): 0xBC03 = 1, vidas sin fin. Hay que mantener DEL y BS juntas
 	call 00141h		;40ff   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	bit 5,a		;4102
 	jr nz,L_410B		;4104
 	ld a,001h		;4106
-	ld (0bc03h),a		;4108   ; 0xE003 vidas sin fin (BS al arrancar)
+	ld (0bc03h),a		;4108   ; 0xBC03 vidas sin fin (BS al arrancar)
 L_410B:
 	di			;410b   ; H.KEYI = jp 53B6: la interrupcion (b0:5521 en el cartucho)
 	ld hl,053b6h		;410c
@@ -176,14 +159,13 @@ titulo:		; Pantalla del titulo: dibujo, letrero de 1P / 2P MODE, espera la elecc
 	ld (0bc05h),a		;4119   ; ni demo (0xBC05, 0xBC06) ni partida (0xBC00)
 	ld (0bc06h),a		;411c   ; 0xBC06 la demo ya lee sus pulsaciones
 	ld (0bc00h),a		;411f   ; 0xBC00 partida de verdad (1) o demo (0)
-fundido_paso:		; Paso siguiente [b14:66FF]
 	inc a			;4122
-	ld (0bc02h),a		;4123   ; 0xBE1F fundido: pasos
+	ld (0bc02h),a		;4123
 	call 00041h		;4126   ; BIOS DISSCR - Inhibits the screen display
 	call borra_todo		;4129
-	call silencio		;412c   ; graficos_a_c0: Igual, a partir de la Y 0xC0
-	call borra_puntuacion		;412f   ; fuente: Desempaqueta la fuente del banco 6
-	call introduccion		;4132   ; borra_puntuacion: 0xBD00-0xBD0B a cero
+	call silencio		;412c
+	call borra_puntuacion		;412f
+	call introduccion		;4132
 	call borra_vram		;4135   ; borra_vram: Las paginas 0 y 1 de la VRAM
 	xor a			;4138
 	call pon_paleta		;4139   ; pon_paleta: Paleta A de la tabla de b0
@@ -209,7 +191,7 @@ fundido_paso:		; Paso siguiente [b14:66FF]
 	ld de,058f1h		;416b
 	call texto		;416e
 	ld a,01eh		;4171
-	call pon_r6		;4173   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
+	call pon_r6		;4173
 	ld iy,0dc00h		;4176   ; 0xDC00: el objeto del cursor (tipo 5)
 	ld (iy+003h),005h		;417a
 	call L_50A9		;417e   ; carga_sprites: Los patrones de sprites de la fase
@@ -219,14 +201,14 @@ fundido_paso:		; Paso siguiente [b14:66FF]
 	ld (iy+000h),093h		;418b
 	ld (iy+001h),025h		;418f
 	ld (iy+002h),044h		;4193
-	call L_532D		;4197
-	call L_71E7		;419a   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4197
+	call L_71E7		;419a
 	call 00044h		;419d   ; BIOS ENASCR - Displays the screen
 	xor a			;41a0   ; 1P por defecto (0xBC09 = 0)
 	ld (0bc09h),a		;41a1   ; 0xBC09 modo: 0 = 1P, 1 = 2P
 	xor a			;41a4
 	ld (0bd90h),a		;41a5   ; 0xBD90 contador de cuadros 0
-	ld (0bd50h),a		;41a8   ; 0xE600 J1 boton A (pulsado ahora)
+	ld (0bd50h),a		;41a8
 	call silencio		;41ab   ; silencio: Calla todo
 	ld a,001h		;41ae   ; la musica 1, la del titulo
 	call pide_musica		;41b0   ; pide_musica: Musica A
@@ -238,7 +220,7 @@ titulo_espera:		; Espera: fin de la musica -> demo; boton -> partida; arriba/aba
 	jr z,empieza		;41bb
 	ld a,(0bd50h)		;41bd
 	and a			;41c0
-	jr nz,sale_de_bonificacion		;41c1
+	jr nz,L_420E		;41c1
 	ld a,(0bd90h)		;41c3   ; 0xBD90 contador de cuadros 0
 	cp 008h		;41c6
 	jr c,titulo_espera		;41c8
@@ -273,14 +255,13 @@ L_4201:
 	xor a			;4205
 L_4206:
 	ld (0bc09h),a		;4206   ; 0xBC09 = modo (0 = 1P, 1 = 2P)
-curva_y:		; Y + E [b02:8116]
-	call L_532D		;4209   ; y_mas_e: Y + E
+	call manda_sprites		;4209   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	jr titulo_espera		;420c
-sale_de_bonificacion:		; 0xBC19 = 0, fundido [b03:BAF1]
+L_420E:
 	xor a			;420e
-	ld (0bd50h),a		;420f   ; 0xBC19 fase de bonificacion (contrarreloj)
+	ld (0bd50h),a		;420f
 	ld a,001h		;4212
-	ld (0bc00h),a		;4214   ; 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+	ld (0bc00h),a		;4214   ; 0xBC00 = 1: partida de verdad
 
 ; ----------------------------------------------------------------------
 ; ===== Empieza la partida (o la demo) =====
@@ -288,7 +269,7 @@ sale_de_bonificacion:		; 0xBC19 = 0, fundido [b03:BAF1]
 empieza:		; Borra el estado de la partida (0xBC10-0xE08F, 0xE100-0xE1FF) y prepara la fase [b00:4252, la rutina cambia en el disco]
 	call 00041h		;4217   ; BIOS DISSCR - Inhibits the screen display
 	ld (iy+000h),0ech		;421a   ; sprite fuera (Y 0xEC)
-	call L_532D		;421e
+	call manda_sprites		;421e
 	call borra_vram		;4221   ; borra_vram: Las paginas 0 y 1 de la VRAM
 	call silencio		;4224   ; silencio: Calla todo
 	ld hl,0bc10h		;4227   ; 0xBC10 fase (0-0x33)
@@ -300,19 +281,18 @@ L_422C:
 	ld a,(0bc00h)		;4231   ; 0xBC00 partida de verdad (1) o demo (0)
 	and a			;4234
 	jr z,L_4254		;4235
-	ld a,004h		;4237
+	ld a,004h		;4237   ; partida nueva: 4 vidas de reserva (el cartucho da 2, b00:4275)
 	ld (0bc11h),a		;4239   ; 0xBC11 vidas de reserva (BCD)
-	ld a,(0bc09h)		;423c   ; 0xBC09 modo: 0 = 1P, 1 = 2P
+	ld a,(0bc09h)		;423c   ; el modo 2 es la tercera opcion del titulo, DISK LOAD: carga la partida del disco y juega en 1P
 	cp 002h		;423f
 	jr nz,L_424F		;4241
 	xor a			;4243
 	ld (0bc09h),a		;4244   ; 0xBC09 modo: 0 = 1P, 1 = 2P
-rodador_toca:		; Mueve y mira si toca al jugador (0x8F16): b03:AA2F [b03:A978]
-	call disk_load		;4247   ; sigue_en_vista: Sigue en la vista
-	jp c,titulo		;424a   ; sale_de_pantalla: Fuera de la vista
+	call disk_load		;4247   ; DISK LOAD (b:5E22): si se sale con el boton B, al titulo
+	jp c,titulo		;424a
 	jr fase		;424d
 L_424F:
-	call 08412h		;424f   ; b02 carga_partida: Si la SRAM tiene la firma, copia 26 bytes de 0x5610 y los reparte
+	call 08412h		;424f   ; 1P o 2P: como el cartucho, la partida del FM-PAC si la hay (b:8412 = b02:9928)
 	jr fase		;4252
 L_4254:
 	call elige_demo		;4254   ; elige_demo: En la demo
@@ -320,7 +300,7 @@ fase:		; Una fase: pantalla, jugadores y reloj [b00:4282, la rutina cambia en el
 	ld ix,0dc00h		;4257   ; 0xDC00 objetos-sprite (32 x 16 bytes)
 	call 00041h		;425b   ; BIOS DISSCR - Inhibits the screen display
 L_425E:
-	call borra_objetos		;425e   ; 0x5055, 0x57F4 (silencio), b0:59AF (el marcador)
+	call borra_objetos		;425e   ; 0x5055, 0x57F4 (silencio), 0x58FC (el marcador)
 	call silencio		;4261   ; silencio: Calla todo
 	call marcador		;4264   ; marcador: La parte de arriba
 	ld (ix+00ah),080h		;4267   ; el jugador 1 (0xDC00): X = 0x80, Y = 0x78, tipo 0x0B, dibujo 0x6C
@@ -364,7 +344,7 @@ L_42AD:
 	jr nz,L_42EB		;42c3
 	ld a,(0bc13h)		;42c5   ; 0xBC13 segunda vuelta
 	and a			;42c8
-	jr z,reloj_99		;42c9
+	jr z,L_42E0		;42c9
 	ld a,020h		;42cb
 	ld (0bd31h),a		;42cd   ; 0xBD31 reloj (BCD)
 	ld (0bd33h),a		;42d0   ; 0xBD33 reloj dibujado (BCD)
@@ -375,7 +355,7 @@ L_42D5:
 	inc a			;42da
 	ld (0bd33h),a		;42db   ; 0xBD33 reloj dibujado (BCD)
 	jr L_42F5		;42de
-reloj_99:		; Tope 99 [b03:BE0E]
+L_42E0:
 	ld a,099h		;42e0
 	ld (0bd31h),a		;42e2   ; 0xBD31 reloj (BCD)
 	xor a			;42e5
@@ -392,32 +372,32 @@ L_42F5:
 	add a,028h		;42f9
 	ld (0bd43h),a		;42fb   ; 0xBD43 segundos para la cosa siguiente (al azar)
 	xor a			;42fe   ; borra los contadores del reloj y todas las pulsaciones (0xE600-0xE647)
-	ld (0bd30h),a		;42ff   ; 0xBD54 J2 boton A (pulsado ahora)
-	ld (0bd32h),a		;4302   ; 0xBD56 J2 boton B (pulsado ahora)
-	ld (0bd52h),a		;4305   ; 0xBD5A demo: corta (boton A)
-	ld (0bd50h),a		;4308   ; 0xE618 palanca del jugador que se mueve
-	ld (0bd5ah),a		;430b   ; 0xBD90 contador de cuadros 0
-	ld (0bd68h),a		;430e   ; 0xBD91 contador de cuadros 1
-	ld (0bd90h),a		;4311   ; 0xE647 contador de cuadros 7 (el bucle)
-	ld (0bd91h),a		;4314   ; 0xBD54 J2 boton A (pulsado ahora)
-	ld (0bd97h),a		;4317   ; 0xBD56 J2 boton B (pulsado ahora)
-	ld (0bd54h),a		;431a   ; 0xBD60 F2 (pulsado ahora)
-	ld (0bd56h),a		;431d   ; 0xBD65 F1: rendirse (pulsado ahora)
-	ld (0bd60h),a		;4320   ; 0xBD64 en pausa
-	ld (0bd65h),a		;4323   ; 0xBD62 STOP, la pausa (pulsado ahora)
-	call 08500h		;4326   ; b03:A070 prepara el tablero de la fase
-	call jugador		;4329   ; b02:8440: el jugador 1 (IX = 0xDC00); en 2P tambien el 2 (0xDC20)
+	ld (0bd30h),a		;42ff   ; 0xBD30 cuadros del segundo
+	ld (0bd32h),a		;4302   ; 0xBD32 cuarto del dibujo del reloj
+	ld (0bd52h),a		;4305
+	ld (0bd50h),a		;4308
+	ld (0bd5ah),a		;430b   ; 0xBD5A demo: corta (boton A)
+	ld (0bd68h),a		;430e
+	ld (0bd90h),a		;4311   ; 0xBD90 contador de cuadros 0
+	ld (0bd91h),a		;4314   ; 0xBD91 contador de cuadros 1
+	ld (0bd97h),a		;4317
+	ld (0bd54h),a		;431a   ; 0xBD54 J2 boton A (pulsado ahora)
+	ld (0bd56h),a		;431d   ; 0xBD56 J2 boton B (pulsado ahora)
+	ld (0bd60h),a		;4320   ; 0xBD60 F2 (pulsado ahora)
+	ld (0bd65h),a		;4323   ; 0xBD65 F1: rendirse (pulsado ahora)
+	call 08500h		;4326   ; presentacion: El logotipo de Bit2 en SCREEN 2 con cuatro sprites que vuela (juego_8000)
+	call jugador		;4329   ; 0x6200: el jugador 1 (IX = 0xDC00); en 2P tambien el 2 (0xDC20)
 	ld a,(0bc09h)		;432c   ; 0xBC09 modo: 0 = 1P, 1 = 2P
 	and a			;432f
 	jr z,L_433D		;4330
 	push ix		;4332   ; guarda IX
 	ld ix,0dc20h		;4334   ; 0xDC20 jugador 2
-	call jugador		;4338   ; b02 tabla_byte: A =
+	call jugador		;4338   ; b02 jugador: Un cuadro del jugador IX
 	pop ix		;433b
 L_433D:
 	call 08500h		;433d   ; presentacion: El logotipo de Bit2 en SCREEN 2 con cuatro sprites que vuela (juego_8000)
 	call prepara_sprites		;4340   ; sprites y marcador
-	call L_532D		;4343   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4343   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call cifras_puntuacion		;4346   ; cifras_puntuacion: Las 8 cifras de 0xBD08-0xBD0B en 0xBD00
 	ld a,(0bc19h)		;4349   ; la paleta de la fase: contrarreloj 7, fase 0x32 la 7, 0xBD34 la 2; si no 2 + fase/10 (8 + fase/10 con 0xBC13)
 	and a			;434c
@@ -462,43 +442,36 @@ L_4383:
 	cp 009h		;4389
 	jr z,L_43A3		;438b
 	cp 013h		;438d
-	jr z,jefe_10		;438f
+	jr z,L_43A8		;438f
 	cp 01dh		;4391
-	jr z,jefe_20		;4393
+	jr z,L_43AD		;4393
 	cp 027h		;4395
-	jr z,jefe_30		;4397
+	jr z,L_43B2		;4397
 	cp 031h		;4399
-	jr z,jefe_40		;439b
+	jr z,L_43B7		;439b
 	cp 033h		;439d
 	jr z,L_43BC		;439f
 	jr $+106		;43a1
 L_43A3:
 	ld hl,043e7h		;43a3
 	jr colores_de_fase		;43a6
-jefe_10:		; El jefe de la fase 10: banco 0x16 desde 0x43EB [b00:53A2]
+L_43A8:
 	ld hl,043ebh		;43a8
-
-; ----------------------------------------------------------------------
-; ===== Sprites a la VRAM =====
-; ----------------------------------------------------------------------
-manda_sprites:		; Los atributos de 0xBC80 a la VRAM 0xFA00 (salta lo que hay debajo, de una version anterior) [b00:5498]
 	jr colores_de_fase		;43ab
-jefe_20:		; El de la 20 (0x43EF) [b00:53A7]
+L_43AD:
 	ld hl,043efh		;43ad
 	jr colores_de_fase		;43b0
-jefe_30:		; El de la 30 (0x43F3) [b00:53AC]
+L_43B2:
 	ld hl,043f3h		;43b2
 	jr colores_de_fase		;43b5
-jefe_40:		; El de la 40 (0x6C00) [b00:53B1]
+L_43B7:
 	ld hl,043f7h		;43b7
 	jr colores_de_fase		;43ba
 L_43BC:
 	ld a,00dh		;43bc   ; paleta 0x0D
-tiro_fuera:		; El tiro se acaba (0x8613) [b02:8D9B]
-	call pon_paleta		;43be   ; b03 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
-choque_jugador:		; El choque con el jugador [b03:AA18]
-	jp fase_en_marcha		;43c1   ; enemigo_toca: El enemigo toca a algun jugador
-colores_de_fase:		; Pone dos parejas de colores (0xE66C, 0xE670) de la tabla HL y la tanda de 0x4413 en 0xE662 [b00:43D8, la rutina cambia en el disco]
+	call pon_paleta		;43be   ; pon_paleta: Paleta A de la tabla de b0
+	jp fase_en_marcha		;43c1   ; fase_en_marcha: Enciende la pantalla y entra en el bucle del cuadro
+colores_de_fase:		; Pone dos parejas de colores (0xBDBC, 0xBDC0) de la tabla HL y la tanda de 0x43FF en 0xBDB2 [b00:43D8, la rutina cambia en el disco]
 	ld a,(hl)			;43c4
 	ld (0bdbch),a		;43c5   ; primer color de la pareja 1: rojo * 16 + azul
 	inc hl			;43c8
@@ -510,7 +483,7 @@ colores_de_fase:		; Pone dos parejas de colores (0xE66C, 0xE670) de la tabla HL 
 	inc hl			;43d2
 	ld a,(hl)			;43d3
 	ld (0bdc1h),a		;43d4   ; y verde
-	ld hl,043ffh		;43d7   ; la tanda comun de b0:4413: ocho bytes a 0xE662
+	ld hl,043ffh		;43d7   ; la tanda comun de 0x43FF: ocho bytes a 0xBDB2
 	ld de,0bdb2h		;43da
 	ld bc,00008h		;43dd
 	ldir		;43e0
@@ -518,11 +491,17 @@ colores_de_fase:		; Pone dos parejas de colores (0xE66C, 0xE670) de la tabla HL 
 	jr $+38		;43e5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x43e7..0x440b  (36 bytes)
-DATA_43E7:
+; DATOS colores_decenas: Cuatro bytes de color (dos parejas RB, G) para las
+;   fases 10, 20, 30, 40 y 50 [b00:43FB]
+;   0x43e7..0x43ff  (24 bytes)
+DATA_colores_decenas:
 	defb 073h,003h,073h,005h,062h,003h,037h,002h,060h,003h,074h,004h,023h,005h,070h,000h	; 43e7  s.s.b.7.`.t.#.p.
-	defb 073h,003h,073h,005h,073h,005h,036h,003h,054h,005h,043h,004h,032h,003h,021h,002h	; 43f7  s.s.s.6.T.C.2.!.
-	defb 000h,00eh,017h,025h	; 4407
+	defb 073h,003h,073h,005h,073h,005h,036h,003h	; 43f7  s.s.s.6.
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x43ff..0x440b  (12 bytes)
+DATA_43FF:
+	defb 054h,005h,043h,004h,032h,003h,021h,002h,000h,00eh,017h,025h	; 43ff  T.C.2.!....%
 
 ; ======================================================================
 ; CODIGO 0x440b..0x4b98  (1933 bytes)
@@ -544,47 +523,41 @@ L_4420:
 	ld (0bc17h),a		;4422   ; 0xBC17 la interrupcion mueve la partida
 	ld a,(0bc00h)		;4425   ; en la demo 0xBC06 = 1: se leen las pulsaciones grabadas
 	and a			;4428
-	jr nz,bucle_cuadro		;4429
+	jr nz,L_442F		;4429
 	inc a			;442b
 	ld (0bc06h),a		;442c   ; 0xBC06 la demo ya lee sus pulsaciones
-bucle_cuadro:		; Bucle principal: espera al cuadro (0xE647), pausa, jugadores, tablero y reloj [b00:444F, la rutina cambia en el disco]
-	ld a,(0bc17h)		;442f   ; 0xE647 lo pone a 1 la interrupcion
+L_442F:
+	ld a,(0bc17h)		;442f   ; 0xBC17 la interrupcion mueve la partida
 	and a			;4432
-	jr nz,bucle_cuadro		;4433
-	ld a,(0bd6ch)		;4435   ; no se pausa si ya se ha acabado la fase o la partida
+	jr nz,L_442F		;4433
+	ld a,(0bd6ch)		;4435   ; 0xBD6C fase superada
 	and a			;4438
 	jp nz,fase_superada		;4439
-	ld a,(0bd6bh)		;443c   ; 0xBD6C: fase superada; 0xBD6B: se acabo la partida o el tiempo
+	ld a,(0bd6bh)		;443c   ; 0xBD6B vida perdida o tiempo acabado
 	and a			;443f
-	jp nz,fin_de_vida		;4440   ; fase_superada: Fase superada
-	ld a,(0bd62h)		;4443   ; 0xBD6B vida perdida o tiempo acabado
+	jp nz,fin_de_vida		;4440
+	ld a,(0bd62h)		;4443   ; 0xBD62 STOP, la pausa (pulsado ahora)
 	and a			;4446
-	jp nz,huerfano_pausa		;4447   ; fin_de_vida: Se acabo el tiempo o el jugador cayo
-	ld a,(0bd60h)		;444a   ; 0xBD60 F2 (pulsado ahora)
+	jp nz,huerfano_pausa		;4447
+	ld a,(0bd60h)		;444a   ; F2 (0xBD60): la propia interrupcion la borra en b0:55FF antes de que este bucle la mire (medido: con F2 solo corren b0:5638-5642 y b0:5605); y si llegara, b0:4541 vuelve a 0x4451. F2 no hace nada
 	and a			;444d
 	jp nz,L_446D		;444e
 L_4451:
 	ld a,(0bc00h)		;4451   ; en la demo, una pulsacion (0xBD5A) la corta y vuelve al titulo (0x4B20)
 	and a			;4454
-	jp nz,bucle_cuadro		;4455   ; bucle_cuadro: Bucle principal
-
-; ----------------------------------------------------------------------
-; ===== Teclado y mandos =====
-; ===== El motor de sonido =====
-; ----------------------------------------------------------------------
-mandos:		; Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (0x442F) [b00:560A]
-	ld a,(0bd5ah)		;4458   ; partida de verdad: los mandos; si no, la demo
+	jp nz,L_442F		;4455   ; bucle_cuadro: Bucle principal
+	ld a,(0bd5ah)		;4458   ; 0xBD5A demo: corta (boton A)
 	and a			;445b
-	jp z,bucle_cuadro		;445c   ; mandos_demo: En la demo
+	jp z,L_442F		;445c   ; bucle_cuadro: Bucle principal
 	xor a			;445f
 	ld (0bd5ah),a		;4460   ; 0xBD5A demo: corta (boton A)
 	jp prepara_fase		;4463   ; prepara_fase: Limpia lo de la fase anterior y elige
-huerfano_pausa:		; Codigo sin llamar (ni call, ni jp, ni puntero en la ROM; no corre en la cobertura): borra 0xBD62 y sigue en 0x4451 [b00:453A]
+huerfano_pausa:		; Codigo sin llamar (ni call, ni jp, ni puntero en la ROM; no corre en la cobertura): borra 0xBD62 y sigue en 0x4451. Esta justo delante de b0:4541, el destino de F2 [b00:453A, la rutina cambia en el disco]
 	xor a			;4466
 	ld (0bd62h),a		;4467   ; 0xBD62 STOP, la pausa (pulsado ahora)
 	jp L_4451		;446a
 L_446D:
-	jp L_4451		;446d
+	jp L_4451		;446d   ; el destino de F2: un salto de vuelta al bucle (resto de una tecla de pruebas desactivada)
 musica_de_fase:		; Pone la musica que toca (0x57CB): la de la fase, la de contrarreloj o la de la fase extra [b00:4544, la rutina cambia en el disco]
 	ld a,(0bd6ch)		;4470   ; nada si la fase ya se ha acabado
 	and a			;4473
@@ -621,7 +594,7 @@ fin_de_vida:		; Se acabo el tiempo o el jugador cayo: animacion, una vida menos 
 	ld a,001h		;44a7
 	jr L_44BC		;44a9
 L_44AB:
-	ld a,(0bc03h)		;44ab   ; 0xE003 (BS al arrancar) fuera de la demo: vidas infinitas, se sigue jugando
+	ld a,(0bc03h)		;44ab   ; 0xBC03 (BS al arrancar) fuera de la demo: vidas infinitas, se sigue jugando
 	and a			;44ae
 	jr z,L_44C2		;44af
 	ld a,(0bc05h)		;44b1   ; 0xBC05 la demo esta en marcha
@@ -652,8 +625,7 @@ L_44C7:
 L_44E2:
 	call L_4722		;44e2
 	xor a			;44e5   ; 0xBD90: contador de la animacion de la caida
-psg_duracion_pon:		; Guarda [b14:6C7D]
-	ld (iy+005h),a		;44e6   ; +0x05 duracion
+	ld (iy+005h),a		;44e6
 	ld (0bd90h),a		;44e9   ; 0xBD90 contador de cuadros 0
 	ld a,01dh		;44ec   ; R#6 = 0x1D
 	call pon_r6		;44ee   ; pon_r6: R#6
@@ -721,7 +693,7 @@ tras_caida:		; Limpia lo de la vida y decide: contrarreloj acaba, vida de reserv
 	call quita_sprites		;458f   ; quita_sprites: Los 8 sprites de 0xDC00 fuera
 	call borra_e900		;4592   ; borra_e900: Los 16 objetos de 0xCF00 a cero
 	call prepara_sprites		;4595   ; prepara_sprites: Los 32 objetos de 0xDC00
-	call L_532D		;4598   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4598   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call borra_vram		;459b   ; borra_vram: Las paginas 0 y 1 de la VRAM
 	ld a,(0bd34h)		;459e   ; en la fase especial a dos, se cambia de jugador (0xBD35 = 1 - 0xBD35)
 	and a			;45a1
@@ -750,12 +722,10 @@ L_45CA:
 	jp z,L_45DF		;45ce
 	dec a			;45d1
 	ld (0bc11h),a		;45d2   ; 0xBC11 vidas de reserva (BCD)
-sin_sram:		; Ninguna: 0xBC0E = 0xBC0F = 0 [b02:98A6]
 	xor a			;45d5
-reloj_pon:		; Al reloj y a lo dibujado [b03:BE10]
 	ld (0bd6bh),a		;45d6   ; 0xBD6B vida perdida o tiempo acabado
 	ld (0bd65h),a		;45d9   ; 0xBD65 F1: rendirse (pulsado ahora)
-	jp L_425E		;45dc   ; cierra_sram: La cierra y vuelve a poner el cartucho en la pagina 1
+	jp L_425E		;45dc
 L_45DF:
 	ld a,(0bc00h)		;45df   ; sin vidas: en la demo, al titulo; en partida, GAME OVER y la puntuacion
 	and a			;45e2
@@ -765,7 +735,7 @@ game_over:		; Pantalla de GAME OVER con la puntuacion y la eleccion de CONTINUE 
 	ld (0bc32h),a		;45e8   ; 0xBC32 Y de las letras en la pagina 3
 	call orden_letras		;45eb   ; orden_letras: Copia en 0xBDA0 la orden de b0
 	ld hl,0016ah		;45ee   ; letreros de b0:584C y 0x4BDB y la puntuacion (0xBD00, 8 cifras)
-	ld de,05798h		;45f1   ; el texto
+	ld de,05798h		;45f1
 	call texto		;45f4   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	ld hl,001c8h		;45f7   ; en la casilla 0x01C8
 	ld de,04bdbh		;45fa   ; el texto
@@ -780,18 +750,18 @@ L_4608:
 	inc de			;460d
 	djnz L_4608		;460e
 	ld hl,00228h		;4610   ; los dos letreros de la eleccion (b0:5822 y b0:5831)
-	ld de,0576eh		;4613   ; el texto
+	ld de,0576eh		;4613
 	call texto		;4616   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	ld hl,00288h		;4619   ; en la casilla 0x0288
-	ld de,0577dh		;461c   ; el texto
+	ld de,0577dh		;461c
 	call texto		;461f   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	xor a			;4622
 	ld (0bd90h),a		;4623   ; 0xBD90 contador de cuadros 0
-	ld (0bd50h),a		;4626   ; 0xE600 J1 boton A (pulsado ahora)
-	ld (0bd52h),a		;4629   ; 0xE602 J1 boton B (pulsado ahora)
-	ld (0bd6bh),a		;462c   ; 0xBD54 J2 boton A (pulsado ahora)
-	ld (0bd65h),a		;462f   ; 0xBD56 J2 boton B (pulsado ahora)
-	ld (0bc00h),a		;4632   ; 0xBD6B vida perdida o tiempo acabado
+	ld (0bd50h),a		;4626
+	ld (0bd52h),a		;4629
+	ld (0bd6bh),a		;462c   ; 0xBD6B vida perdida o tiempo acabado
+	ld (0bd65h),a		;462f   ; 0xBD65 F1: rendirse (pulsado ahora)
+	ld (0bc00h),a		;4632   ; 0xBC00 partida de verdad (1) o demo (0)
 	call borra_e900		;4635   ; borra_e900: Los 16 objetos de 0xCF00 a cero
 	call borra_objetos		;4638   ; borra_objetos: A cero 0xDC40-0xE8FF y 0xCC00-0xCFFF, y los 32 sprites de 0xDC00 fuera
 	call titulo_pequeno		;463b   ; 0x48E7: el titulo pequeno
@@ -801,13 +771,13 @@ L_4608:
 	ld a,00ch		;4646
 	ld (0bc86h),a		;4648
 	ld (0bc8eh),a		;464b
-	call L_532D		;464e   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;464e   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	ld a,00dh		;4651   ; paleta 0x0D y la musica 0x0D
 	call pon_paleta		;4653   ; pon_paleta: Paleta A de la tabla de b0
 	call 00044h		;4656   ; BIOS ENASCR - Displays the screen
 	ld a,004h		;4659
 	call pide_musica		;465b   ; pide_musica: Musica A
-	ld de,0600fh		;465e   ; b0:5FC3: el texto que se escribe letra a letra (b0:4A8B / b0:4AB6), cada 3 cuadros (0xBD91)
+	ld de,0600fh		;465e   ; 0x600F: el texto que se escribe letra a letra (0x49DC / 0x4A07), cada 3 cuadros (0xBD91)
 	ld hl,0006dh		;4661
 	ld a,l			;4664
 	ld (0bd78h),a		;4665   ; 0xBD78 columna del texto
@@ -819,8 +789,7 @@ L_4668:
 	ld (0bd91h),a		;4670   ; 0xBD91 contador de cuadros 1
 	call escribe_letra		;4673   ; escribe_letra: Escribe la letra DE en la casilla HL
 	jr nc,L_467D		;4676
-cosa_una:		; Una cosa [b03:A0A9]
-	call muneco_habla		;4678   ; despacha_enemigo: Salta a la rutina del tipo A
+	call muneco_habla		;4678   ; muneco_habla: Los dibujos del muneco del titulo pequeno segun el bit 3 de 0xBD92
 	jr L_4668		;467b
 L_467D:
 	ld hl,00c00h		;467d   ; borra la parte de abajo (VRAM 0x0C00, 0x1C00 bytes)
@@ -828,9 +797,9 @@ L_467D:
 	xor a			;4683
 	call 0016bh		;4684   ; BIOS BIGFIL - Same function as FILVRM (with 16-bit VRAM-address)
 	xor a			;4687
-	ld (0bd30h),a		;4688   ; 0xE602 J1 boton B (pulsado ahora)
-	ld (0bd50h),a		;468b   ; 0xBD54 J2 boton A (pulsado ahora)
-	ld (0bd52h),a		;468e   ; 0xBD56 J2 boton B (pulsado ahora)
+	ld (0bd30h),a		;4688   ; 0xBD30 cuadros del segundo
+	ld (0bd50h),a		;468b
+	ld (0bd52h),a		;468e
 	ld a,010h		;4691   ; el reloj de la eleccion: 10 (BCD)
 	ld (0bd31h),a		;4693   ; 0xBD31 reloj (BCD)
 	inc a			;4696
@@ -882,7 +851,6 @@ L_46F4:
 	call borra_puntuacion		;46f9   ; borra_puntuacion: 0xBD00-0xBD0B a cero
 	ld a,002h		;46fc
 	ld (0bc11h),a		;46fe   ; 0xBC11 vidas de reserva (BCD)
-jefe_mata:		; El jugador muere (0xBD6B) [b15:71F5]
 	ld a,001h		;4701
 	ld (0bc00h),a		;4703   ; 0xBC00 partida de verdad (1) o demo (0)
 	jp prepara_fase		;4706   ; prepara_fase: Limpia lo de la fase anterior y elige
@@ -890,7 +858,7 @@ al_titulo:		; Pantalla apagada, sprites fuera y vuelta al titulo [b00:47FB]
 	call 00041h		;4709   ; BIOS DISSCR - Inhibits the screen display
 	call borra_vram		;470c   ; borra_vram: Las paginas 0 y 1 de la VRAM
 	call prepara_sprites		;470f   ; prepara_sprites: Los 32 objetos de 0xDC00
-	call L_532D		;4712   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4712   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	xor a			;4715
 	ld (0bd6bh),a		;4716   ; 0xBD6B vida perdida o tiempo acabado
 	ld (0bd65h),a		;4719   ; 0xBD65 F1: rendirse (pulsado ahora)
@@ -900,10 +868,10 @@ L_4722:
 	ld hl,0dc40h		;4722   ; 0xDC40 objetos del tablero
 	ld de,00010h		;4725
 	ld b,006h		;4728
-cosas_fuera:		; Sprites fuera [b15:7121]
+L_472A:
 	ld (hl),0ech		;472a
 	add hl,de			;472c
-	djnz cosas_fuera		;472d
+	djnz L_472A		;472d
 	ret			;472f
 fase_superada:		; Fase superada (0xBD6C): musica, animacion de los jugadores, recuento de la bonificacion [b00:4814, la rutina cambia en el disco]
 	ld a,(0bd64h)		;4730   ; 0xBD64 en pausa
@@ -942,7 +910,7 @@ L_474F:
 	cp 002h		;4774
 	jr z,espera_animacion		;4776
 	cp 003h		;4778   ; 0xBD6C = 3: directa a b0:48C5
-	jr z,L_47E4		;477a
+	jr z,fase_especial_hecha		;477a
 	ld (ix+002h),010h		;477c   ; los jugadores con los dibujos 0x10/0x14 (los brazos arriba)
 	ld (ix+012h),014h		;4780   ; +0x12 dibujo del segundo
 	ld a,(0bc09h)		;4784   ; 0xBC09 modo: 0 = 1P, 1 = 2P
@@ -970,18 +938,16 @@ celebra:		; Cada 16 cuadros un paso (ix+5): en el 4 los sprites fuera; pinta los
 	ld (ix+020h),a		;47b6   ; +0x20 jugador 2: Y
 	ld (ix+030h),a		;47b9   ; +0x30 jugador 2: Y del segundo
 	call prepara_sprites		;47bc   ; prepara_sprites: Los 32 objetos de 0xDC00
-	call L_532D		;47bf   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;47bf   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	ld a,(ix+005h)		;47c2   ; +0x05 paso de la animacion
 L_47C5:
 	cp 008h		;47c5   ; en el paso 8 se acaba
 	jr z,espera_animacion		;47c7
 	ld hl,04be1h		;47c9
-tabla_palabra_b14:		; DE = palabra A de HL [b14:658F]
 	add a,a			;47cc   ; x2: palabras
-tabla_b14:		; A = (HL + A) [b14:6588]
 	add a,l			;47cd   ; HL + A
 	jr nc,L_47D1		;47ce
-	inc h			;47d0   ; acarreo
+	inc h			;47d0
 L_47D1:
 	ld l,a			;47d1
 	ld e,(hl)			;47d2
@@ -993,8 +959,8 @@ L_47D1:
 	call dibujo_letras		;47dc   ; b02 dibujo_letras: Un dibujo de letras en la casilla HL
 	inc (ix+005h)		;47df   ; +0x05 paso de la animacion
 	jr celebra		;47e2
-L_47E4:
-	call espera_musica		;47e4
+fase_especial_hecha:		; La fase especial: espera a la animacion de 0xBD39 [b00:48C5]
+	call espera_musica		;47e4   ; espera_musica: Espera a que acabe la musica
 	ld a,001h		;47e7
 	ld (0bd39h),a		;47e9   ; 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
 espera_animacion:		; Espera a que 0xBD39 vuelva a 0 [b00:48CD]
@@ -1032,11 +998,11 @@ L_4834:
 	call pon_paleta		;4836   ; pon_paleta: Paleta A de la tabla de b0
 	call quita_sprites		;4839   ; quita_sprites: Los 8 sprites de 0xDC00 fuera
 	call prepara_sprites		;483c   ; prepara_sprites: Los 32 objetos de 0xDC00
-	call L_532D		;483f   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;483f   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	ld a,0c0h		;4842
 	ld (0bc32h),a		;4844   ; 0xBC32 Y de las letras en la pagina 3
 	call orden_letras		;4847   ; orden_letras: Copia en 0xBDA0 la orden de b0
-	ld a,(0bd6ch)		;484a   ; 0xBD6C = 3: la de la fase especial (b0:4B76)
+	ld a,(0bd6ch)		;484a   ; 0xBD6C = 3: la de la fase especial (0x4ACD)
 	cp 003h		;484d
 	jp z,resultados_especial		;484f   ; resultados_especial: Resultado de la fase especial
 	ld hl,00264h		;4852
@@ -1048,7 +1014,7 @@ L_4834:
 	ld hl,0020eh		;4864
 	call escribe_puntuacion		;4867   ; escribe_puntuacion: Las 8 cifras de 0xBD00 en la casilla HL
 	ld hl,00188h		;486a   ; letrero de b0:4C6A y el tiempo sobrante (0xBD31, BCD)
-	ld de,04bcch		;486d   ; el texto
+	ld de,04bcch		;486d
 	call texto		;4870   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	ld hl,00191h		;4873
 	ld a,(0bd31h)		;4876   ; 0xBD31 reloj (BCD)
@@ -1111,7 +1077,7 @@ L_48C1:
 	pop hl			;48c8
 	ld a,b			;48c9
 	and 00fh		;48ca
-	ld (0bd74h),a		;48cc   ; 0xE624 bonificacion: unidades
+	ld (0bd74h),a		;48cc
 	ld b,a			;48cf
 	inc hl			;48d0
 	call letra		;48d1   ; letra: La letra A en la casilla HL
@@ -1125,7 +1091,7 @@ L_48C1:
 	rrca			;48dd   ; abajo
 	call suma_unidades		;48de   ; suma_unidades: Suma A
 	call titulo_pequeno		;48e1   ; titulo_pequeno: Los sprites del jugador
-	jp resultados_texto		;48e4   ; resultados_texto: El texto de b0
+	jp resultados_texto		;48e4
 titulo_pequeno:		; Los sprites del jugador (y el 2) junto al letrero, y el titulo pequeno [b00:49B5]
 	ld a,01ch		;48e7   ; R#6 = 0x1C
 	call pon_r6		;48e9   ; pon_r6: R#6
@@ -1172,23 +1138,23 @@ L_4929:
 	ld (iy+012h),0c8h		;496b
 	ld (iy+016h),0cch		;496f
 	ret			;4973
-resultados_texto:		; El texto de b0:5F94 letra a letra; un boton lo acelera (0xBD91 = 0x10) [b00:4A42, la rutina cambia en el disco]
-	call L_532D		;4974   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+resultados_texto:		; El texto de 0x5FAD letra a letra; un boton lo acelera (0xBD91 = 0x10) [b00:4A42, la rutina cambia en el disco]
+	call manda_sprites		;4974   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call 00044h		;4977   ; BIOS ENASCR - Displays the screen
 	call orden_letras		;497a   ; orden_letras: Copia en 0xBDA0 la orden de b0
 	xor a			;497d
-	ld (0bc1dh),a		;497e   ; 0xBD91 contador de cuadros 1
-	ld (0bd91h),a		;4981   ; 0xE600 J1 boton A (pulsado ahora)
-	ld (0bd50h),a		;4984   ; 0xBD54 J2 boton A (pulsado ahora)
+	ld (0bc1dh),a		;497e   ; la tecla S todavia no (0xBC1D)
+	ld (0bd91h),a		;4981   ; 0xBD91 contador de cuadros 1
+	ld (0bd50h),a		;4984   ; tampoco los botones A de los dos jugadores
 	ld (0bd54h),a		;4987   ; 0xBD54 J2 boton A (pulsado ahora)
 	ld de,05fadh		;498a
 	ld hl,0006dh		;498d
 	ld a,l			;4990
 	ld (0bd78h),a		;4991   ; 0xBD78 columna del texto
 L_4994:
-	call L_49BC		;4994
+	call tecla_s		;4994
 	jr nz,L_49A5		;4997
-	ld a,(0bd50h)		;4999   ; 0xE600 J1 boton A (pulsado ahora)
+	ld a,(0bd50h)		;4999
 	and a			;499c
 	jr nz,L_49A5		;499d
 	ld a,(0bd54h)		;499f   ; 0xBD54 J2 boton A (pulsado ahora)
@@ -1198,7 +1164,7 @@ L_49A5:
 	ld a,010h		;49a5
 	ld (0bd91h),a		;49a7   ; 0xBD91 contador de cuadros 1
 L_49AA:
-	call letra_si_toca		;49aa   ; una letra cada 8 cuadros (0x49D2); mientras, el muneco habla (b0:4AB6) y suena la musica (b0:455A)
+	call letra_si_toca		;49aa   ; una letra cada 8 cuadros (0x49D2); mientras, el muneco habla (0x4A07) y suena la musica (0x4480)
 	jp nc,L_4A40		;49ad
 	call muneco_habla		;49b0   ; muneco_habla: Los dibujos del muneco del titulo pequeno segun el bit 3 de 0xBD92
 	push hl			;49b3
@@ -1207,17 +1173,17 @@ L_49AA:
 	pop de			;49b8
 	pop hl			;49b9
 	jr L_4994		;49ba
-L_49BC:
-	ld a,(0bc1dh)		;49bc   ; 0xBC1D: el sonido de la letra ya se pidio
+tecla_s:		; Mientras sale el texto de resultados: la tecla S (fila 5 bit 0) pide guardar en el disco al acabar (0xBC1D = 1); A distinto de cero si se pulso
+	ld a,(0bc1dh)		;49bc   ; ya pedido: A = 1 y el texto va deprisa
 	and a			;49bf
 	ret nz			;49c0
 	push hl			;49c1
 	push de			;49c2
-	ld a,005h		;49c3   ; sonido 5
+	ld a,005h		;49c3   ; fila 5 de la matriz: S es el bit 0
 	call 00141h		;49c5   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	pop de			;49c8
 	pop hl			;49c9
-	cpl			;49ca   ; uno si y uno no
+	cpl			;49ca   ; a 1 si la S esta pulsada (la matriz da 0)
 	and 001h		;49cb
 	ret z			;49cd
 	ld (0bc1dh),a		;49ce
@@ -1247,18 +1213,17 @@ escribe_letra:		; Escribe la letra DE en la casilla HL; 0xFF salta de linea (dos
 	ld l,a			;49f8
 	ld a,(de)			;49f9
 	cp 0ffh		;49fa
-	jr z,cerca		;49fc
+	jr z,L_4A05		;49fc
 L_49FE:
 	call letra		;49fe   ; letra: La letra A en la casilla HL
 	inc hl			;4a01
 	inc de			;4a02
-no_baja:		; Cy: no puede [b02:86F4]
 	scf			;4a03   ; Cy = 1: queda texto
 	ret			;4a04
-cerca:		; Cy = 0: si [b02:8CAC]
+L_4A05:
 	and a			;4a05   ; Cy = 0: fin del texto
 	ret			;4a06
-muneco_habla:		; Los dibujos del muneco del titulo pequeno segun el bit 3 de 0xBD92 (b0:4CB2, dos juegos de tres) [b00:4AB6]
+muneco_habla:		; Los dibujos del muneco del titulo pequeno segun el bit 3 de 0xBD92 (0x4C14, dos juegos de tres) [b00:4AB6]
 	push hl			;4a07
 	push de			;4a08
 	ld a,(0bd92h)		;4a09   ; 0xBD92 contador de cuadros 2
@@ -1269,12 +1234,11 @@ muneco_habla:		; Los dibujos del muneco del titulo pequeno segun el bit 3 de 0xB
 	ld b,a			;4a11
 	add a,a			;4a12
 	add a,b			;4a13
-psg_ruido_tabla:		; Tabla del ruido [b14:6C15]
 	ld hl,04c14h		;4a14
 	add a,l			;4a17   ; HL + A
-	jr nc,psg_silencio_lee		;4a18
+	jr nc,L_4A1B		;4a18
 	inc h			;4a1a   ; acarreo
-psg_silencio_lee:		; Lee [b14:6BEC]
+L_4A1B:
 	ld l,a			;4a1b
 	ld a,(hl)			;4a1c
 	ld (iy+002h),a		;4a1d   ; +0x02 dibujo
@@ -1284,27 +1248,26 @@ psg_silencio_lee:		; Lee [b14:6BEC]
 	ld a,(hl)			;4a26
 	ld (iy+00ah),a		;4a27
 	add a,004h		;4a2a
-pieza_1b_pon:		; Guarda [b15:7914]
-	ld (iy+00eh),a		;4a2c   ; +0x0E paso de la curva
+	ld (iy+00eh),a		;4a2c
 	inc hl			;4a2f
 	ld a,(hl)			;4a30
 	ld (iy+012h),a		;4a31
 	add a,004h		;4a34
 	ld (iy+016h),a		;4a36
-	call L_532D		;4a39   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4a39   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	pop de			;4a3c
 	pop hl			;4a3d
 	and a			;4a3e   ; Cy = 0
 	ret			;4a3f
 L_4A40:
-	call L_49BC		;4a40
+	call tecla_s		;4a40
 	jp nz,L_4B0D		;4a43
 	ld a,(0bd91h)		;4a46   ; 0xBD91 contador de cuadros 1
 	cp 003h		;4a49
 	jr c,L_4A40		;4a4b
 	xor a			;4a4d
 	ld (0bd91h),a		;4a4e   ; 0xBD91 contador de cuadros 1
-	call cifras_girando		;4a51   ; las cifras de la puntuacion dan vueltas (b0:4B2D)
+	call cifras_girando		;4a51   ; las cifras de la puntuacion dan vueltas (0x4A84)
 	ld hl,001d2h		;4a54
 	ld de,0bd72h		;4a57   ; 0xBD72 bonificacion: centenas
 	ld b,003h		;4a5a
@@ -1406,12 +1369,12 @@ L_4AFE:
 	ld (hl),0ech		;4afe
 	inc hl			;4b00
 	djnz L_4AFE		;4b01
-	call L_532D		;4b03   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4b03   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call 00044h		;4b06   ; BIOS ENASCR - Displays the screen
 	xor a			;4b09
 	ld (0bd91h),a		;4b0a   ; 0xBD91 contador de cuadros 1
 L_4B0D:
-	call L_49BC		;4b0d
+	call tecla_s		;4b0d
 	jr nz,L_4B19		;4b10
 	ld a,(0bd91h)		;4b12   ; 0xBD91 contador de cuadros 1
 	cp 080h		;4b15
@@ -1423,16 +1386,16 @@ L_4B19:
 prepara_fase:		; Limpia lo de la fase anterior y elige: fase especial, contrarreloj o la fase normal [b00:4BC4, la rutina cambia en el disco]
 	xor a			;4b20
 	ld (0bc78h),a		;4b21   ; 0xBC78 R#23: scroll vertical
-	ld (0bc79h),a		;4b24   ; 0xBC78 R#23: scroll vertical
-	ld (0bc7ah),a		;4b27   ; 0xBC79 scroll: lineas (palabra)
+	ld (0bc79h),a		;4b24   ; 0xBC79 scroll: lineas (palabra)
+	ld (0bc7ah),a		;4b27
 	ld (0bc7bh),a		;4b2a   ; 0xBC7B scroll: fila de casillas de arriba
-	ld (0bc6dh),a		;4b2d   ; 0xBC7B scroll: fila de casillas de arriba
+	ld (0bc6dh),a		;4b2d
 	ld (0bc6eh),a		;4b30
 	ld (0bc17h),a		;4b33   ; 0xBC17 la interrupcion mueve la partida
-	ld (0bc33h),a		;4b36   ; 0xBC17 la interrupcion mueve la partida
-	ld (0bd40h),a		;4b39   ; 0xBC33 tira de la fila que entra (0-8)
+	ld (0bc33h),a		;4b36   ; 0xBC33 tira de la fila que entra (0-8)
+	ld (0bd40h),a		;4b39
 	ld (0bd6ch),a		;4b3c   ; 0xBD6C fase superada
-	ld (0bd65h),a		;4b3f   ; 0xBD6C fase superada
+	ld (0bd65h),a		;4b3f   ; 0xBD65 F1: rendirse (pulsado ahora)
 	ld (0bd6bh),a		;4b42   ; 0xBD6B vida perdida o tiempo acabado
 	ld (0bd98h),a		;4b45   ; 0xBD98 J1: objeto en la mano
 	ld (0bd99h),a		;4b48   ; 0xBD99 J1: usos que le quedan
@@ -1447,7 +1410,7 @@ prepara_fase:		; Limpia lo de la fase anterior y elige: fase especial, contrarre
 	call borra_vram		;4b63   ; borra_vram: Las paginas 0 y 1 de la VRAM
 	call quita_sprites		;4b66   ; quita_sprites: Los 8 sprites de 0xDC00 fuera
 	call prepara_sprites		;4b69   ; prepara_sprites: Los 32 objetos de 0xDC00
-	call L_532D		;4b6c   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;4b6c   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	ld a,(0bc00h)		;4b6f   ; en la demo, al titulo
 	and a			;4b72
 	jp z,titulo		;4b73   ; titulo: Pantalla del titulo
@@ -1456,29 +1419,52 @@ prepara_fase:		; Limpia lo de la fase anterior y elige: fase especial, contrarre
 	jr c,L_4B8F		;4b7b
 	xor a			;4b7d
 	ld (0bc10h),a		;4b7e   ; 0xBC10 fase (0-0x33)
-	ld (0bc12h),a		;4b81   ; 0xE012 tanda de musica de la fase
+	ld (0bc12h),a		;4b81   ; 0xBC12 tanda de musica de la fase
 	ld a,(0bc13h)		;4b84   ; 0xBC13 segunda vuelta
 	and a			;4b87
 	jp nz,titulo		;4b88   ; titulo: Pantalla del titulo
 	inc a			;4b8b
 	ld (0bc13h),a		;4b8c   ; 0xBC13 segunda vuelta
 L_4B8F:
-	call L_5F0A		;4b8f
-	call 08489h		;4b92   ; b02:999F guarda la partida en el FM-PAC y a la fase
+	call guarda_si_s		;4b8f   ; al acabar cada fase: DISK SAVE si se pulso S (b:5F0A); despues, la del FM-PAC (b:8489) como el cartucho
+	call 08489h		;4b92   ; 0x8489 guarda la partida en el FM-PAC y a la fase
 	jp L_425E		;4b95
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4b98..0x4c1a  (130 bytes)
-DATA_4B98:
+; DATOS musica_por_fase: La tanda de musica de cada fase (0xBC12) y 0xFF las
+;   fases especiales (0x5DF4) [b00:4C36]
+;   0x4b98..0x4bcc  (52 bytes)
+DATA_musica_por_fase:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,001h,001h,001h,001h,001h,001h	; 4b98  ................
 	defb 001h,001h,001h,0ffh,002h,002h,002h,002h,002h,002h,002h,002h,002h,0ffh,003h,003h	; 4ba8  ................
 	defb 003h,003h,003h,003h,003h,003h,003h,0ffh,004h,004h,004h,004h,004h,004h,004h,004h	; 4bb8  ................
-	defb 004h,0ffh,005h,0ffh,012h,01fh,01eh,025h,023h,010h,010h,010h,010h,010h,010h,00ch	; 4bc8  .......%#.......
-	defb 003h,000h,0ffh,023h,013h,01fh,022h,015h,0ffh,0f8h,04bh,0ffh,04bh,006h,04ch,00dh	; 4bd8  ...#.."...K.K.L.
-	defb 04ch,006h,04ch,0ffh,04bh,0f8h,04bh,0f1h,04bh,040h,002h,002h,018h,019h,01ch,01dh	; 4be8  L.L.K.K.K@......
-	defb 040h,002h,002h,05ch,05dh,05eh,05fh,040h,002h,002h,0e4h,0e5h,0e6h,0e7h,040h,002h	; 4bf8  @..\]^_@......@.
-	defb 002h,0f4h,0f5h,0f6h,0f7h,040h,002h,002h,0fdh,0f2h,0fdh,0f3h,080h,0b0h,0c8h,088h	; 4c08  .....@..........
-	defb 0b8h,0d0h	; 4c18
+	defb 004h,0ffh,005h,0ffh	; 4bc8
+
+; ----------------------------------------------------------------------
+; DATOS letrero_tiempo: Letrero de los resultados: el tiempo que sobra
+;   [b00:4C6A]
+;   0x4bcc..0x4bdb  (15 bytes)
+DATA_letrero_tiempo:
+	defb 012h,01fh,01eh,025h,023h,010h,010h,010h,010h,010h,010h,00ch,003h,000h,0ffh	; 4bcc  ...%#..........
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x4bdb..0x4bf1  (22 bytes)
+DATA_4BDB:
+	defb 023h,013h,01fh,022h,015h,0ffh,0f8h,04bh,0ffh,04bh,006h,04ch,00dh,04ch,006h,04ch	; 4bdb  #.."...K.K.L.L.L
+	defb 0ffh,04bh,0f8h,04bh,0f1h,04bh	; 4beb
+
+; ----------------------------------------------------------------------
+; DATOS celebra_textos: Los textos de esos pasos [b00:4C8F]
+;   0x4bf1..0x4c14  (35 bytes)
+DATA_celebra_textos:
+	defb 040h,002h,002h,018h,019h,01ch,01dh,040h,002h,002h,05ch,05dh,05eh,05fh,040h,002h	; 4bf1  @......@..\]^_@.
+	defb 002h,0e4h,0e5h,0e6h,0e7h,040h,002h,002h,0f4h,0f5h,0f6h,0f7h,040h,002h,002h,0fdh	; 4c01  .....@......@...
+	defb 0f2h,0fdh,0f3h	; 4c11
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x4c14..0x4c1a  (6 bytes)
+DATA_4C14:
+	defb 080h,0b0h,0c8h,088h,0b8h,0d0h	; 4c14
 
 ; ======================================================================
 ; CODIGO 0x4c1a..0x4d15  (251 bytes)
@@ -1509,14 +1495,14 @@ L_4C25:
 	ld iy,0dc40h		;4c40   ; los 10 objetos de 0xDC40 (16 bytes)
 	ld de,00010h		;4c44
 	ld b,00ah		;4c47
-colores_enemigo:		; Los colores de los dos sprites del enemigo (0x9078, por tipo y +3) en su hueco de la tabla de colores (0xF8E0 + 32 * hueco) [b03:AC02]
-	ld a,(iy+004h)		;4c49   ; +0x04 tipo
+L_4C49:
+	ld a,(iy+004h)		;4c49
 	and a			;4c4c
 	jr z,L_4C52		;4c4d
 	inc (iy+00ah)		;4c4f
 L_4C52:
 	add iy,de		;4c52
-	djnz colores_enemigo		;4c54
+	djnz L_4C49		;4c54
 	ld iy,0cc00h		;4c56   ; los 16 de 0xCC00 (32 bytes)
 	ld de,00020h		;4c5a
 	ld b,010h		;4c5d
@@ -1619,7 +1605,7 @@ pon_r23:		; R#23 (scroll vertical) = 0xBC78 [b00:4DA3]
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x4d15..0x4d23  (14 bytes)
-huerfano_r23_cero:		; Codigo sin llamar (igual que el de arriba): R#23 = 0 [b00:4DB3]
+DATA_4D15:
 	defb 0f3h,03ah,007h,000h,03ch,04fh,0afh,0edh,079h,03eh,097h,0edh,079h,0c9h	; 4d15  .:..<O..y>..y.
 
 ; ======================================================================
@@ -1631,9 +1617,9 @@ pon_paleta:		; Paleta A de la tabla de 0x4D6D: a 0xBD3D y copiada en 0xBDB0 (en 
 	ld hl,04d6dh		;4d23
 	add a,a			;4d26   ; x2: palabras
 	add a,l			;4d27   ; HL + A
-	jr nc,envolvente_ptr		;4d28
+	jr nc,L_4D2B		;4d28
 	inc h			;4d2a
-envolvente_ptr:		; Su puntero [b14:6B46]
+L_4D2B:
 	ld l,a			;4d2b
 	ld e,(hl)			;4d2c
 	inc hl			;4d2d
@@ -1643,14 +1629,12 @@ envolvente_ptr:		; Su puntero [b14:6B46]
 	ld a,(0bc19h)		;4d33   ; 0xBC19 fase de bonificacion (contrarreloj)
 	and a			;4d36
 	jr z,L_4D45		;4d37
-psg_empieza_efecto:		; Empieza el efecto 0xBDD1: el canal 0xBE80 a cero y su pista (0xAA49) [b14:6F7C]
 	ld hl,0bdb0h		;4d39   ; 0xBDB0 paleta en RAM (16 x 2)
 	ld b,020h		;4d3c
 L_4D3E:
 	ld (hl),000h		;4d3e
 	inc hl			;4d40
 	djnz L_4D3E		;4d41
-jefe_final_dibuja:		; Al dibujo [b15:7ED5]
 	jr manda_paleta		;4d43
 L_4D45:
 	ld hl,(0bd3dh)		;4d45   ; 0xBD3D paleta de destino (puntero)
@@ -1776,8 +1760,10 @@ letra:		; La letra A en la casilla HL (32 columnas, fila = HL / 32): de la pagin
 	ret			;4fa4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4fa5..0x4fb4  (15 bytes)
-DATA_4FA5:
+; DATOS orden_hmmm_letra: La orden HMMM de 8 x 8 de las letras (15 bytes)
+;   [b00:5112]
+;   0x4fa5..0x4fb4  (15 bytes)
+DATA_orden_hmmm_letra:
 	defb 000h,000h,000h,003h,000h,000h,000h,000h,008h,000h,008h,000h,000h,000h,0d0h	; 4fa5  ...............
 
 ; ======================================================================
@@ -1816,7 +1802,7 @@ borra_todo:		; Pantalla apagada y a cero 0xBC18-0xE067 y 0xC000-0xCFFF [b00:514E
 	ld (0bc13h),a		;4fe8   ; 0xBC13 segunda vuelta
 	ld (0bc12h),a		;4feb
 	ld (0bc11h),a		;4fee   ; 0xBC11 vidas de reserva (BCD)
-	ld hl,0bc17h		;4ff1   ; 0xBC18 interrupciones anidadas
+	ld hl,0bc17h		;4ff1   ; 0xBC17 la interrupcion mueve la partida
 	ld bc,00050h		;4ff4
 L_4FF7:
 	ld (hl),000h		;4ff7   ; 0xBC18 + BC a cero, byte a byte
@@ -1853,11 +1839,11 @@ L_5024:
 	djnz L_5024		;502a
 	call borra_objetos		;502c   ; borra_objetos: A cero 0xDC40-0xE8FF y 0xCC00-0xCFFF, y los 32 sprites de 0xDC00 fuera
 	xor a			;502f
-	ld (0bd5ah),a		;5030   ; 0xE602 J1 boton B (pulsado ahora)
-	ld (0bd50h),a		;5033   ; 0xBD54 J2 boton A (pulsado ahora)
-	ld (0bd52h),a		;5036   ; 0xBD56 J2 boton B (pulsado ahora)
-	ld (0bd58h),a		;5039   ; 0xE608 demo: boton B
-	ld (0bd68h),a		;503c   ; 0xE618 palanca del jugador que se mueve
+	ld (0bd5ah),a		;5030   ; 0xBD5A demo: corta (boton A)
+	ld (0bd50h),a		;5033
+	ld (0bd52h),a		;5036
+	ld (0bd58h),a		;5039   ; 0xBD58 demo: boton B
+	ld (0bd68h),a		;503c
 	ret			;503f
 borra_vram:		; Las paginas 0 y 1 de la VRAM (0x0000-0x7FFF) a 0 [b00:51A6]
 	ld hl,00000h		;5040
@@ -1867,10 +1853,10 @@ borra_vram:		; Las paginas 0 y 1 de la VRAM (0x0000-0x7FFF) a 0 [b00:51A6]
 borra_e900:		; Los 16 objetos de 0xCF00 a cero [b00:51B0]
 	ld hl,0cf00h		;504a   ; 0xCF00 objetos (16 x 16 bytes)
 	ld b,000h		;504d
-fm_calla_bucle:		; Los 48 bytes del canal a cero [b14:6380]
+L_504F:
 	ld (hl),000h		;504f
 	inc hl			;5051
-	djnz fm_calla_bucle		;5052
+	djnz L_504F		;5052
 	ret			;5054
 borra_objetos:		; A cero 0xDC40-0xE8FF y 0xCC00-0xCFFF, y los 32 sprites de 0xDC00 fuera (Y = 0xEC) [b00:51BB]
 	ld hl,0dc40h		;5055   ; 0xDC40 objetos del tablero
@@ -1902,15 +1888,10 @@ L_5079:
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x507f..0x50a9  (42 bytes)
-huerfano_borra_32:		; Codigo sin llamar (ni call, ni jp, ni puntero en la ROM): borra los 32 bytes de IY y quita sus dos sprites [b00:51E5]
+DATA_507F:
 	defb 0fdh,0e5h,0e1h,006h,020h,036h,000h,023h,010h,0fbh,0fdh,036h,000h,0ech,0fdh,036h	; 507f  .... 6.#...6...6
-	defb 010h,0ech,0c9h	; 508f
-huerfano_cerca_y:		; Codigo sin llamar: Cy si (Y de IY - Y de IX) esta entre B y C [b00:51F8]
-	defb 0fdh,07eh,000h,0ddh,096h,000h,0b8h,0d8h,0b9h,038h,002h,037h,0c9h	; 5092  .~.......8.7.
-rebota:		; A = 0, Z [b03:A45C]
-	defb 0afh,0c9h	; 509f
-huerfano_cerca_x:		; Codigo sin llamar (ni call, ni jp, ni puntero en los bancos de codigo): lo mismo con la X [b00:5207]
-	defb 0fdh,07eh,001h,0ddh,096h,001h,018h,0efh	; 50a1  .~......
+	defb 010h,0ech,0c9h,0fdh,07eh,000h,0ddh,096h,000h,0b8h,0d8h,0b9h,038h,002h,037h,0c9h	; 508f  ....~.......8.7.
+	defb 0afh,0c9h,0fdh,07eh,001h,0ddh,096h,001h,018h,0efh	; 509f  ...~......
 
 ; ======================================================================
 ; CODIGO 0x50a9..0x5267  (446 bytes)
@@ -1936,7 +1917,7 @@ L_50A9:
 	call 0005ch		;50d4   ; BIOS LDIRVM - Block transfers to VRAM from memory
 	jr L_50D9		;50d7
 L_50D9:
-	ld hl,05d33h		;50d9   ; 0xF300 los dibujos de b0:5DF4 (las bolas), 0xF380 y 0xF3A0 los de b7:6640 y b7:65C0
+	ld hl,05d33h		;50d9   ; 0xF300 los dibujos de 0x5D33 (las bolas), 0xF380 y 0xF3A0 los de 0xA240 y 0xA1C0
 	ld de,0f300h		;50dc
 	ld bc,00080h		;50df
 	call 0005ch		;50e2   ; BIOS LDIRVM - Block transfers to VRAM from memory
@@ -1948,20 +1929,20 @@ L_50D9:
 	ld de,0f3a0h		;50f4
 	ld bc,00060h		;50f7
 	call 0005ch		;50fa   ; BIOS LDIRVM - Block transfers to VRAM from memory
-	ld a,(0bc10h)		;50fd   ; las fases 10, 20, 30, 40, 50 y 0x33 traen su jefe entero del banco 0x16 (b0:53A2)
+	ld a,(0bc10h)		;50fd   ; las fases 10, 20, 30, 40, 50 y 0x33 traen su jefe entero del banco 0x16 (0x5235)
 	cp 009h		;5100
-	jp z,L_5235		;5102   ; jefe_10: El jefe de la fase 10
+	jp z,jefe_10		;5102   ; jefe_10: El jefe de la fase 10
 	cp 013h		;5105
-	jp z,L_523A		;5107   ; jefe_20: El de la 20
+	jp z,jefe_20		;5107   ; jefe_20: El de la 20
 	cp 01dh		;510a
-	jp z,L_523F		;510c   ; jefe_30: El de la 30
+	jp z,jefe_30		;510c   ; jefe_30: El de la 30
 	cp 027h		;510f
-	jp z,L_5244		;5111   ; jefe_40: El de la 40
+	jp z,jefe_40		;5111   ; jefe_40: El de la 40
 	cp 031h		;5114
 	jp z,jefe_50		;5116   ; jefe_50: El de la 50
 	cp 033h		;5119
-	jp z,L_524E		;511b   ; jefe_33: El de la fase 0x33
-	ld hl,05267h		;511e   ; si no, los cuatro bloques de 256 bytes de los enemigos de la fase: b0:53D2 da el juego, b0:5406 sus cuatro piezas
+	jp z,jefe_33		;511b   ; jefe_33: El de la fase 0x33
+	ld hl,05267h		;511e   ; si no, los cuatro bloques de 256 bytes de los enemigos de la fase: 0x5267 da el juego, 0x529B sus cuatro piezas
 	add a,l			;5121   ; HL + A
 	jr nc,L_5125		;5122
 	inc h			;5124   ; acarreo
@@ -1993,7 +1974,7 @@ L_5136:
 L_5149:
 	ld bc,00200h		;5149
 L_514C:
-	dec a			;514c   ; pieza n: su puntero en b0:5442
+	dec a			;514c   ; pieza n: su puntero en 0x52D7
 	add a,a			;514d
 	ld hl,052d7h		;514e
 	add a,l			;5151   ; HL + A
@@ -2021,7 +2002,7 @@ L_516B:
 	ex de,hl			;516b
 	jr L_515F		;516c
 sprites_copia:		; Copia la tabla de patrones de 0xF000 a 0xE800 (la otra mitad) y 0xBC00 para el doble bufer de sprites [b00:530E, la rutina cambia en el disco]
-	ld hl,0f000h		;516e
+	ld hl,0f000h		;516e   ; la tabla de patrones de sprites (VRAM 0xF000, 2 KB) a la RAM 0xC000
 	ld de,0c000h		;5171
 	ld bc,00800h		;5174
 	call 00059h		;5177   ; BIOS LDIRMV - Block transfers to memory from VRAM
@@ -2048,7 +2029,7 @@ L_517F:
 	ld bc,00080h		;51a3
 	call 0005ch		;51a6   ; BIOS LDIRVM - Block transfers to VRAM from memory
 	ld hl,0a000h		;51a9
-	ld de,0da80h		;51ac   ; 0xBC00 partida de verdad (1) o demo (0)
+	ld de,0da80h		;51ac
 	ld bc,00080h		;51af
 	call 0005ch		;51b2   ; BIOS LDIRVM - Block transfers to VRAM from memory
 	ld hl,09f00h		;51b5
@@ -2089,8 +2070,8 @@ L_5205:
 	ld iy,0dc00h		;5211   ; 0xDC00 objetos-sprite (32 x 16 bytes)
 	ld de,00010h		;5215
 	ld c,020h		;5218
-salida_j2:		; Distancia del +3 [b03:BBE0]
-	ld a,(iy+003h)		;521a   ; +0x03 color
+L_521A:
+	ld a,(iy+003h)		;521a
 	ld b,010h		;521d
 L_521F:
 	ld (hl),a			;521f   ; el color en las 16 lineas del sprite
@@ -2098,28 +2079,28 @@ L_521F:
 	djnz L_521F		;5221
 	add iy,de		;5223   ; siguiente objeto
 	dec c			;5225
-	jr nz,salida_j2		;5226
+	jr nz,L_521A		;5226
 	ld hl,0c000h		;5228   ; la tabla de colores de 0xC000 a la VRAM 0xF800 (512 bytes)
 	ld de,0f800h		;522b
 	ld bc,00200h		;522e
 	call 0005ch		;5231   ; BIOS LDIRVM - Block transfers to VRAM from memory
 	ret			;5234
-L_5235:
+jefe_10:		; El jefe de la fase 10: banco 0x16 desde 0x9C00 [b00:53A2]
 	ld hl,09c00h		;5235
 	jr L_5251		;5238
-L_523A:
+jefe_20:		; El de la 20 (0xA000) [b00:53A7]
 	ld hl,0a000h		;523a
 	jr L_5251		;523d
-L_523F:
+jefe_30:		; El de la 30 (0xA400) [b00:53AC]
 	ld hl,0a400h		;523f
 	jr L_5251		;5242
-L_5244:
+jefe_40:		; El de la 40 (0xA800) [b00:53B1]
 	ld hl,0a800h		;5244
 	jr L_5251		;5247
-jefe_50:		; El de la 50 (0x7000) [b00:53B6]
+jefe_50:		; El de la 50 (0xAC00) [b00:53B6]
 	ld hl,0ac00h		;5249
 	jr L_5251		;524c
-L_524E:
+jefe_33:		; El de la fase 0x33 (0xB000) [b00:53BB]
 	ld hl,0b000h		;524e
 L_5251:
 	push hl			;5251
@@ -2133,28 +2114,54 @@ L_5251:
 	jp sprites_copia		;5264   ; sprites_copia: Copia la tabla de patrones de 0xF000 a 0xE800
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5267..0x532d  (198 bytes)
-DATA_5267:
+; DATOS enemigos_por_fase: El juego de enemigos de cada una de las 52 fases
+;   (indice en 0x529B) [b00:53D2]
+;   0x5267..0x529b  (52 bytes)
+DATA_enemigos_por_fase:
 	defb 001h,001h,001h,001h,001h,001h,000h,000h,000h,000h,002h,003h,002h,002h,002h,002h	; 5267  ................
 	defb 003h,003h,003h,000h,004h,004h,004h,006h,004h,005h,005h,004h,004h,000h,00ah,008h	; 5277  ................
 	defb 00ah,007h,00ah,00ah,009h,007h,009h,000h,00dh,00bh,00dh,00dh,00dh,00bh,00dh,00dh	; 5287  ................
-	defb 00dh,000h,00eh,000h,003h,012h,00fh,015h,003h,012h,005h,016h,004h,012h,00fh,007h	; 5297  ................
-	defb 00bh,000h,005h,001h,00bh,000h,006h,00dh,017h,008h,018h,00dh,000h,013h,006h,00eh	; 52a7  ................
-	defb 00ch,000h,010h,014h,00ch,000h,006h,001h,007h,009h,006h,001h,007h,014h,006h,001h	; 52b7  ................
-	defb 000h,008h,010h,00eh,00ch,000h,018h,00ah,00ch,000h,001h,00eh,011h,013h,005h,001h	; 52c7  ................
+	defb 00dh,000h,00eh,000h	; 5297
+
+; ----------------------------------------------------------------------
+; DATOS enemigos_juegos: Los juegos: cuatro piezas de 256 bytes cada uno (0 =
+;   nada) [b00:5406]
+;   0x529b..0x52d7  (60 bytes)
+DATA_enemigos_juegos:
+	defb 003h,012h,00fh,015h,003h,012h,005h,016h,004h,012h,00fh,007h,00bh,000h,005h,001h	; 529b  ................
+	defb 00bh,000h,006h,00dh,017h,008h,018h,00dh,000h,013h,006h,00eh,00ch,000h,010h,014h	; 52ab  ................
+	defb 00ch,000h,006h,001h,007h,009h,006h,001h,007h,014h,006h,001h,000h,008h,010h,00eh	; 52bb  ................
+	defb 00ch,000h,018h,00ah,00ch,000h,001h,00eh,011h,013h,005h,001h	; 52cb  ............
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x52d7..0x5307  (48 bytes)
+DATA_52D7:
 	defb 080h,0a2h,080h,0a3h,000h,0a4h,000h,0a5h,000h,0a6h,000h,0a7h,000h,0a8h,000h,0a9h	; 52d7  ................
 	defb 000h,0aah,000h,0abh,000h,0ach,000h,0aeh,000h,0b0h,000h,0b1h,000h,0b2h,000h,0b3h	; 52e7  ................
 	defb 000h,0b4h,000h,0b5h,000h,0b6h,000h,0b7h,000h,0b8h,000h,0b9h,000h,0bah,000h,0bbh	; 52f7  ................
+
+; ----------------------------------------------------------------------
+; DATOS colores_sprites_tabla: Color de cada uno de los 28 sprites [b00:5472]
+;   0x5307..0x5323  (28 bytes)
+DATA_colores_sprites_tabla:
 	defb 00ch,00ch,00ch,00ch,00ch,00ch,007h,007h,007h,007h,006h,068h,006h,068h,006h,068h	; 5307  ...........h.h.h
-	defb 006h,068h,006h,068h,006h,068h,006h,068h,006h,068h,006h,068h,006h,068h,006h,068h	; 5317  .h.h.h.h.h.h.h.h
-	defb 006h,068h,006h,068h,006h,068h	; 5327
+	defb 006h,068h,006h,068h,006h,068h,006h,068h,006h,068h,006h,068h	; 5317  .h.h.h.h.h.h
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x5323..0x532d  (10 bytes)
+DATA_5323:
+	defb 006h,068h,006h,068h,006h,068h,006h,068h,006h,068h	; 5323  .h.h.h.h.h
 
 ; ======================================================================
 ; CODIGO 0x532d..0x532f  (2 bytes)
 ; ======================================================================
 
 
-L_532D:
+
+; ----------------------------------------------------------------------
+; ===== Sprites a la VRAM =====
+; ----------------------------------------------------------------------
+manda_sprites:		; Los atributos de 0xBC80 a la VRAM 0xFA00 (salta lo que hay debajo, de una version anterior) [b00:5498, la rutina cambia en el disco]
 	jr $+25		;532d
 
 ; ----------------------------------------------------------------------
@@ -2168,11 +2175,11 @@ DATA_532F:
 ; ======================================================================
 
 
-manda_sprites_de_verdad:		; 128 bytes de 0xBC80 a VRAM 0xFA00 (0x5D0C) [b00:54B1]
+L_5346:
 	ld de,0fa00h		;5346
 	ld hl,0bc80h		;5349   ; 0xBC80 atributos de los sprites
 	ld bc,00080h		;534c
-	jp copia_a_vram		;534f   ; copia_a_vram: BC bytes de HL a la VRAM DE
+	jp copia_a_vram		;534f
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x5352..0x5360  (14 bytes)
@@ -2204,7 +2211,7 @@ L_5373:
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x537b..0x537e  (3 bytes)
-bc_3:		; Codigo saltado (ver arriba) [b00:54E6]
+DATA_537B:
 	defb 001h,003h,000h	; 537b
 
 ; ======================================================================
@@ -2312,9 +2319,9 @@ cuadro:		; Lo de cada cuadro: con VR (S#2 bit 6), la lista de abajo (0xBD10) y l
 	ld a,(0bc17h)		;5400   ; 0xBC17 la interrupcion mueve la partida
 L_5403:
 	and a			;5403
-	jr z,psg_canal_a_sigue		;5404
+	jr z,retrazado		;5404
 	bit 6,b		;5406
-	jr z,psg_canal_a_sigue		;5408
+	jr z,retrazado		;5408
 	ld hl,0bd10h		;540a   ; la lista de la interrupcion de linea: R#23, R#8, R#2 (pagina 0), R#19
 	outi		;540d
 	outi		;540f
@@ -2322,11 +2329,11 @@ L_5403:
 	outi		;5413
 	outi		;5415
 	outi		;5417
-	exx			;5419   ; sin pausa, los sprites (b0:5498, 0x5360)
+	exx			;5419   ; sin pausa, los sprites (0x532D, 0x5360)
 	ld a,(0bd64h)		;541a   ; 0xBD64 en pausa
 	and a			;541d
 	jr nz,L_5426		;541e
-	call L_532D		;5420   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;5420   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call prepara_sprites		;5423   ; prepara_sprites: Los 32 objetos de 0xDC00
 L_5426:
 	exx			;5426   ; R#0 con IE1 y lo demas de la lista
@@ -2337,13 +2344,12 @@ L_5426:
 	ld a,(0bc18h)		;542f   ; 0xBC18 interrupciones anidadas
 	cp 001h		;5432
 	ret nz			;5434
-fm_volumenes:		; Los volumenes al OPLL [b14:652F]
-	call fundido		;5435   ; la paleta que se enciende poco a poco (b0:5C7C)
+	call fundido		;5435   ; la paleta que se enciende poco a poco (0x5BC9)
 	ret			;5438
-psg_canal_a_sigue:		; Solo el volumen [b14:67A1]
-	ld a,(0bc78h)		;5439   ; 0xBE2F canal A: volumen
-	ld (0bd24h),a		;543c   ; 0xEE04 canal A: volumen
-	ld hl,0bd20h		;543f   ; 0xE220 lista de registros del retrazado
+retrazado:		; La parte de arriba: R#23 (0xBC78) en la lista de 0xBD20 y fuera [b00:559D, la rutina cambia en el disco]
+	ld a,(0bc78h)		;5439   ; 0xBC78 R#23: scroll vertical
+	ld (0bd24h),a		;543c   ; 0xBD24 R#23 en la lista del retrazado
+	ld hl,0bd20h		;543f   ; 0xBD20 lista de registros del retrazado
 	outi		;5442
 	outi		;5444
 	outi		;5446
@@ -2353,7 +2359,7 @@ psg_canal_a_sigue:		; Solo el volumen [b14:67A1]
 	outi		;544e
 	outi		;5450
 L_5452:
-	ld a,(0bc02h)		;5452   ; 0xE014: el sonido ya esta corriendo (no se reentra)
+	ld a,(0bc02h)		;5452
 	and a			;5455
 	jr nz,L_5469		;5456
 	ld a,(0bc14h)		;5458
@@ -2363,13 +2369,13 @@ L_5452:
 	ld (0bc14h),a		;545f
 	call 0a400h		;5462
 	xor a			;5465
-	ld (0bc14h),a		;5466   ; 0xE014 el motor de sonido esta corriendo
+	ld (0bc14h),a		;5466
 L_5469:
-	call L_5560		;5469   ; los mandos (0x5560)
+	call mandos		;5469   ; los mandos (0x5560)
 	ld a,(0bc17h)		;546c   ; 0xBC17 la interrupcion mueve la partida
 	and a			;546f
 	jp z,L_555F		;5470
-	ld a,(0bc18h)		;5473   ; solo en la primera interrupcion: la musica de la fase (b0:4544)
+	ld a,(0bc18h)		;5473   ; solo en la primera interrupcion: la musica de la fase (0x4470)
 	cp 001h		;5476
 	jp nz,L_553B		;5478
 	ld a,(0bd62h)		;547b   ; 0xBD62 STOP, la pausa (pulsado ahora)
@@ -2451,7 +2457,7 @@ L_5518:
 	call reloj		;551b
 	call reloj_letrero		;551e
 	call musica_de_fase		;5521   ; musica_de_fase: Pone la musica que toca
-	ld a,(0bd65h)		;5524   ; 0xBD65: el jugador se ha rendido (ESC): 0xBD6B = 1
+	ld a,(0bd65h)		;5524   ; 0xBD65: el jugador se ha rendido (F1): 0xBD6B = 1
 	and a			;5527
 	jr z,L_5531		;5528
 	ld a,001h		;552a
@@ -2479,17 +2485,21 @@ L_554F:
 	ld a,(0bc00h)		;554f   ; 0xBC00 partida de verdad (1) o demo (0)
 	and a			;5552
 	jr nz,L_555F		;5553
-	ld a,(0bd5ah)		;5555   ; 0xBD60 (F2) se borra aqui
+	ld a,(0bd5ah)		;5555   ; 0xBD5A demo: corta (boton A)
 	and a			;5558
 	jr z,L_555F		;5559
 	xor a			;555b
-	ld (0bc17h),a		;555c   ; 0xBD60 F2 (pulsado ahora)
+	ld (0bc17h),a		;555c   ; 0xBC17 la interrupcion mueve la partida
 L_555F:
 	ret			;555f
-L_5560:
-	ld a,(0bc00h)		;5560   ; 0xBC00 partida de verdad (1) o demo (0)
+
+; ----------------------------------------------------------------------
+; ===== Teclado y mandos =====
+; ----------------------------------------------------------------------
+mandos:		; Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (0x56BF) [b00:560A]
+	ld a,(0bc00h)		;5560   ; partida de verdad: los mandos; si no, la demo
 	and a			;5563
-	jp z,mandos_demo		;5564
+	jp z,mandos_demo		;5564   ; mandos_demo: En la demo
 mandos_de_verdad:		; Fila 6: F1 (bit 5) y F2 (bit 6); fila 7: STOP (bit 4); botones de los dos jugadores; palancas [b00:5611]
 	ld a,006h		;5567   ; fila 6
 	call 00141h		;5569   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
@@ -2507,7 +2517,7 @@ L_5577:
 	ld (0bd65h),a		;557e   ; 0xBD65 F1: rendirse (pulsado ahora)
 	ld (0bd66h),a		;5581   ; 0xBD66 F1 (anterior)
 L_5584:
-	bit 6,b		;5584   ; F2 (0xBD60, 0xBD61)
+	bit 6,b		;5584   ; F2 (0xBD60, 0xBD61): como en el cartucho, se apunta y se borra en la misma interrupcion; no hace nada
 	jr z,L_558E		;5586
 	xor a			;5588
 	ld (0bd61h),a		;5589   ; 0xBD61 F2 (anterior)
@@ -2575,12 +2585,12 @@ L_55F0:
 	jr z,L_55FE		;55f2
 	ld a,(0bd53h)		;55f4   ; 0xBD53 J1 boton B (cuadro anterior)
 	and a			;55f7
-	jr nz,rodador_6		;55f8
+	jr nz,L_5601		;55f8
 	dec a			;55fa
 	ld (0bd52h),a		;55fb   ; 0xE602 J1 boton B (pulsado ahora)
 L_55FE:
 	ld (0bd53h),a		;55fe   ; 0xBD53 J1 boton B (cuadro anterior)
-rodador_6:		; El 6: sin curva [b03:A7C2]
+L_5601:
 	ld a,000h		;5601   ; la palanca del jugador 1: cursores o mando 1 (0xE619)
 	call 000d5h		;5603   ; BIOS GTSTCK - Returns the joystick status
 	push af			;5606
@@ -2688,8 +2698,10 @@ L_56AB:
 	ret			;56af
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x56b0..0x56bf  (15 bytes)
-DATA_56B0:
+; DATOS teclas_a_palanca: Las 16 combinaciones de
+;   arriba/derecha/abajo/izquierda en direccion de GTSTCK (0-8) [b00:575A]
+;   0x56b0..0x56bf  (15 bytes)
+DATA_teclas_a_palanca:
 	defb 000h,001h,003h,002h,005h,001h,004h,001h,007h,008h,003h,001h,006h,007h,000h	; 56b0  ...............
 
 ; ======================================================================
@@ -2697,10 +2709,10 @@ DATA_56B0:
 ; ======================================================================
 
 
-mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las pulsaciones salen del banco 0x10 (0xE007) [b00:5769, la rutina cambia en el disco]
+mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las pulsaciones salen del banco 0x10 (0xBC07) [b00:5769, la rutina cambia en el disco]
 	ld a,(0bc05h)		;56bf   ; 0xBC05 la demo esta en marcha
 	and a			;56c2
-	jp z,mandos_de_verdad		;56c3   ; mandos_de_verdad: Fila 6
+	jp z,mandos_de_verdad		;56c3
 	ld a,(0bc06h)		;56c6   ; 0xBC06 la demo ya lee sus pulsaciones
 	and a			;56c9
 	jr z,$-36		;56ca
@@ -2708,30 +2720,30 @@ mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las puls
 	cp 010h		;56cf
 	jr c,$+58		;56d1
 	xor a			;56d3
-	ld (0bd94h),a		;56d4   ; 0xE644 contador de cuadros 4 (demo)
+	ld (0bd94h),a		;56d4   ; 0xBD94 contador de cuadros 4 (demo)
 	ld hl,(0bc07h)		;56d7   ; banco 0x10: el byte grabado de la demo (palanca en el nibble bajo; 0x10 boton A, 0x20 boton B, 0x30 los dos)
 	ld b,(hl)			;56da
 	inc hl			;56db
-	ld (0bc07h),hl		;56dc   ; 0xE007 puntero a las pulsaciones de la demo (banco 0x10)
+	ld (0bc07h),hl		;56dc   ; 0xBC07 puntero a las pulsaciones de la demo (banco 0x10)
 	ld a,b			;56df
 	and 00fh		;56e0
-	ld (0bd68h),a		;56e2   ; 0xE619 palanca del jugador 1
+	ld (0bd68h),a		;56e2
 	ld a,b			;56e5
 	and 0f0h		;56e6
 	and a			;56e8
 	jr z,$+34		;56e9
 	cp 010h		;56eb
 	jr nz,L_56F4		;56ed
-	ld (0bd50h),a		;56ef   ; 0xE600 J1 boton A (pulsado ahora)
+	ld (0bd50h),a		;56ef
 	jr $+25		;56f2
 L_56F4:
 	cp 020h		;56f4
 	jr nz,L_56FD		;56f6
-	ld (0bd52h),a		;56f8   ; 0xE602 J1 boton B (pulsado ahora)
+	ld (0bd52h),a		;56f8
 	jr $+16		;56fb
 L_56FD:
-	ld (0bd50h),a		;56fd   ; 0xE600 J1 boton A (pulsado ahora)
-	ld (0bd52h),a		;5700   ; 0xE602 J1 boton B (pulsado ahora)
+	ld (0bd50h),a		;56fd
+	ld (0bd52h),a		;5700
 	jr $+8		;5703
 
 ; ----------------------------------------------------------------------
@@ -2744,7 +2756,7 @@ DATA_5705:
 ; ======================================================================
 
 
-demo_cortar:		; Cualquier disparador 1 o ESPACIO -> 0xBD5A; disparador 2 o GRAPH -> 0xE60B [b00:57BD, la rutina cambia en el disco]
+demo_cortar:		; Cualquier disparador 1 o ESPACIO -> 0xBD5A; disparador 2 o GRAPH -> 0xBD5B [b00:57BD, la rutina cambia en el disco]
 	ld a,001h		;570b
 	call 000d8h		;570d   ; BIOS GTTRIG - Returns current trigger status
 	push af			;5710
@@ -2765,13 +2777,13 @@ L_5727:
 	pop bc			;5727
 	or b			;5728
 	jr z,L_5732		;5729
-	ld a,(0bd59h)		;572b   ; 0xE609 demo: boton A (anterior)
+	ld a,(0bd59h)		;572b   ; 0xBD59 demo: boton A (anterior)
 	and a			;572e
 	jr nz,L_5738		;572f
 	dec a			;5731
 L_5732:
 	ld (0bd5ah),a		;5732   ; 0xBD5A demo: corta (boton A)
-	ld (0bd59h),a		;5735   ; 0xE609 demo: boton A (anterior)
+	ld (0bd59h),a		;5735   ; 0xBD59 demo: boton A (anterior)
 L_5738:
 	ld a,003h		;5738
 	call 000d8h		;573a   ; BIOS GTTRIG - Returns current trigger status
@@ -2793,13 +2805,13 @@ L_5754:
 	pop bc			;5754
 	or b			;5755
 	jr z,L_575F		;5756
-	ld a,(0bd58h)		;5758   ; 0xE608 demo: boton B
+	ld a,(0bd58h)		;5758   ; 0xBD58 demo: boton B
 	and a			;575b
 	jr nz,L_5765		;575c
 	dec a			;575e
 L_575F:
-	ld (0bd58h),a		;575f   ; 0xE608 demo: boton B
-	ld (0bd5bh),a		;5762   ; 0xE60B demo: corta (boton B)
+	ld (0bd58h),a		;575f   ; 0xBD58 demo: boton B
+	ld (0bd5bh),a		;5762   ; 0xBD5B demo: corta (boton B)
 L_5765:
 	jp cuenta_cuadros		;5765   ; cuenta_cuadros: Los ocho contadores de cuadros de 0xBD90-0xE647 + 1
 
@@ -2850,11 +2862,7 @@ pide_musica:		; Musica A (0xBDD2) si es mas importante que la que suena [b00:587
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x57d7..0x57e7  (16 bytes)
 psg_ruido_viejo:		; Codigo saltado: R#7 del PSG con A [b00:588B]
-	defb 0e6h,03fh,0c6h,080h,05fh,03eh,007h	; 57d7
-psg_wrtpsg:		; WRTPSG (registro A, valor E) [b14:7001]
-	defb 0c3h,093h,000h	; 57de
-psg_r6_viejo:		; Codigo saltado: R#6 del PSG (frecuencia del ruido) [b00:5895]
-	defb 05fh,03eh,006h,0c3h,093h,000h	; 57e1
+	defb 0e6h,03fh,0c6h,080h,05fh,03eh,007h,0c3h,093h,000h,05fh,03eh,006h,0c3h,093h,000h	; 57d7  .?.._>...._>....
 
 ; ======================================================================
 ; CODIGO 0x57e7..0x58b6  (207 bytes)
@@ -2865,12 +2873,12 @@ opll:		; Registro C del OPLL (MSX-MUSIC, puertos 0x7C/0x7D) = A [b00:589B]
 	ld b,a			;57e7
 	ld a,c			;57e8
 	out (07ch),a		;57e9
-	call L_57F3		;57eb   ; espera_opll: La espera entre los dos `out`
+	call espera_opll		;57eb   ; espera_opll: La espera entre los dos `out`
 	ld a,b			;57ee
 	out (07dh),a		;57ef
 	ld a,b			;57f1
 	ret			;57f2
-L_57F3:
+espera_opll:		; La espera entre los dos `out`: un `ret` solo [b00:58A7]
 	ret			;57f3
 silencio:		; Calla todo: con MSX-MUSIC (0xBC0C), los nueve canales FM a cero y sus instrumentos; si no, el PSG [b00:58A8]
 	push iy		;57f4
@@ -2881,7 +2889,6 @@ silencio:		; Calla todo: con MSX-MUSIC (0xBC0C), los nueve canales FM a cero y s
 	and a			;57fc
 	jr z,silencio_psg		;57fd
 	di			;57ff
-fm_silencio_total:		; Todo callado: estado (0xBE00-0xEFFF) a cero, los nueve canales FM sin tecla y nada pedido ni sonando [b14:6599]
 	ld hl,0be00h		;5800   ; el estado del motor (0xBE00-0xEFFF) a cero
 	ld de,0be01h		;5803
 	ld (hl),000h		;5806
@@ -2889,12 +2896,12 @@ fm_silencio_total:		; Todo callado: estado (0xBE00-0xEFFF) a cero, los nueve can
 	ldir		;580b
 	ld c,020h		;580d   ; R#0x20-0x28 del OPLL (tecla y octava) a 0
 	ld d,009h		;580f
-fm_teclas_fuera:		; R#0x20-0x28 a 0 [b14:65AA]
+L_5811:
 	xor a			;5811
 	call opll		;5812   ; opll: Registro C del OPLL
 	inc c			;5815
 	dec d			;5816
-	jr nz,fm_teclas_fuera		;5817
+	jr nz,L_5811		;5817
 	xor a			;5819
 	ld (0bdd2h),a		;581a   ; 0xBDD2 musica pedida
 	ld (0bdd3h),a		;581d   ; 0xBDD3 musica sonando
@@ -2907,7 +2914,7 @@ fm_teclas_fuera:		; R#0x20-0x28 a 0 [b14:65AA]
 	ld a,010h		;5831
 	ld h,020h		;5833
 	ld l,030h		;5835
-fm_canal_registros:		; Uno [b14:65D0, la rutina cambia en el disco]
+L_5837:
 	ld (iy+024h),a		;5837   ; registro de frecuencia del canal: 0x10 + n
 	ld (iy+025h),h		;583a   ; de tecla: 0x20 + n
 	ld (iy+026h),l		;583d   ; de volumen: 0x30 + n
@@ -2917,7 +2924,7 @@ fm_canal_registros:		; Uno [b14:65D0, la rutina cambia en el disco]
 	inc h			;5845
 	inc l			;5846
 	add iy,de		;5847   ; canal siguiente (48 bytes)
-	djnz fm_canal_registros		;5849
+	djnz L_5837		;5849
 	ei			;584b
 	pop bc			;584c
 	pop de			;584d
@@ -3036,10 +3043,9 @@ marcador:		; La parte de arriba (pagina 1): los cinco objetos con su numero, STA
 	ld a,0c0h		;5953   ; letras de 0xC0
 	ld (0bc32h),a		;5955   ; 0xBC32 Y de las letras en la pagina 3
 	call orden_letras_98		;5958   ; orden_letras_98: La misma con la Y de origen 0x98
-	ld a,(0bc19h)		;595b   ; "STAGE" o, en contrarreloj, el otro letrero (b0:5ADC)
+	ld a,(0bc19h)		;595b   ; "STAGE" o, en contrarreloj, el otro letrero (0x5A29)
 	and a			;595e
 	jr z,L_5966		;595f
-caja_andador:		; Caja de 12 puntos [b03:B805]
 	ld de,05a29h		;5961
 	jr L_5969		;5964
 L_5966:
@@ -3103,8 +3109,10 @@ L_59B9:
 	ret			;59c6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x59c7..0x5a56  (143 bytes)
-DATA_59C7:
+; DATOS marcador_letreros: Los letreros y dibujos del marcador (iconos de 2 x
+;   2 letras: ancho, alto y letras) [b00:5A7A]
+;   0x59c7..0x5a56  (143 bytes)
+DATA_marcador_letreros:
 	defb 00ch,032h,010h,010h,00ch,032h,010h,010h,00ch,032h,010h,010h,00ch,032h,010h,010h	; 59c7  .2...2...2...2..
 	defb 00ch,032h,0ffh,001h,002h,002h,08ch,08dh,0bch,0bdh,001h,002h,002h,08eh,08fh,0beh	; 59d7  .2..............
 	defb 0bdh,001h,002h,002h,0ech,0edh,0eeh,0bdh,001h,002h,002h,04fh,0bfh,0efh,0bdh,001h	; 59e7  ...........O....
@@ -3182,14 +3190,14 @@ L_5A96:
 	ret nz			;5ab7
 	ld a,(0bc13h)		;5ab8   ; a 0: se acaba el tiempo (0xBD6B = 1); en la segunda vuelta solo en fase especial o contrarreloj
 	and a			;5abb
-	jr z,jefe_mata_jugador		;5abc
+	jr z,L_5AC9		;5abc
 	ld a,(0bd34h)		;5abe   ; 0xBD34 fase especial
 	and a			;5ac1
-	jr nz,jefe_mata_jugador		;5ac2
+	jr nz,L_5AC9		;5ac2
 	ld a,(0bc19h)		;5ac4   ; 0xBC19 fase de bonificacion (contrarreloj)
 	and a			;5ac7
 	ret z			;5ac8
-jefe_mata_jugador:		; El jugador muere (0xBD6B) [b15:78F3]
+L_5AC9:
 	ld a,001h		;5ac9
 	ld (0bd6bh),a		;5acb   ; 0xBD6B vida perdida o tiempo acabado
 	ret			;5ace
@@ -3267,7 +3275,6 @@ suma_centenas:		; Suma A (BCD) a las centenas (0xBD0A); al pasar de 9.999, una v
 	ld a,(0bc13h)		;5b42   ; 0xBC13 segunda vuelta
 	and a			;5b45
 	jr nz,suma_decenas_de_millar		;5b46
-objeto_vida:		; Una vida mas (hasta 99) y su cara en el marcador [b03:BE19]
 	ld a,(0bc11h)		;5b48   ; 0xBC11 vidas de reserva (BCD)
 	add a,001h		;5b4b   ; + 1
 	daa			;5b4d   ; en BCD
@@ -3407,10 +3414,8 @@ L_5BFD:
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x5c15..0x5c18  (3 bytes)
-huerfano_fundido:		; Codigo sin llamar: `inc hl` y vuelve al bucle del fundido [b00:5CC8]
-	defb 023h	; 5c15
-jefe_golpe_pierde_2:		; Se pierde [b15:7337]
-	defb 018h,0e5h	; 5c16
+DATA_5C15:
+	defb 023h,018h,0e5h	; 5c15
 
 ; ======================================================================
 ; CODIGO 0x5c18..0x5cb0  (152 bytes)
@@ -3626,8 +3631,10 @@ L_5D2A:
 	ret			;5d32
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5d33..0x5db3  (128 bytes)
-DATA_5D33:
+; DATOS dibujos_bolas: Cuatro dibujos de sprite de 16 x 16 (32 bytes cada
+;   uno): las bolas, a VRAM 0xF300 (b0:5279) [b00:5DF4]
+;   0x5d33..0x5db3  (128 bytes)
+DATA_dibujos_bolas:
 	defb 000h,001h,003h,007h,00fh,01fh,03fh,03fh,07fh,07fh,07fh,03dh,001h,003h,007h,000h	; 5d33  ......??...=....
 	defb 000h,000h,080h,0c0h,0e0h,0f0h,0f8h,0f8h,0fch,0fch,0fch,078h,000h,080h,0c0h,000h	; 5d43  ...........x....
 	defb 000h,000h,03ch,07eh,07fh,07fh,07fh,03fh,03fh,01fh,00fh,007h,003h,001h,000h,000h	; 5d53  ..<~...??.......
@@ -3646,17 +3653,17 @@ DATA_5D33:
 ; ----------------------------------------------------------------------
 ; ===== La demo =====
 ; ----------------------------------------------------------------------
-elige_demo:		; En la demo: 0xBC05 = 1 y la siguiente de las cuatro (0xE004): fase, modo y pulsaciones de b0:441B [b00:5E74, la rutina cambia en el disco]
+elige_demo:		; En la demo: 0xBC05 = 1 y la siguiente de las cuatro (0xBC04): fase, modo y pulsaciones de 0x4407 [b00:5E74, la rutina cambia en el disco]
 	ld a,(0bc00h)		;5db3   ; 0xBC00 partida de verdad (1) o demo (0)
 	and a			;5db6
 	ret nz			;5db7
 	inc a			;5db8
 	ld (0bc05h),a		;5db9   ; 0xBC05 la demo esta en marcha
-	ld a,(0bc04h)		;5dbc   ; 0xE004 la demo que toca (0-3)
+	ld a,(0bc04h)		;5dbc   ; 0xBC04 la demo que toca (0-3)
 	ld b,a			;5dbf
 	inc a			;5dc0
 	and 003h		;5dc1
-	ld (0bc04h),a		;5dc3   ; 0xE004 la demo que toca (0-3)
+	ld (0bc04h),a		;5dc3   ; 0xBC04 la demo que toca (0-3)
 	ld a,b			;5dc6
 	ld hl,04407h		;5dc7
 	add a,l			;5dca   ; HL + A
@@ -3681,7 +3688,7 @@ L_5DCE:
 	ld bc,00200h		;5dee
 	ldir		;5df1
 	ret			;5df3
-tanda_de_musica:		; La tanda de musica de la fase (b0:4C36 -> 0xE012); 0xFF = fase especial: la de antes y 0xBD34 = 1 [b00:5F61, la rutina cambia en el disco]
+tanda_de_musica:		; La tanda de musica de la fase (0x4B98 -> 0xBC12); 0xFF = fase especial: la de antes y 0xBD34 = 1 [b00:5F61, la rutina cambia en el disco]
 	xor a			;5df4
 	ld (0bd34h),a		;5df5   ; 0xBD34 fase especial
 	ld a,(0bc10h)		;5df8   ; 0xBC10 fase (0-0x33)
@@ -3692,12 +3699,12 @@ tanda_de_musica:		; La tanda de musica de la fase (b0:4C36 -> 0xE012); 0xFF = fa
 L_5E02:
 	ld l,a			;5e02
 	ld a,(hl)			;5e03
-	ld (0bc12h),a		;5e04   ; 0xE012 tanda de musica de la fase
+	ld (0bc12h),a		;5e04   ; 0xBC12 tanda de musica de la fase
 	cp 0ffh		;5e07
 	jr nz,L_5E14		;5e09
 	dec hl			;5e0b
 	ld a,(hl)			;5e0c
-	ld (0bc12h),a		;5e0d   ; 0xE012 tanda de musica de la fase
+	ld (0bc12h),a		;5e0d   ; 0xBC12 tanda de musica de la fase
 	inc a			;5e10
 	ld (0bd34h),a		;5e11   ; 0xBD34 fase especial
 L_5E14:
@@ -3816,18 +3823,18 @@ disk_save_confirma:		; Boton A: otra vez; boton B: sale (Cy = 1)
 L_5F05:
 	call borra_vram		;5f05
 	jr disk_save		;5f08
-L_5F0A:
-	ld a,(0bc1dh)		;5f0a
+guarda_si_s:		; Entre fase y fase: si se pulso S en los resultados (0xBC1D), silencio, pantalla en negro y DISK SAVE (b:5EAC); luego la orden de pantalla de b:71E7
+	ld a,(0bc1dh)		;5f0a   ; 0xBC1D: la S de los resultados
 	and a			;5f0d
 	ret z			;5f0e
-	call silencio		;5f0f
+	call silencio		;5f0f   ; callar, apagar la paleta (0xBC02 = 1) y borrar la VRAM
 	ld a,001h		;5f12
 	ld (0bc02h),a		;5f14
 	call borra_vram		;5f17
 	call 00044h		;5f1a   ; BIOS ENASCR - Displays the screen
-	call disk_save		;5f1d
+	call disk_save		;5f1d   ; el letrero de meter el disco de partida y grabar
 	call L_71E7		;5f20
-	xor a			;5f23
+	xor a			;5f23   ; la S ya no cuenta
 	ld (0bc1dh),a		;5f24
 	call 00041h		;5f27   ; BIOS DISSCR - Inhibits the screen display
 	ret			;5f2a
@@ -3995,7 +4002,7 @@ L_60F4:
 	ld a,081h		;6158
 	out (c),a		;615a
 	xor a			;615c
-	ld (0bc1fh),a		;615d   ; 0xBD35 turno en la fase especial
+	ld (0bc1fh),a		;615d
 	ret			;6160
 
 ; ----------------------------------------------------------------------
@@ -4168,7 +4175,7 @@ L_6326:
 	call salto		;6329   ; los cuatro pasos del cuadro: 0x655A, 0x668B, 0x66CE, 0x66CC
 	call gravedad		;632c   ; gravedad: Si no salta ni se agarra ni pisa al otro
 	call lanza		;632f   ; lanza: El boton A
-	call L_66CC		;6332   ; nada: `ret`
+	call nada		;6332   ; nada: `ret`
 	ld hl,06378h		;6335   ; los dibujos: 0x6378 mirando a la derecha, 0x6384 a la izquierda
 	ld a,(ix+00dh)		;6338   ; +0x0D mira a la izquierda
 	and a			;633b
@@ -4207,12 +4214,25 @@ L_635D:
 	ret			;6377
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6378..0x63ac  (52 bytes)
-DATA_6378:
-	defb 010h,018h,010h,018h,038h,028h,028h,030h,038h,038h,038h,030h,000h,008h,000h,008h	; 6378  ....8((08880....
-	defb 038h,020h,020h,030h,038h,038h,038h,030h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h	; 6388  8  08880........
-	defb 0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h	; 6398  ................
-	defb 0f4h,010h,0f4h,010h	; 63a8
+; DATOS jugador_dibujos_der: Dibujo de cada postura mirando a la derecha (12)
+;   [b02:85B8]
+;   0x6378..0x6384  (12 bytes)
+DATA_jugador_dibujos_der:
+	defb 010h,018h,010h,018h,038h,028h,028h,030h,038h,038h,038h,030h	; 6378  ....8((08880
+
+; ----------------------------------------------------------------------
+; DATOS jugador_dibujos_izq: Mirando a la izquierda (12) [b02:85C4]
+;   0x6384..0x6390  (12 bytes)
+DATA_jugador_dibujos_izq:
+	defb 000h,008h,000h,008h,038h,020h,020h,030h,038h,038h,038h,030h	; 6384  ....8  08880
+
+; ----------------------------------------------------------------------
+; DATOS jugador_alturas: Por postura: dibujo del arma y altura del sprite (2
+;   bytes) [b02:85D0]
+;   0x6390..0x63ac  (28 bytes)
+DATA_jugador_alturas:
+	defb 0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h	; 6390  ................
+	defb 0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h,0f4h,010h	; 63a0  ............
 
 ; ======================================================================
 ; CODIGO 0x63ac..0x651a  (366 bytes)
@@ -4347,7 +4367,7 @@ abajo_del_todo:		; Abajo del todo del tablero: baja el jugador [b02:86D0]
 	ld a,(ix+00ah)		;6496   ; +0x0A Y de los pies
 baja_jugador:		; El jugador baja un punto hasta la Y 0xDF; en 2P, pasada la 0xD8 se cae fuera (0xBD6B) [b02:86D9]
 	cp 0dfh		;6499
-	jr nc,L_64B4		;649b
+	jr nc,no_baja		;649b
 	inc (ix+00ah)		;649d   ; +0x0A Y de los pies
 	ld a,(0bc09h)		;64a0   ; 0xBC09 modo: 0 = 1P, 1 = 2P
 	and a			;64a3
@@ -4360,7 +4380,7 @@ baja_jugador:		; El jugador baja un punto hasta la Y 0xDF; en 2P, pasada la 0xD8
 L_64B2:
 	xor a			;64b2
 	ret			;64b3
-L_64B4:
+no_baja:		; Cy: no puede [b02:86F4]
 	scf			;64b4   ; Cy = 1
 	ret			;64b5
 hay_suelo:		; Hay suelo? las casillas bajo los pies (Y + 1, X + 3 y X + 12); Cy si es pared [b02:86F6]
@@ -4506,7 +4526,7 @@ L_6575:
 	jr salto_paso		;659c
 L_659E:
 	ld (ix+008h),001h		;659e   ; +0x08 salto/caida (0 nada, 1 sube, 2 baja)
-salto_paso:		; Subiendo: los puntos de este cuadro (b02:8890 + paso); pasado el 0x10 solo si se mantiene B (0xE60F) [b02:87E2, la rutina cambia en el disco]
+salto_paso:		; Subiendo: los puntos de este cuadro (0x665B + paso); pasado el 0x10 solo si se mantiene B (0xE60F) [b02:87E2, la rutina cambia en el disco]
 	ld hl,0665bh		;65a2
 	ld a,(ix+006h)		;65a5   ; +0x06 salto (0 no, 1 sube, 2 baja)
 	cp 001h		;65a8
@@ -4615,8 +4635,10 @@ postura_aire:		; Postura del salto: (0xBD92 & 0x18) / 8 [b02:8881]
 	ret			;665a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x665b..0x668b  (48 bytes)
-DATA_665B:
+; DATOS curva_salto: Puntos que sube el jugador en cada cuadro del salto (48)
+;   [b02:8890]
+;   0x665b..0x668b  (48 bytes)
+DATA_curva_salto:
 	defb 001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h	; 665b  ................
 	defb 001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h	; 666b  ................
 	defb 000h,001h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 667b  ................
@@ -4656,12 +4678,12 @@ DATA_66AA:
 ; ======================================================================
 
 
-L_66CC:
+nada:		; `ret`: uno de los cuatro pasos del jugador, vacio [b02:8901]
 	ret			;66cc
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x66cd..0x66ce  (1 bytes)
-DATA_66CD:
+ret_suelto_8902:		; `ret` sin llamar [b02:8902]
 	defb 0c9h	; 66cd
 
 ; ======================================================================
@@ -4951,7 +4973,7 @@ L_68F1:
 	ld bc,0090ah		;68f1
 L_68F4:
 	call pared_delante		;68f4   ; pared_delante: La casilla B, C del tiro
-	jp nc,L_6B66		;68f7   ; tiro_fuera: El tiro se acaba
+	jp nc,tiro_fuera		;68f7   ; tiro_fuera: El tiro se acaba
 	ld bc,00802h		;68fa
 	jr tiro_choca		;68fd
 curva_fin:		; Pasado el paso 0x15, cae 4 puntos por cuadro [b02:8B34]
@@ -4993,18 +5015,18 @@ L_6940:
 	ld bc,00906h		;6940
 L_6943:
 	call pared_delante		;6943   ; pared_delante: La casilla B, C del tiro
-	jp nc,L_6B66		;6946   ; tiro_fuera: El tiro se acaba
+	jp nc,tiro_fuera		;6946   ; tiro_fuera: El tiro se acaba
 	ld bc,0080eh		;6949
 tiro_choca:		; Fuera de la pantalla, se acaba (0x6B66); si no, sprite y la casilla donde esta [b02:8B81]
 	ld a,(iy+00ah)		;694c   ; +0x0A Y
 	cp 010h		;694f
-	jp c,L_6B66		;6951   ; tiro_fuera: El tiro se acaba
+	jp c,tiro_fuera		;6951   ; tiro_fuera: El tiro se acaba
 	cp 0d8h		;6954
-	jp nc,L_6B66		;6956   ; tiro_fuera: El tiro se acaba
+	jp nc,tiro_fuera		;6956   ; tiro_fuera: El tiro se acaba
 	ld (iy+000h),a		;6959   ; +0x00 Y del sprite
 	ld a,(iy+00bh)		;695c   ; +0x0B X
 	cp 0f0h		;695f
-	jp nc,L_6B66		;6961   ; tiro_fuera: El tiro se acaba
+	jp nc,tiro_fuera		;6961   ; tiro_fuera: El tiro se acaba
 	ld (iy+001h),a		;6964   ; +0x01 X del sprite
 	push ix		;6967
 	push iy		;6969
@@ -5053,7 +5075,6 @@ tiro_contra_tiro:		; Con el traje 2, un tiro que alcanza a otro clavado en la mi
 	ld a,(0bc25h)		;69d0   ; 0xBC25 traje de los jugadores (0-2)
 	cp 002h		;69d3
 	jr nz,L_6A11		;69d5
-jefe_a_golpes:		; Algun tiro le da? (0x890A) [b15:7273]
 	push ix		;69d7
 	ld ix,0dc40h		;69d9   ; 0xDC40 objetos del tablero
 	ld b,006h		;69dd
@@ -5080,10 +5101,9 @@ L_6A08:
 	ld de,00010h		;6a08   ; fichas de 16 bytes
 	add ix,de		;6a0b   ; la siguiente
 	djnz L_69DF		;6a0d
-objeto_vista:		; Si sale de la vista, espera [b03:BCF0]
 	pop ix		;6a0f
 L_6A11:
-	jp L_681D		;6a11   ; puerta_sale_vista: Si sale de la vista
+	jp L_681D		;6a11
 cerca_segun_direccion:		; Cy = 0 si el tiro IY esta pegado al IX en su direccion (12 puntos delante y 4 a los lados) [b02:8C49]
 	and a			;6a14   ; 0: a la izquierda
 	jr z,L_6A23		;6a15
@@ -5098,49 +5118,49 @@ L_6A23:
 	ld c,(ix+00bh)		;6a26   ; +0x0B X
 	sub c			;6a29
 	cp 00ch		;6a2a
-	jr nc,L_6A75		;6a2c
+	jr nc,lejos		;6a2c
 L_6A2E:
 	ld a,(iy+00ah)		;6a2e   ; +0x0A Y
 	ld c,(ix+00ah)		;6a31   ; +0x0A Y de los pies
 	sub c			;6a34
 	cp 0fch		;6a35
-	jr nc,L_6A77		;6a37
+	jr nc,cerca		;6a37
 	cp 004h		;6a39
-	jr nc,L_6A75		;6a3b
-	jr L_6A77		;6a3d
+	jr nc,lejos		;6a3b
+	jr cerca		;6a3d
 L_6A3F:
 	ld a,(iy+00bh)		;6a3f   ; +0x0B X
 	ld c,(ix+00bh)		;6a42   ; +0x0B X
 	sub c			;6a45
 	cp 0f4h		;6a46
-	jr c,L_6A75		;6a48
+	jr c,lejos		;6a48
 	jr L_6A2E		;6a4a
 L_6A4C:
 	ld a,(iy+00ah)		;6a4c   ; +0x0A Y
 	ld c,(ix+00ah)		;6a4f   ; +0x0A Y de los pies
 	sub c			;6a52
 	cp 00ch		;6a53
-	jr nc,L_6A75		;6a55
+	jr nc,lejos		;6a55
 L_6A57:
 	ld a,(iy+00bh)		;6a57   ; +0x0B X
 	ld c,(ix+00bh)		;6a5a   ; +0x0B X
 	sub c			;6a5d
 	cp 0fch		;6a5e
-	jr nc,L_6A77		;6a60
+	jr nc,cerca		;6a60
 	cp 004h		;6a62
-	jr nc,L_6A75		;6a64
-	jr L_6A77		;6a66
+	jr nc,lejos		;6a64
+	jr cerca		;6a66
 L_6A68:
 	ld a,(iy+00ah)		;6a68   ; +0x0A Y
 	ld c,(ix+00ah)		;6a6b   ; +0x0A Y de los pies
 	sub c			;6a6e
 	cp 0f4h		;6a6f
-	jr c,L_6A75		;6a71
+	jr c,lejos		;6a71
 	jr L_6A57		;6a73
-L_6A75:
+lejos:		; Cy = 1: no [b02:8CAA]
 	scf			;6a75   ; Cy = 1
 	ret			;6a76
-L_6A77:
+cerca:		; Cy = 0: si [b02:8CAC]
 	and a			;6a77   ; Cy = 0
 	ret			;6a78
 pared_delante:		; La casilla B, C del tiro: Cy = 0 si es pared (>= 0x50) [b02:8CAE]
@@ -5155,8 +5175,10 @@ pared_delante:		; La casilla B, C del tiro: Cy = 0 si es pared (>= 0x50) [b02:8C
 	ret			;6a88
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6a89..0x6aa6  (29 bytes)
-DATA_6A89:
+; DATOS curva_tiro: Lo que cae el tiro lanzado de lado en cada paso (29)
+;   [b02:8CBE]
+;   0x6a89..0x6aa6  (29 bytes)
+DATA_curva_tiro:
 	defb 0feh,0feh,0feh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,001h	; 6a89  ................
 	defb 001h,001h,001h,002h,002h,002h,003h,003h,003h,003h,003h,003h,003h	; 6a99  .............
 
@@ -5208,13 +5230,13 @@ L_6AE9:
 	ld h,(iy+003h)		;6af7   ; +0x03 casilla clavada (alta)
 	ld a,(hl)			;6afa
 	cp 050h		;6afb   ; pared? (las casillas de 0x50 en adelante)
-	jr c,L_6B66		;6afd
+	jr c,tiro_fuera		;6afd
 	cp 060h		;6aff   ; pared 0x60-0x6F: paso 4
 	jr c,L_6B07		;6b01
 	ld (iy+005h),004h		;6b03   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 L_6B07:
 	call pared_pisada		;6b07   ; 0x6CC8: si toca, se acaba
-	jr c,L_6B66		;6b0a
+	jr c,tiro_fuera		;6b0a
 tiro_dibuja:		; Sprite en su sitio; en los 3 ultimos pasos de vida parpadea [b02:8D41]
 	ld a,(0bd35h)		;6b0c   ; 0xBD35 turno en la fase especial
 	and a			;6b0f
@@ -5229,13 +5251,12 @@ L_6B19:
 	ld (iy+001h),a		;6b22   ; +0x01 X del sprite
 	ld a,(iy+00ah)		;6b25   ; +0x0A Y
 	cp 0e0h		;6b28
-	jr nc,L_6B66		;6b2a
+	jr nc,tiro_fuera		;6b2a
 	cp 008h		;6b2c
-	jr c,L_6B66		;6b2e
+	jr c,tiro_fuera		;6b2e
 	ld a,(iy+006h)		;6b30   ; +0x06 cuadros
 	cp 003h		;6b33
 	jr nc,L_6B42		;6b35
-casilla_de_objeto:		; La casilla de pantalla del objeto: 0x340 - 32 * (fila mod 32) + columna [b03:BC39]
 	ld a,(iy+008h)		;6b37   ; +0x08 vida
 	and 001h		;6b3a
 	jr nz,L_6B42		;6b3c
@@ -5249,12 +5270,12 @@ L_6B42:
 	jp nz,L_681D		;6b51
 	ld a,(iy+004h)		;6b54   ; la bomba (0x13) al acabarse no se va: explota (tipo 0x15)
 	cp 013h		;6b57
-	jr nz,L_6B66		;6b59
+	jr nz,tiro_fuera		;6b59
 	ld (iy+006h),000h		;6b5b   ; +0x06 cuadros
 	ld (iy+004h),015h		;6b5f   ; +0x04 tipo (0x10 + objeto)
 	jp L_681D		;6b63
-L_6B66:
-	call borra_cosa		;6b66
+tiro_fuera:		; El tiro se acaba (0x8613) [b02:8D9B]
+	call L_7CA4		;6b66   ; b03 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
 	jp L_681D		;6b69
 tiro_sobre_otro:		; Encima de otro tiro: vive lo que el de debajo + 4 y, si lo pisan, lo pisan a los dos [b02:8DA1]
 	ld hl,0dc00h		;6b6c   ; 0xDC00 objetos-sprite (32 x 16 bytes)
@@ -5285,7 +5306,7 @@ L_6BA3:
 	jp tiro_dibuja		;6ba9   ; tiro_dibuja: Sprite en su sitio
 tiro_sobre_nada:		; El de debajo ya no esta: fuera [b02:8DE1]
 	pop ix		;6bac
-	jr L_6B66		;6bae
+	jr tiro_fuera		;6bae
 
 ; ----------------------------------------------------------------------
 ; ===== Explosiones =====
@@ -5350,7 +5371,7 @@ explosion_paso:		; Al cuarto cuadro, si estaba clavada (paso >= 3), sonido 6 y r
 L_6C2C:
 	inc (iy+006h)		;6c2c   ; parpadeo de dibujo 0x74 / 0x78 cada 4 cuadros
 	dec (iy+008h)		;6c2f   ; +0x08 vida
-	jp z,L_6B66		;6c32   ; tiro_fuera: El tiro se acaba
+	jp z,tiro_fuera		;6c32   ; tiro_fuera: El tiro se acaba
 	ld a,(iy+008h)		;6c35   ; +0x08 vida
 	and 004h		;6c38
 	add a,074h		;6c3a
@@ -5405,13 +5426,13 @@ L_6C9E:
 L_6CA1:
 	ld a,(iy+00ah)		;6ca1   ; +0x0A Y
 	cp 018h		;6ca4
-	jp c,L_6B66		;6ca6   ; tiro_fuera: El tiro se acaba
+	jp c,tiro_fuera		;6ca6   ; tiro_fuera: El tiro se acaba
 	cp 0d8h		;6ca9
-	jp nc,L_6B66		;6cab   ; tiro_fuera: El tiro se acaba
+	jp nc,tiro_fuera		;6cab   ; tiro_fuera: El tiro se acaba
 	inc (iy+006h)		;6cae   ; +0x06 cuadros
 	ld a,(iy+006h)		;6cb1   ; +0x06 cuadros
 	cp 008h		;6cb4
-	jp nc,L_6B66		;6cb6   ; tiro_fuera: El tiro se acaba
+	jp nc,tiro_fuera		;6cb6   ; tiro_fuera: El tiro se acaba
 	ld a,(iy+00bh)		;6cb9   ; +0x0B X
 	ld (iy+001h),a		;6cbc   ; +0x01 X del sprite
 	ld a,(iy+00ah)		;6cbf   ; +0x0A Y
@@ -5617,7 +5638,7 @@ borde_arriba_izq:		; Casilla de arriba a la izquierda: el dibujo segun las pared
 	cp 050h		;6de8   ; pared? (las casillas de 0x50 en adelante)
 	jr nc,borde_3		;6dea
 	pop de			;6dec
-L_6DED:
+pon_borde:		; Pone el dibujo DE en la casilla HL si cambia [b02:9022]
 	pop hl			;6ded
 pon_borde_sin_pila:		; (sin la pila) [b02:9023]
 	ld a,(de)			;6dee
@@ -5638,17 +5659,17 @@ borde_2:		; Dibujo +2 [b02:9034]
 	pop de			;6e04
 	inc de			;6e05
 	inc de			;6e06
-	jr L_6DED		;6e07
+	jr pon_borde		;6e07
 borde_3:		; Dibujo +3 [b02:903E]
 	pop de			;6e09
 	inc de			;6e0a
 	inc de			;6e0b
 	inc de			;6e0c
-	jr L_6DED		;6e0d
+	jr pon_borde		;6e0d
 borde_1:		; Dibujo +1 [b02:9044]
 	pop de			;6e0f
 	inc de			;6e10
-	jr L_6DED		;6e11
+	jr pon_borde		;6e11
 borde_arriba:		; Casilla de arriba (juego + 4) [b02:9048]
 	push hl			;6e13
 	ld bc,0ffe0h		;6e14   ; la casilla de encima (32 menos)
@@ -5661,9 +5682,9 @@ L_6E1E:
 	ld e,a			;6e1e
 	ld a,(hl)			;6e1f
 	cp 050h		;6e20   ; pared? (las casillas de 0x50 en adelante)
-	jr c,L_6DED		;6e22
+	jr c,pon_borde		;6e22
 	inc de			;6e24
-	jr L_6DED		;6e25
+	jr pon_borde		;6e25
 borde_arriba_der:		; Casilla de arriba a la derecha (solo si no es pared ni de las que no se tocan, 0x6EE7) [b02:905C]
 	ld a,(hl)			;6e27
 	cp 050h		;6e28   ; pared? (las casillas de 0x50 en adelante)
@@ -5681,11 +5702,11 @@ borde_arriba_der:		; Casilla de arriba a la derecha (solo si no es pared ni de l
 	jr nc,L_6E42		;6e3a
 	ld a,c			;6e3c
 	cp 050h		;6e3d   ; pared? (las casillas de 0x50 en adelante)
-	jr c,L_6DED		;6e3f
+	jr c,pon_borde		;6e3f
 	inc de			;6e41
 L_6E42:
 	inc de			;6e42
-	jr L_6DED		;6e43
+	jr pon_borde		;6e43
 borde_izq:		; Casilla de la izquierda [b02:907A]
 	push hl			;6e45
 	ld a,e			;6e46
@@ -5697,9 +5718,9 @@ L_6E4C:
 	dec hl			;6e4d
 	ld a,(hl)			;6e4e
 	cp 050h		;6e4f   ; pared? (las casillas de 0x50 en adelante)
-	jr c,L_6DED		;6e51
+	jr c,pon_borde		;6e51
 	inc de			;6e53
-	jr L_6DED		;6e54
+	jr pon_borde		;6e54
 borde_centro:		; La del centro [b02:908B]
 	jr pon_borde_sin_pila		;6e56
 borde_der:		; Casilla de la derecha [b02:908D]
@@ -5730,15 +5751,15 @@ borde_abajo_izq:		; Abajo a la izquierda [b02:909E]
 	ld c,a			;6e79
 	ld a,b			;6e7a
 	cp 050h		;6e7b   ; pared? (las casillas de 0x50 en adelante)
-	jr nc,fm_orden_sigue		;6e7d
+	jr nc,L_6E87		;6e7d
 	ld a,c			;6e7f
 	cp 050h		;6e80   ; pared? (las casillas de 0x50 en adelante)
-	jp c,L_6DED		;6e82   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
+	jp c,pon_borde		;6e82   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
 	inc de			;6e85
 	inc de			;6e86
-fm_orden_sigue:		; Byte siguiente [b14:63E1]
+L_6E87:
 	inc de			;6e87
-	jp L_6DED		;6e88   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
+	jp pon_borde		;6e88   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
 borde_abajo:		; Abajo [b02:90C0]
 	ld a,(hl)			;6e8b
 	cp 050h		;6e8c   ; pared? (las casillas de 0x50 en adelante)
@@ -5770,11 +5791,11 @@ borde_abajo_der:		; Abajo a la derecha [b02:90D2]
 	ld a,c			;6eb2
 	cp 050h		;6eb3   ; pared? (las casillas de 0x50 en adelante)
 	jr nc,L_6EBA		;6eb5
-	jp L_6DED		;6eb7   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
+	jp pon_borde		;6eb7   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
 L_6EBA:
 	inc de			;6eba
 	inc de			;6ebb
-	jp L_6DED		;6ebc   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
+	jp pon_borde		;6ebc   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
 L_6EBF:
 	ld a,c			;6ebf
 	cp 050h		;6ec0   ; pared? (las casillas de 0x50 en adelante)
@@ -5782,10 +5803,10 @@ L_6EBF:
 	inc de			;6ec4
 	inc de			;6ec5
 	inc de			;6ec6
-	jp L_6DED		;6ec7   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
+	jp pon_borde		;6ec7   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
 L_6ECA:
 	inc de			;6eca
-	jp L_6DED		;6ecb   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
+	jp pon_borde		;6ecb   ; pon_borde: Pone el dibujo DE en la casilla HL si cambia
 pinta_casilla:		; Pinta la casilla del mapa DE en la pantalla (0x4F68), con la Y de letras de 0xBC32 guardada 0x1000 mas alla [b02:9103]
 	ld a,(de)			;6ece
 	ld b,a			;6ecf
@@ -5806,7 +5827,7 @@ pinta_casilla:		; Pinta la casilla del mapa DE en la pantalla (0x4F68), con la Y
 no_se_toca:		; Cy = 1 si la casilla es de la familia (nibble alto) que esta tanda de musica deja quieta (b02:9136) [b02:911C, la rutina cambia en el disco]
 	push hl			;6ee7
 	push af			;6ee8
-	ld a,(0bc12h)		;6ee9   ; 0xE012 tanda de musica de la fase
+	ld a,(0bc12h)		;6ee9   ; 0xBC12 tanda de musica de la fase
 	ld hl,06f01h		;6eec
 	add a,l			;6eef   ; HL + A
 	jr nc,L_6EF3		;6ef0
@@ -5827,17 +5848,23 @@ L_6EFE:
 	ret			;6f00
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6f01..0x6f85  (132 bytes)
+; DATOS sin identificar  0x6f01..0x6f5b  (90 bytes)
 DATA_6F01:
 	defb 020h,030h,040h,020h,030h,040h,017h,06fh,01eh,06fh,025h,06fh,02ch,06fh,033h,06fh	; 6f01   0@ 0@.o.o%o,o3o
 	defb 03ah,06fh,041h,06fh,048h,06fh,041h,002h,002h,060h,061h,062h,063h,081h,002h,002h	; 6f11  :oAoHoA..`abc...
 	defb 060h,061h,062h,063h,041h,002h,002h,064h,065h,066h,067h,081h,002h,002h,064h,065h	; 6f21  `abcA..defg...de
 	defb 066h,067h,041h,002h,002h,068h,069h,06ah,06bh,081h,002h,002h,068h,069h,06ah,06bh	; 6f31  fgA..hijk...hijk
 	defb 041h,002h,002h,06ch,06dh,06eh,06fh,081h,002h,002h,06ch,06dh,06eh,06fh,062h,06fh	; 6f41  A..lmno...lmnobo
-	defb 069h,06fh,070h,06fh,077h,06fh,07eh,06fh,05bh,06fh,080h,014h,018h,017h,01dh,015h	; 6f51  iopowo~o[o......
-	defb 019h,040h,002h,006h,003h,007h,002h,006h,040h,00ah,00fh,00eh,00bh,00ah,00fh,080h	; 6f61  .@......@.......
-	defb 007h,003h,002h,006h,007h,003h,080h,012h,01ah,01eh,01fh,013h,01bh,080h,00ah,00eh	; 6f71  ................
-	defb 00bh,00fh,00ah,00eh	; 6f81
+	defb 069h,06fh,070h,06fh,077h,06fh,07eh,06fh,05bh,06fh	; 6f51  iopowo~o[o
+
+; ----------------------------------------------------------------------
+; DATOS juego_borde_datos: Los juegos: Y de letras y los dibujos de cada borde
+;   [b02:9190]
+;   0x6f5b..0x6f85  (42 bytes)
+DATA_juego_borde_datos:
+	defb 080h,014h,018h,017h,01dh,015h,019h,040h,002h,006h,003h,007h,002h,006h,040h,00ah	; 6f5b  .......@......@.
+	defb 00fh,00eh,00bh,00ah,00fh,080h,007h,003h,002h,006h,007h,003h,080h,012h,01ah,01eh	; 6f6b  ................
+	defb 01fh,013h,01bh,080h,00ah,00eh,00bh,00fh,00ah,00eh	; 6f7b  ..........
 
 ; ======================================================================
 ; CODIGO 0x6f85..0x7155  (464 bytes)
@@ -6042,9 +6069,9 @@ sitio_en_mapa:		; HL = 0xC000 + fila A * 32 + columna (DE); y su casilla en pant
 	ld b,a			;70cc
 	push de			;70cd
 	ld de,00020h		;70ce
-fm_instrumento_ptr:		; Su puntero [b14:6423]
+L_70D1:
 	add hl,de			;70d1
-	djnz fm_instrumento_ptr		;70d2
+	djnz L_70D1		;70d2
 	pop de			;70d4
 L_70D5:
 	ld a,(de)			;70d5
@@ -6152,11 +6179,11 @@ DATA_7155:
 ; ======================================================================
 
 
-tabla_byte:		; A = (HL + A) [b02:938D]
+tabla_byte:		; A = (HL + A) [b02:938D, la rutina cambia en el disco]
 	add a,l			;7158   ; HL + A
-	jr nc,tabla_b14_lee		;7159
+	jr nc,L_715C		;7159
 	inc h			;715b   ; acarreo
-tabla_b14_lee:		; Lee [b14:658C]
+L_715C:
 	ld l,a			;715c
 	ld a,(hl)			;715d
 	ret			;715e
@@ -6171,12 +6198,12 @@ DATA_715F:
 ; ======================================================================
 
 
-tabla_palabra:		; DE = palabra A de la tabla HL [b02:9397]
+tabla_palabra:		; DE = palabra A de la tabla HL [b02:9397, la rutina cambia en el disco]
 	add a,a			;7162   ; x2: palabras
 	add a,l			;7163   ; HL + A
-	jr nc,tabla_palabra_b14_lee		;7164
+	jr nc,L_7167		;7164
 	inc h			;7166
-tabla_palabra_b14_lee:		; Lee [b14:6594]
+L_7167:
 	ld l,a			;7167
 	ld e,(hl)			;7168
 	inc hl			;7169
@@ -6208,7 +6235,7 @@ L_7186:
 	pop hl			;718c
 	inc hl			;718d
 	djnz L_7186		;718e
-	call mapa_de_fase		;7190   ; b02:93F8: el mapa de la fase
+	call mapa_de_fase		;7190   ; 0x725F: el mapa de la fase
 	ld hl,00340h		;7193   ; 0xBC45 casilla de pantalla, 0xBC47 sitio en el mapa: lo que va saliendo por arriba
 	ld (0bc45h),hl		;7196   ; 0xBC45 casilla de pantalla de arriba
 	ld hl,0cb00h		;7199   ; el mapa: la fila de abajo del todo
@@ -6329,9 +6356,9 @@ mapa_de_fase:		; Monta el mapa de la fase en 0xC000: el banco de su decena (0x10
 	ld b,00bh		;7272
 	ld a,012h		;7274
 	jr L_728D		;7276
-fase_33:		; La 0x33 usa los datos de la 0x31 [b02:9411]
+fase_33:		; La 0x33 usa los datos de la 0x31 [b02:9411, la rutina cambia en el disco]
 	ld a,031h		;7278
-decena:		; Decena (C) y fase dentro de ella (B) [b02:9413]
+decena:		; Decena (C) y fase dentro de ella (B) [b02:9413, la rutina cambia en el disco]
 	cp 00ah		;727a
 	jr c,L_7289		;727c
 	sub 00ah		;727e
@@ -6354,7 +6381,7 @@ L_728D:
 	ld hl,09c80h		;7293
 	add a,a			;7296
 	add a,a			;7297
-	call tabla_byte		;7298   ; tabla_byte: A =
+	call tabla_byte		;7298
 	ld b,004h		;729b
 L_729D:
 	ld a,b			;729d   ; 0xBC15: el tramo (3 abajo del todo ... 0 arriba)
@@ -6363,7 +6390,7 @@ L_729D:
 	ld a,(hl)			;72a2
 	push bc			;72a3
 	push hl			;72a4
-	call tramo		;72a5   ; tramo: Un tramo
+	call tramo		;72a5
 	pop hl			;72a8
 	pop bc			;72a9
 	inc hl			;72aa
@@ -6410,7 +6437,7 @@ L_72E0:
 	inc hl			;72e7   ; las 0xC0
 	djnz L_72E0		;72e8
 	ret			;72ea
-tramo:		; Un tramo: el guion de piezas de 0x43EB + 2 * A, en 0xC000 + 0x2C0 * tramo [b02:9491]
+tramo:		; Un tramo: el guion de piezas de 0x9C00 + 2 * A, en 0xC000 + 0x2C0 * tramo [b02:9491]
 	ld hl,09c00h		;72eb
 	call tabla_palabra		;72ee   ; tabla_palabra: DE = palabra A de la tabla HL
 	push de			;72f1
@@ -6543,18 +6570,18 @@ L_73BD:
 	ld (0bd87h),hl		;73c4   ; 0xBD87 casilla
 	pop hl			;73c7
 	dec b			;73c8   ; quedan columnas?
-	jr z,L_73D4		;73c9
+	jr z,tramo_repite		;73c9
 	dec c			;73cb   ; mas del dibujo en esta fila?
 	jr nz,L_73AA		;73cc
 	ld de,(0bd77h)		;73ce   ; 0xBD77 principio del dibujo
 	jr L_73A2		;73d2
-L_73D4:
-	ld a,(0bd71h)		;73d4   ; 0xBD71 ya ha salido una cifra
+tramo_repite:		; Repite el mosaico [b02:957A]
+	ld a,(0bd71h)		;73d4   ; 0xBD71 pieza: filas que quedan
 	dec a			;73d7
-	ld (0bd71h),a		;73d8   ; 0xBD71 ya ha salido una cifra
+	ld (0bd71h),a		;73d8   ; 0xBD71 pieza: filas que quedan
 	and a			;73db
 	jr nz,L_73E3		;73dc
-	ld de,(0bd73h)		;73de   ; 0xBD73 bonificacion: decenas
+	ld de,(0bd73h)		;73de   ; 0xBD73 donde sigue el guion
 	ret			;73e2
 L_73E3:
 	dec c			;73e3
@@ -6565,8 +6592,8 @@ L_73E9:
 	ld (0bd83h),de		;73e9   ; donde sigue el dibujo
 	ld a,(0bd85h)		;73ed   ; filas de la repeticion
 	dec a			;73f0
-	ld (0bd85h),a		;73f1
-	and a			;73f4
+	ld (0bd85h),a		;73f1   ; 0xBD85 filas del dibujo que quedan
+	and a			;73f4   ; acabadas: el dibujo otra vez
 	jr z,L_7415		;73f5
 L_73F7:
 	ld hl,(0bd81h)		;73f7   ; fila siguiente en el mapa...
@@ -6574,20 +6601,20 @@ L_73F7:
 	ld de,00020h		;73fb
 	add hl,de			;73fe
 	pop de			;73ff
-	ld (0bd81h),hl		;7400
+	ld (0bd81h),hl		;7400   ; 0xBD81 pieza: sitio de la fila
 	ld hl,(0bd89h)		;7403   ; ...y en la pantalla
 	push de			;7406
 	ld de,00020h		;7407
 	add hl,de			;740a
 	pop de			;740b
-	ld (0bd89h),hl		;740c
-	ld (0bd87h),hl		;740f
-	jp tramo_filas		;7412
+	ld (0bd89h),hl		;740c   ; 0xBD89 casilla de la fila
+	ld (0bd87h),hl		;740f   ; 0xBD87 casilla
+	jp tramo_filas		;7412   ; tramo_filas: Fila a fila
 L_7415:
-	ld a,(0bd75h)		;7415   ; 0xBD75 cifra que gira
-	ld (0bd85h),a		;7418
-	ld de,(0bd77h)		;741b
-	ld (0bd83h),de		;741f
+	ld a,(0bd75h)		;7415   ; 0xBD75 alto del dibujo
+	ld (0bd85h),a		;7418   ; 0xBD85 filas del dibujo que quedan
+	ld de,(0bd77h)		;741b   ; 0xBD77 principio del dibujo
+	ld (0bd83h),de		;741f   ; 0xBD83 fila del dibujo
 	jp L_73F7		;7423
 sitio_en_tramo:		; HL = 0xBC49 + fila * 32 + columna [b02:95CC]
 	ld hl,(0bc49h)		;7426   ; 0xBC49 sitio del tramo en el mapa
@@ -6626,8 +6653,7 @@ pinta_fila:		; Cada cuadro de scroll pinta una de las 8 tiras de la fila de casi
 	call orden_letras		;744f   ; orden_letras: Copia en 0xBDA0 la orden de b0
 	ld a,(0bc41h)		;7452   ; 0xBC41 la pantalla ha subido (0) o bajado (1)
 	and a			;7455
-	jr z,L_7471		;7456
-pinta_fila_arriba:		; Bajando: la fila de arriba, de 0xBC45 y 0xBC47 [b02:9617]
+	jr z,pinta_fila_arriba		;7456
 	ld a,(0bc33h)		;7458   ; subiendo (0xBC41): la fila de abajo, de 0xBC4B (pantalla) y 0xBC4D (mapa)
 	push ix		;745b
 	ld hl,(0bc4bh)		;745d   ; 0xBC4B casilla de pantalla de abajo
@@ -6643,7 +6669,7 @@ L_746B:
 	push hl			;746b
 	ld hl,(0bc4dh)		;746c   ; 0xBC4D sitio en el mapa de abajo
 	jr pinta_tira		;746f
-L_7471:
+pinta_fila_arriba:		; Bajando: la fila de arriba, de 0xBC45 y 0xBC47 [b02:9617]
 	ld a,(0bc33h)		;7471   ; 0xBC33 tira de la fila que entra (0-8)
 	push ix		;7474
 	ld hl,(0bc45h)		;7476   ; 0xBC45 casilla de pantalla de arriba
@@ -6836,8 +6862,10 @@ L_75C5:
 	jp L_7598		;75d5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x75d8..0x75e0  (8 bytes)
-DATA_75D8:
+; DATOS relleno_977e: Ocho bytes sin lectores tras el `jp` de b02:977B
+;   [b02:977E]
+;   0x75d8..0x75e0  (8 bytes)
+DATA_relleno_977e:
 	defb 0c0h,0ffh,070h,001h,020h,002h,0d0h,002h	; 75d8  ..p. ...
 
 ; ======================================================================
@@ -6885,7 +6913,7 @@ especial_objetos:		; Fase especial: el tipo en el objeto 0xDCE0 (y en la 6, el 7
 	add iy,de		;7620
 	ld (iy+004h),a		;7622
 	ret			;7625
-pausa_pantalla:		; La pausa: guarda los sprites en la VRAM 0xDF80, los quita y pinta el letrero de pausa [b02:99C0, la rutina cambia en el disco]
+pausa_pantalla:		; La pausa: guarda los sprites en la VRAM 0xCF80, los quita y pinta el letrero de pausa [b02:99C0, la rutina cambia en el disco]
 	push af			;7626
 	ld hl,0dc00h		;7627   ; 0xDC00 objetos-sprite (32 x 16 bytes)
 	ld de,0cf80h		;762a
@@ -6908,8 +6936,8 @@ L_764E:
 	ld (hl),a			;764e   ; la Y de los 32 sprites
 	add hl,de			;764f
 	djnz L_764E		;7650
-	call L_532D		;7652   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
-	ld hl,07931h		;7655   ; la orden de b02:9CC2 (guardar la parte de la pantalla de la ventana)
+	call manda_sprites		;7652   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	ld hl,07931h		;7655   ; la orden de 0x7931 (guardar la parte de la pantalla de la ventana)
 	ld de,0bda0h		;7658   ; 0xBDA0 orden del VDP (R#32-R#46)
 	ld bc,0000fh		;765b
 	ldir		;765e
@@ -6943,7 +6971,7 @@ L_764E:
 	ld a,0c0h		;7695   ; el fondo: 19 filas de 18 casillas de la letra 0x32
 	ld (0bc32h),a		;7697   ; 0xBC32 Y de las letras en la pagina 3
 	ld hl,(0bd80h)		;769a   ; 0xBD80 casilla de la ventana
-	ld (0bd82h),hl		;769d   ; 0xE632 fila de la ventana
+	ld (0bd82h),hl		;769d   ; 0xBD82 fila de la ventana
 	ld c,013h		;76a0   ; 19 filas
 L_76A2:
 	ld b,012h		;76a2   ; de 18 casillas
@@ -6952,13 +6980,13 @@ L_76A4:
 	call letra		;76a6   ; letra: La letra A en la casilla HL
 	inc hl			;76a9
 	djnz L_76A4		;76aa
-	ld hl,(0bd82h)		;76ac   ; 0xE632 fila de la ventana
+	ld hl,(0bd82h)		;76ac   ; 0xBD82 fila de la ventana
 	ld de,00020h		;76af
 	add hl,de			;76b2
 	ld a,h			;76b3
 	and 003h		;76b4
 	ld h,a			;76b6
-	ld (0bd82h),hl		;76b7   ; 0xE632 fila de la ventana
+	ld (0bd82h),hl		;76b7   ; 0xBD82 fila de la ventana
 	dec c			;76ba
 	jr nz,L_76A2		;76bb
 	xor a			;76bd   ; el marco (letra 0x42): arriba, derecha, abajo e izquierda
@@ -7010,7 +7038,7 @@ L_76EE:
 L_7712:
 	ld a,0c0h		;7712
 	ld (0bc32h),a		;7714   ; 0xBC32 Y de las letras en la pagina 3
-	ld de,00062h		;7717   ; "PLAYER", el otro letrero (b02:9CE0) y "SCORE" (b02:9CE7)
+	ld de,00062h		;7717   ; "PLAYER", el otro letrero (0x794F) y "SCORE" (0x7956)
 	call en_ventana		;771a   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	ld de,07925h		;771d   ; "PLAYER"
 	call texto		;7720   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
@@ -7026,13 +7054,13 @@ L_7712:
 	call en_ventana		;7737   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	ld de,07956h		;773a   ; "SCORE"
 	call texto		;773d   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
-	ld a,(0bc19h)		;7740   ; el nombre de la tanda de fases (b02:9CEC, de 0xE012) o "BONUS STAGE" en contrarreloj
+	ld a,(0bc19h)		;7740   ; el nombre de la tanda de fases (0x795B, de 0xBC12) o "BONUS STAGE" en contrarreloj
 	and a			;7743
 	jr z,L_774B		;7744
 	ld de,0796fh		;7746   ; "BONUS STAGE"
 	jr L_775A		;7749
 L_774B:
-	ld a,(0bc12h)		;774b   ; 0xE012 tanda de musica de la fase
+	ld a,(0bc12h)		;774b   ; 0xBC12 tanda de musica de la fase
 	ld hl,0795bh		;774e   ; el nombre de la tanda
 	add a,a			;7751   ; x2: palabras
 	add a,l			;7752   ; HL + A
@@ -7075,14 +7103,14 @@ L_7773:
 	and 00fh		;778f   ; unidades
 	inc hl			;7791
 	call letra		;7792   ; letra: La letra A en la casilla HL
-	ld de,000e2h		;7795   ; la casilla de b02:9CBD
+	ld de,000e2h		;7795   ; la casilla de 0x792C
 	call en_ventana		;7798   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld de,0792ch		;779b   ; el letrero de b02:9CBD
+	ld de,0792ch		;779b   ; el letrero de 0x792C
 	call texto		;779e   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	push iy		;77a1   ; guarda IY
 	ld de,00182h		;77a3   ; los objetos 0-4 con su cifra
 	call en_ventana		;77a6   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld (0bd82h),hl		;77a9   ; 0xE632 fila de la ventana
+	ld (0bd82h),hl		;77a9   ; 0xBD82 fila de la ventana
 	push hl			;77ac   ; IY = la casilla del icono
 	pop iy		;77ad
 	ld a,000h		;77af   ; objeto 0
@@ -7092,7 +7120,7 @@ L_7773:
 	call en_ventana		;77ba   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;77bd
 	pop iy		;77be
-	ld a,001h		;77c0   ; objeto 1 y su cuenta (0xE021)
+	ld a,001h		;77c0   ; objeto 1 y su cuenta (0xBC21)
 	ld hl,0bc21h		;77c2
 	call icono_con_cuenta		;77c5   ; icono_con_cuenta: El icono A, la "x"
 	ld de,0018ch		;77c8   ; la casilla del objeto 2
@@ -7116,7 +7144,7 @@ L_7773:
 	ld a,004h		;77f3   ; objeto 4
 	ld hl,0bc24h		;77f5   ; su cuenta
 	call icono_con_cuenta		;77f8   ; icono_con_cuenta: El icono A, la "x"
-	ld a,(0bc26h)		;77fb   ; los objetos de 0xE026-0xBC29 que ya tiene (las llaves): 0x785D
+	ld a,(0bc26h)		;77fb   ; los objetos de 0xBC26-0xBC29 que ya tiene (las llaves): 0x785D
 	and a			;77fe
 	jr z,L_7812		;77ff
 	ld de,00107h		;7801   ; su casilla
@@ -7203,12 +7231,12 @@ en_ventana:		; HL = la casilla DE dentro de la ventana de pausa (0xBD80), dando 
 	and 003h		;789c
 	ld h,a			;789e
 	ret			;789f
-quita_pausa:		; Quita la ventana: sprites fuera, sus colores, los dibujos y los sprites guardados de la VRAM, y la orden de b02:9CD1 rehace la pantalla [b02:9C3A, la rutina cambia en el disco]
+quita_pausa:		; Quita la ventana: sprites fuera, sus colores, los dibujos y los sprites guardados de la VRAM, y la orden de 0x7940 rehace la pantalla [b02:9C3A, la rutina cambia en el disco]
 	ld a,(0bc78h)		;78a0   ; 0xBC78 R#23: scroll vertical
 	add a,0ech		;78a3
 	ld (0bc80h),a		;78a5   ; 0xBC80 atributos de los sprites
 	ld (0bc88h),a		;78a8
-	call L_532D		;78ab   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;78ab   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	ld hl,0f800h		;78ae
 	ld a,00bh		;78b1
 	ld bc,00010h		;78b3
@@ -7230,7 +7258,7 @@ L_78CE:
 L_78D6:
 	ld a,01ah		;78d6
 L_78D8:
-	call pon_r6		;78d8   ; copia_a_vram: BC bytes de HL a la VRAM DE
+	call pon_r6		;78d8
 	ld de,0dc00h		;78db   ; 0xDC00 objetos-sprite (32 x 16 bytes)
 	ld hl,0cf80h		;78de
 	ld bc,00040h		;78e1
@@ -7249,26 +7277,57 @@ L_78D8:
 	ret			;7904
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7905..0x79b1  (172 bytes)
-DATA_7905:
+; DATOS flecha_dibujo: El dibujo de la flecha de la pausa (32 bytes)
+;   [b02:9C96]
+;   0x7905..0x7925  (32 bytes)
+DATA_flecha_dibujo:
 	defb 0feh,0feh,07ch,07ch,038h,038h,010h,010h,000h,000h,000h,000h,000h,000h,000h,000h	; 7905  ..||88..........
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7915  ................
-	defb 020h,01ch,011h,029h,015h,022h,0ffh,01dh,011h,022h,01bh,0ffh,020h,000h,000h,000h	; 7925   ..)."...".. ...
-	defb 000h,000h,000h,002h,090h,000h,000h,001h,000h,000h,0d0h,000h,000h,000h,002h,020h	; 7935  ...............
-	defb 000h,000h,000h,090h,000h,000h,001h,000h,000h,0d0h,023h,013h,01fh,022h,015h,0ffh	; 7945  ..........#.."..
-	defb 0ffh,040h,041h,052h,060h,0ffh,07bh,079h,085h,079h,090h,079h,09ch,079h,0a7h,079h	; 7955  .@AR`.{y.y.y.y.y
-	defb 0a7h,079h,0a7h,079h,0a7h,079h,0a7h,079h,0a7h,079h,012h,01fh,01eh,025h,023h,010h	; 7965  .y.y.y.y.y...%#.
-	defb 023h,024h,011h,017h,015h,0ffh,044h,045h,04bh,010h,06bh,079h,068h,053h,078h,0ffh	; 7975  #$....DEK.kyhSx.
-	defb 048h,078h,079h,060h,010h,06bh,079h,068h,053h,078h,0ffh,044h,06dh,045h,078h,047h	; 7985  Hxy`.kyhSx.DmExG
-	defb 010h,06bh,079h,068h,053h,078h,0ffh,044h,062h,050h,073h,010h,06bh,079h,068h,053h	; 7995  .kyhSx.DbPs.kyhS
-	defb 078h,0ffh,063h,04ah,041h,010h,06bh,079h,068h,053h,078h,0ffh	; 79a5  x.cJA.kyhSx.
+
+; ----------------------------------------------------------------------
+; DATOS letreros_pausa: "PLAYER" y "MARK" (letras del juego: 0x11 = A)
+;   [b02:9CB6]
+;   0x7925..0x7931  (12 bytes)
+DATA_letreros_pausa:
+	defb 020h,01ch,011h,029h,015h,022h,0ffh,01dh,011h,022h,01bh,0ffh	; 7925   ..)."..."..
+
+; ----------------------------------------------------------------------
+; DATOS ordenes_pausa: Las dos ordenes del VDP de la pausa (guardar y reponer
+;   la pantalla, 15 bytes) [b02:9CC2]
+;   0x7931..0x794f  (30 bytes)
+DATA_ordenes_pausa:
+	defb 020h,000h,000h,000h,000h,000h,000h,002h,090h,000h,000h,001h,000h,000h,0d0h,000h	; 7931   ...............
+	defb 000h,000h,002h,020h,000h,000h,000h,090h,000h,000h,001h,000h,000h,0d0h	; 7941  ... ..........
+
+; ----------------------------------------------------------------------
+; DATOS letreros_pausa_2: "SCORE" y el de las fases [b02:9CE0]
+;   0x794f..0x795b  (12 bytes)
+DATA_letreros_pausa_2:
+	defb 023h,013h,01fh,022h,015h,0ffh,0ffh,040h,041h,052h,060h,0ffh	; 794f  #.."...@AR`.
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x795b..0x796f  (20 bytes)
+DATA_795B:
+	defb 07bh,079h,085h,079h,090h,079h,09ch,079h,0a7h,079h,0a7h,079h,0a7h,079h,0a7h,079h	; 795b  {y.y.y.y.y.y.y.y
+	defb 0a7h,079h,0a7h,079h	; 796b
+
+; ----------------------------------------------------------------------
+; DATOS nombres_tanda_textos: "BONUS STAGE" y los nombres de las tandas en
+;   katakana (0xFF al final) [b02:9D00]
+;   0x796f..0x79b1  (66 bytes)
+DATA_nombres_tanda_textos:
+	defb 012h,01fh,01eh,025h,023h,010h,023h,024h,011h,017h,015h,0ffh,044h,045h,04bh,010h	; 796f  ...%#.#$....DEK.
+	defb 06bh,079h,068h,053h,078h,0ffh,048h,078h,079h,060h,010h,06bh,079h,068h,053h,078h	; 797f  kyhSx.Hxy`.kyhSx
+	defb 0ffh,044h,06dh,045h,078h,047h,010h,06bh,079h,068h,053h,078h,0ffh,044h,062h,050h	; 798f  .DmExG.kyhSx.DbP
+	defb 073h,010h,06bh,079h,068h,053h,078h,0ffh,063h,04ah,041h,010h,06bh,079h,068h,053h	; 799f  s.kyhSx.cJA.kyhS
+	defb 078h,0ffh	; 79af
 
 ; ======================================================================
 ; CODIGO 0x79b1..0x79cd  (28 bytes)
 ; ======================================================================
 
 
-icono:		; Pinta el icono 0xBD84 (sus letras de b02:9D5E) en la casilla IY de la ventana [b02:9D42, la rutina cambia en el disco]
+icono:		; Pinta el icono 0xBD84 (sus letras de 0x79CD) en la casilla IY de la ventana [b02:9D42, la rutina cambia en el disco]
 	push de			;79b1
 	ld hl,079cdh		;79b2
 	ld a,(de)			;79b5
@@ -7292,16 +7351,22 @@ L_79BB:
 	ret			;79cc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x79cd..0x7a42  (117 bytes)
+; DATOS sin identificar  0x79cd..0x79e7  (26 bytes)
 DATA_79CD:
 	defb 0e7h,079h,0eeh,079h,0f5h,079h,0fch,079h,003h,07ah,00ah,07ah,011h,07ah,018h,07ah	; 79cd  .y.y.y.y.z.z.z.z
-	defb 01fh,07ah,02dh,07ah,034h,07ah,03bh,07ah,026h,07ah,000h,002h,002h,08ch,08dh,0bch	; 79dd  .z-z4z.z&z......
-	defb 0bdh,000h,002h,002h,08eh,08fh,0beh,0bdh,000h,002h,002h,0ech,0edh,0eeh,0bdh,000h	; 79ed  ................
-	defb 002h,002h,04fh,0bfh,0efh,0bdh,000h,002h,002h,048h,049h,04ch,04dh,000h,002h,002h	; 79fd  ..O......HILM...
-	defb 04ah,04bh,04eh,0bdh,080h,002h,002h,0e0h,0e1h,0e2h,0e3h,080h,002h,002h,0e6h,0e7h	; 7a0d  JKN.............
-	defb 0eah,0ebh,080h,002h,002h,0e4h,0e5h,0e2h,0e3h,080h,002h,002h,0e8h,0e9h,0eah,0ebh	; 7a1d  ................
-	defb 040h,002h,002h,06ch,06dh,06eh,06fh,040h,002h,002h,0f8h,0f9h,0fah,0fbh,040h,002h	; 7a2d  @..lmno@......@.
-	defb 002h,078h,079h,07ah,07bh	; 7a3d
+	defb 01fh,07ah,02dh,07ah,034h,07ah,03bh,07ah,026h,07ah	; 79dd  .z-z4z.z&z
+
+; ----------------------------------------------------------------------
+; DATOS iconos_dibujos: Los dibujos: cabecera, alto, ancho y letras (2 x 2)
+;   [b02:9D78]
+;   0x79e7..0x7a42  (91 bytes)
+DATA_iconos_dibujos:
+	defb 000h,002h,002h,08ch,08dh,0bch,0bdh,000h,002h,002h,08eh,08fh,0beh,0bdh,000h,002h	; 79e7  ................
+	defb 002h,0ech,0edh,0eeh,0bdh,000h,002h,002h,04fh,0bfh,0efh,0bdh,000h,002h,002h,048h	; 79f7  ........O......H
+	defb 049h,04ch,04dh,000h,002h,002h,04ah,04bh,04eh,0bdh,080h,002h,002h,0e0h,0e1h,0e2h	; 7a07  ILM...JKN.......
+	defb 0e3h,080h,002h,002h,0e6h,0e7h,0eah,0ebh,080h,002h,002h,0e4h,0e5h,0e2h,0e3h,080h	; 7a17  ................
+	defb 002h,002h,0e8h,0e9h,0eah,0ebh,040h,002h,002h,06ch,06dh,06eh,06fh,040h,002h,002h	; 7a27  ......@..lmno@..
+	defb 0f8h,0f9h,0fah,0fbh,040h,002h,002h,078h,079h,07ah,07bh	; 7a37  ....@..xyz{
 
 ; ======================================================================
 ; CODIGO 0x7a42..0x7be1  (415 bytes)
@@ -7310,7 +7375,7 @@ DATA_79CD:
 
 L_7A42:
 	ld de,0c800h		;7a42
-	ld hl,07905h		;7a45   ; 0xBD70 dibujos guardados
+	ld hl,07905h		;7a45
 	ld bc,00020h		;7a48
 	call 0005ch		;7a4b   ; BIOS LDIRVM - Block transfers to VRAM from memory
 	ld hl,0f800h		;7a4e
@@ -7360,7 +7425,7 @@ L_7A74:
 	ld (iy+008h),a		;7ab1
 	ld (iy+009h),038h		;7ab4
 L_7AB8:
-	call L_532D		;7ab8   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;7ab8   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	ld a,019h		;7abb
 	call pon_r6		;7abd
 	ret			;7ac0
@@ -7369,11 +7434,11 @@ pausa_cuadro:		; Cada 16 cuadros: la flecha del jugador 1 con su palanca y boton
 	cp 010h		;7ac4
 	jr c,pausa_j2		;7ac6
 	ld iy,0bc80h		;7ac8   ; 0xBC80 atributos de los sprites
-	call pausa_flecha		;7acc   ; mueve la flecha (b02:9FAC) y mira los botones (b02:9ED7)
+	call pausa_flecha		;7acc   ; mueve la flecha (0x7BEA) y mira los botones (0x7B15)
 	ld (0bd91h),a		;7acf   ; 0xBD91 contador de cuadros 1
-	call L_532D		;7ad2   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;7ad2   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call pausa_botones		;7ad5   ; pausa_botones: Boton B
-pausa_j2:		; La flecha del jugador 2 (sprite 0xE688) [b02:9E9A, la rutina cambia en el disco]
+pausa_j2:		; La flecha del jugador 2 (sprite 0xBC88) [b02:9E9A, la rutina cambia en el disco]
 	ld a,(0bc09h)		;7ad8   ; 0xBC09 modo: 0 = 1P, 1 = 2P
 	and a			;7adb
 	ret z			;7adc
@@ -7381,10 +7446,10 @@ pausa_j2:		; La flecha del jugador 2 (sprite 0xE688) [b02:9E9A, la rutina cambia
 	cp 010h		;7ae0
 	ret c			;7ae2
 	ld iy,0bc88h		;7ae3
-	ld a,(0bd68h)		;7ae7   ; 0xE618 palanca del jugador que se mueve
+	ld a,(0bd68h)		;7ae7
 	push af			;7aea
 	ld a,(0bd6dh)		;7aeb   ; 0xBD6D palanca del jugador 2
-	ld (0bd68h),a		;7aee   ; 0xE618 palanca del jugador que se mueve
+	ld (0bd68h),a		;7aee
 	ld a,(0bd54h)		;7af1   ; 0xBD54 J2 boton A (pulsado ahora)
 	ld (0bd50h),a		;7af4
 	ld a,(0bd56h)		;7af7   ; 0xBD56 J2 boton B (pulsado ahora)
@@ -7394,10 +7459,10 @@ pausa_j2:		; La flecha del jugador 2 (sprite 0xE688) [b02:9E9A, la rutina cambia
 	ld (0bd56h),a		;7b01   ; 0xBD56 J2 boton B (pulsado ahora)
 	call pausa_flecha		;7b04   ; pausa_flecha: Mueve la flecha de la pausa con la palanca
 	ld (0bd92h),a		;7b07   ; 0xBD92 contador de cuadros 2
-	call L_532D		;7b0a   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
+	call manda_sprites		;7b0a   ; manda_sprites: Los atributos de 0xBC80 a la VRAM 0xFA00
 	call pausa_botones		;7b0d   ; pausa_botones: Boton B
 	pop af			;7b10
-	ld (0bd68h),a		;7b11   ; 0xE618 palanca del jugador que se mueve
+	ld (0bd68h),a		;7b11
 	ret			;7b14
 pausa_botones:		; Boton B: quita la pausa (0xBD62); boton A sin palanca: coge el objeto de la flecha [b02:9ED7]
 	ld a,(0bd52h)		;7b15   ; 0xE60E botones del jugador que se mueve (B)
@@ -7501,8 +7566,7 @@ L_7BAF:
 	pop de			;7bb2
 	ld a,e			;7bb3   ; el jugador 1 o el 2 (por la direccion del objeto)
 	and 00fh		;7bb4
-	jr nz,L_7BC7		;7bb6
-coge_objeto_j2:		; Lo mismo para el jugador 2 [b02:9F89]
+	jr nz,coge_objeto_j2		;7bb6
 	ld a,b			;7bb8
 	inc a			;7bb9
 	ld (0bd98h),a		;7bba   ; 0xBD98 J1: objeto en la mano
@@ -7511,14 +7575,14 @@ coge_objeto_j2:		; Lo mismo para el jugador 2 [b02:9F89]
 	ld a,00bh		;7bc1
 	call pide_sonido		;7bc3   ; pide_sonido: Efecto A
 	ret			;7bc6
-L_7BC7:
+coge_objeto_j2:		; Lo mismo para el jugador 2 [b02:9F89]
 	ld a,b			;7bc7
 	inc a			;7bc8
 	ld (0bd9ah),a		;7bc9   ; 0xBD9A J2: objeto en la mano
 	ld a,(hl)			;7bcc
 	ld (0bd9bh),a		;7bcd   ; 0xBD9B J2: usos que le quedan
 	ld a,00bh		;7bd0
-	call pide_sonido		;7bd2
+	call pide_sonido		;7bd2   ; pide_sonido: Efecto A
 	ret			;7bd5
 sale_de_fase:		; El objeto 4: fase superada a medias (0xBD6C = 2), salvo en contrarreloj [b02:9F98]
 	ld a,(0bc19h)		;7bd6   ; 0xBC19 fase de bonificacion (contrarreloj)
@@ -7575,12 +7639,12 @@ flecha_arriba:		; Arriba: a la fila 0 (24 puntos mas arriba) [b02:9FD8]
 flecha_derecha:		; Derecha: columna + 1 (de la 2 de la fila 0 pasa a la fila 1) [b02:9FEC]
 	ld a,(iy+007h)		;7c2a
 	cp 002h		;7c2d
-	jr nz,L_7C3C		;7c2f
+	jr nz,flecha_partida		;7c2f
 	call flecha_izquierda		;7c31   ; b03 flecha_izquierda: Izquierda
 	call flecha_izquierda		;7c34   ; b03 flecha_izquierda: Izquierda
 	call flecha_abajo		;7c37   ; b03 flecha_abajo: Abajo
 	jr flecha_hecha		;7c3a
-L_7C3C:
+flecha_partida:		; Sigue en b03:A000 (la instruccion de 9FFF esta partida entre los dos bancos) [b02:9FFE]
 	ld b,a			;7c3c
 	ld a,(iy+003h)		;7c3d
 flecha_sigue:		; La flecha de la pausa (viene de b02:9FFE) [b03:A002]
@@ -7633,19 +7697,15 @@ flecha_izq_menos:		; 40 puntos a la izquierda [b03:A059]
 flecha_hecha:		; A = 0 [b03:A064, la rutina cambia en el disco]
 	xor a			;7ca2
 	ret			;7ca3
-
-; ----------------------------------------------------------------------
-; ===== Los jefes =====
-; ----------------------------------------------------------------------
-borra_cosa:		; Borra la ficha de 16 bytes IY y quita su sprite [b03:A1E7]
+L_7CA4:
 	push iy		;7ca4
 	pop hl			;7ca6   ; HL = la ficha
 	ld b,010h		;7ca7
-pieza_fuera_bucle:		; Bucle [b15:70E5]
+L_7CA9:
 	ld (hl),000h		;7ca9
 	inc hl			;7cab
-	djnz pieza_fuera_bucle		;7cac
-	ld (iy+000h),0ech		;7cae   ; +0x00 Y del sprite
+	djnz L_7CA9		;7cac
+	ld (iy+000h),0ech		;7cae   ; sprite fuera (Y 0xEC)
 	ret			;7cb2
 
 ; ----------------------------------------------------------------------

@@ -38,27 +38,12 @@ C 0x8FE0 la pieza 0x1A (como b15:7965)
 C 0x8FE6 8 puntos mas arriba
 C 0x9896 cada 8 cuadros (como b02:81D8)
 C 0x98A0 un paso mas
-L 0x973b y_mas_d Y + D [b02:8078]
-C 0x973b +0x0A Y
-L 0x97a7 x_mas_d X + D [b02:8082]
-C 0x97a7 +0x0B X
-L 0x974e curva_siguiente Paso siguiente, de 0 a 39 [b02:80C0]
-C 0x974e +0x06 cuadros
-C 0x9751 +0x06 cuadros
-C 0x9757 +0x06 cuadros
-L 0x984c paso_corto_siguiente Paso siguiente, de 0 a 9 [b02:81A3]
-C 0x984c +0x06 cuadros
-C 0x984f +0x06 cuadros
-C 0x9856 +0x06 cuadros
 L 0x876a jefe_vencido El jefe vencido: las cosas de 0xDCA0 a cero (0x878A) y en su sitio la explosion (una cosa 0x1E, b15:7F5A) [b15:70EF]
 C 0x876a +0x0A Y
 C 0x876d +0x0B X
 C 0x8771 cosas_a_cero: Las 16 cosas de 0xDCA0 a cero y sus sprites fuera
 C 0x8784 0xBD34 fase especial
 C 0x8787 silencio: Calla todo
-L 0x878f cosas_a_cero_bucle Bucle [b15:7114]
-C 0x878f 256 bytes de 0xDCA0 a 0
-C 0x8794 y las 16 Y a 0xEC
 L 0x87a2 jefe_a Jefes de tipo 1, 3 y 4 (b03:A17F): estado 0 nace abajo a la derecha (Y 0x9F, X 0xC0) con sus piezas [b15:7127]
 C 0x87a2 +0x05 estado
 C 0x87a8 +0x0C paso del dibujo
@@ -75,10 +60,6 @@ C 0x87cd +0x0E paso de la curva
 C 0x87d1 +0x04 tipo
 C 0x87d8 +0x09 recarga
 C 0x87dc jefe_a_dibujo: El dibujo segun tipo y direccion
-L 0x87df jefe_a_4 El 4 con +9 = 2 [b15:7164]
-C 0x87e1 jefe_a_dibujo: El dibujo segun tipo y direccion
-C 0x87e4 +0x09 recarga
-C 0x87e8 jefe_a_dibujo: El dibujo segun tipo y direccion
 L 0x87eb jefe_a_anda Estado 1: anda de lado (0x8F0E), se vuelve hacia el jugador cada 0x20-0x3F cuadros; si toca al jugador, muere [b15:7170]
 C 0x87ed jefe_a_ataca: Estado 2
 C 0x87f0 toca_jefe_grande: Choque con los jugadores con la caja grande
@@ -99,12 +80,6 @@ C 0x8823 +0x05 estado
 C 0x8827 +0x06 cuadros
 C 0x882b +0x0B X
 C 0x882e 0xBD35 turno en la fase especial
-L 0x8837 jefe_a_mira Hacia donde esta el jugador [b15:71BC]
-C 0x8837 +0x0B X
-C 0x883d +0x07 direccion (0 der, 0xFF izq)
-L 0x8847 jefe_a_cuenta Cuenta nueva al azar [b15:71CC]
-C 0x8847 al azar (el registro R)
-C 0x884d +0x08 cuenta
 L 0x8850 jefe_a_toca Paso de la animacion y choque con los jugadores (0x8897, 0x88A8) [b15:71D5]
 C 0x8850 0xBD92 contador de cuadros 2
 C 0x8855 /2
@@ -122,18 +97,6 @@ C 0x887e jefe_a_sigue: Sigue
 C 0x8881 +0x0B X
 C 0x8884 cerca_x: Cy si la X de A esta a menos de 8 puntos del jefe
 C 0x8887 jefe_a_sigue: Sigue
-L 0x888c jefe_a_sigue Sigue [b15:7211]
-C 0x888c +0x04 tipo
-C 0x8891 jefe_a_dibujo: El dibujo segun tipo y direccion
-C 0x8894 jefe_a_golpes: Algun tiro le da?
-L 0x8897 cerca_y Cy si la Y de A esta de 8 a 0x27 puntos por debajo del jefe [b15:721C]
-C 0x8897 +0x0A Y
-C 0x88a1 lejos_jefe: A = 0, NC
-C 0x88a4 Cy = 1
-L 0x88a8 cerca_x Cy si la X de A esta a menos de 8 puntos del jefe [b15:722D]
-C 0x88a8 +0x0B X
-C 0x88b2 lejos_jefe: A = 0, NC
-C 0x88b5 Cy = 1
 L 0x88b7 jefe_a_ataca Estado 2: ataca soltando piezas (0x8B61, tipos 0x18 y 0x19) [b15:723C]
 C 0x88b9 jefe_a_espera: Estado 3
 C 0x88bc toca_jefe_grande: Choque con los jugadores con la caja grande
@@ -143,11 +106,6 @@ C 0x88c8 +0x05 estado
 C 0x88cb +0x06 cuadros
 C 0x88cf +0x04 tipo
 C 0x88dc suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe
-L 0x88e1 jefe_a_suelta_19 Una pieza 0x19 [b15:7266]
-C 0x88e3 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe
-L 0x88e6 jefe_a_suelta_18 Una pieza 0x18 [b15:726B]
-C 0x88e8 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe
-C 0x88eb jefe_a_dibujo: El dibujo segun tipo y direccion
 L 0x88f6 jefe_a_golpes_bucle Los seis tiros [b15:727B]
 C 0x88f7 jefe_golpe: El tiro IX le da al jefe IY segun su forma
 C 0x88fa jefe_herido: Herido
@@ -161,12 +119,26 @@ C 0x8918 +0x00 Y del sprite
 C 0x891e jefe_golpe_no: NC
 C 0x8925 +0x0B X
 C 0x8928 +0x01 X del sprite
+L 0x8934 jefe_golpe_abajo Solo los tiros que suben [b15:72B9]
+C 0x893b +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
+L 0x8944 jefe_golpe_3 La caja del 3 [b15:72C9]
+C 0x8947 +0x00 Y del sprite
+L 0x895d jefe_golpe_1 La caja del 1 [b15:72E2]
+C 0x8960 +0x00 Y del sprite
+L 0x897f jefe_golpe_frente Desde delante (direccion distinta) y volando: le da [b15:7304]
+C 0x8982 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 L 0x89b4 jefe_herido Herido: un golpe mas (+0x0F), sonido 9, estado 4 (16 cuadros) [b15:7339]
 C 0x89b7 +0x0F golpes
 C 0x89bc pide_sonido: Efecto A
 C 0x89bf +0x05 estado
 C 0x89c3 +0x06 cuadros
 C 0x89c7 +0x0C paso del dibujo
+L 0x89cd jefe_a_espera Estado 3: espera [b15:7352]
+C 0x89d1 +0x0C paso del dibujo
+C 0x89dc +0x0C paso del dibujo
+L 0x89e0 jefe_a_espera_cuenta Cuenta y vuelve a andar; el 2, con una pausa al azar [b15:7365]
+C 0x89e9 +0x05 estado
+C 0x89f4 al azar (el registro R)
 L 0x8a02 jefe_a_herido Estado 4: parpadea siete pasos (0x8A7C, 0x8A84, 0x8A8C segun el tipo); al cuarto golpe, vencido [b15:7387]
 C 0x8a02 +0x06 cuadros
 C 0x8a07 +0x06 cuadros
@@ -178,10 +150,6 @@ C 0x8a1d +0x0F golpes
 C 0x8a22 jefe_vencido: El jefe vencido
 L 0x8a27 jefe_a_herido_dibujos Los dibujos del parpadeo [b15:73AC]
 C 0x8a2a +0x04 tipo
-L 0x8a3b jefe_a_herido_pon Guarda [b15:73C0]
-C 0x8a3b +0x0D paso
-C 0x8a3e b02 tabla_byte: A =
-C 0x8a41 +0x0C paso del dibujo
 L 0x8a44 jefe_a_dibujo El dibujo segun tipo y direccion (0x8A94-0x8ADA) [b15:73C9]
 C 0x8a44 +0x04 tipo
 C 0x8a4e +0x07 direccion (0 der, 0xFF izq)
@@ -212,15 +180,12 @@ C 0x8b3c +0x21 pieza 2: X
 C 0x8b40 +0x41 pieza 3: X
 C 0x8b43 +0x51 pieza 4: X
 C 0x8b49 +0x07 direccion (0 der, 0xFF izq)
-L 0x8b52 jefe_piezas_dibujo El dibujo de las de abajo [b15:74D7]
-C 0x8b52 +0x0C paso del dibujo
-C 0x8b55 b02 tabla_byte: A =
-C 0x8b58 +0x42 pieza 3: dibujo
-C 0x8b5d +0x52 pieza 4: dibujo
 L 0x8b61 suelta_pieza Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe [b15:74E6]
 C 0x8b63 +0x0A Y
 C 0x8b66 +0x0B X
 C 0x8b69 +0x07 direccion (0 der, 0xFF izq)
+L 0x8b73 suelta_busca Busca hueco libre [b15:74F8]
+C 0x8b7c la siguiente
 L 0x8b85 suelta_pon La pone [b15:750A]
 C 0x8b85 +0x04 tipo
 C 0x8b89 +0x00 Y del sprite
@@ -248,19 +213,10 @@ C 0x8bd7 +0x06 cuadros
 C 0x8bda jefe_bordes: De lado un punto
 C 0x8bdf +0x0B X
 C 0x8be2 0xBD35 turno en la fase especial
-L 0x8beb jefe_b_mira Hacia el jugador [b15:7570]
-C 0x8beb +0x0B X
-C 0x8bf1 +0x07 direccion (0 der, 0xFF izq)
-L 0x8bf9 jefe_b_direccion Su direccion [b15:757E]
-C 0x8bf9 +0x07 direccion (0 der, 0xFF izq)
 L 0x8bff jefe_b_suelta Cada 20 pasos una pieza 0x1C [b15:7584]
 C 0x8bff +0x0D paso
 C 0x8c04 +0x0D paso
 C 0x8c0a suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe
-L 0x8c0f jefe_b_salta A saltar: 0x60 cuadros [b15:7594]
-C 0x8c0f +0x05 estado
-C 0x8c12 +0x06 cuadros
-C 0x8c16 jefe_b_golpes: Algun tiro le da?
 L 0x8c19 jefe_b_salto Estado 2: salta [b15:759E]
 C 0x8c1d toca_jefe: Con la caja pequena
 C 0x8c20 +0x06 cuadros
@@ -292,9 +248,6 @@ L 0x8c83 jefe_b_golpes_bucle Los seis [b15:7608]
 C 0x8c84 jefe_b_golpe: El tiro IX le da
 C 0x8c8a fichas de 16 bytes
 C 0x8c8d la siguiente
-L 0x8c95 jefe_b_herido_ya Herido: estado 3, 128 cuadros [b15:761A]
-C 0x8c97 +0x05 estado
-C 0x8c9b +0x06 cuadros
 L 0x8ca1 jefe_b_golpe El tiro IX le da [b15:7626]
 C 0x8ca1 +0x04 tipo (0x10 + objeto)
 C 0x8ca6 +0x0A Y
@@ -315,8 +268,6 @@ C 0x8d0e /2
 C 0x8d10 /4
 C 0x8d12 /8
 C 0x8d16 +0x0C paso del dibujo
-L 0x8d19 jefe_b_dibujo_dir Segun la direccion (0x8D5F, 0x8D67) [b15:769E]
-C 0x8d19 +0x07 direccion (0 der, 0xFF izq)
 L 0x8d25 jefe_b_dibujo_pon Pinta [b15:76AA]
 C 0x8d25 +0x0C paso del dibujo
 C 0x8d29 b02 tabla_byte: A =
@@ -329,10 +280,7 @@ C 0x8d47 +0x20 pieza 2: Y
 C 0x8d4d +0x0B X
 C 0x8d50 +0x01 X del sprite
 C 0x8d58 +0x21 pieza 2: X
-L 0x8d6f jefe_c Jefe de tipo 5 (b03:A17F) [b15:76F4]
-C 0x8d6f +0x05 estado
-C 0x8d75 jefe_b_nace: Nace
-L 0x8d78 jefe_c_vuela Estado 1: vuela en curva (b15:7847) [b15:76FD]
+L 0x8d78 jefe_c_vuela Estado 1: vuela en curva (0x8EC2) [b15:76FD]
 C 0x8d7c toca_jefe: Con la caja pequena
 C 0x8d7f +0x06 cuadros
 C 0x8d84 +0x06 cuadros
@@ -371,18 +319,6 @@ C 0x8e06 +0x0E paso de la curva
 C 0x8e0d +0x0E paso de la curva
 C 0x8e11 +0x05 estado
 C 0x8e15 jefe_c_dibujo: Dibujo
-L 0x8e20 jefe_c_golpes_bucle Los seis [b15:77A5]
-C 0x8e21 jefe_c_golpe: El tiro IX le da
-C 0x8e26 fichas de 16 bytes
-C 0x8e29 la siguiente
-L 0x8e2e jefe_c_curva_2 La otra curva (0x8EE2) [b15:77B3]
-C 0x8e33 +0x0E paso de la curva
-L 0x8e3b jefe_c_herido Herido [b15:77C0]
-C 0x8e3c +0x05 estado
-C 0x8e40 +0x06 cuadros
-L 0x8e46 jefe_c_golpe El tiro IX le da (los que suben no) [b15:77CB]
-C 0x8e46 +0x04 tipo (0x10 + objeto)
-C 0x8e4b +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 L 0x8e54 jefe_c_golpe_y En Y [b15:77D9]
 C 0x8e54 +0x00 Y del sprite
 C 0x8e57 +0x00 Y del sprite
@@ -393,9 +329,6 @@ L 0x8e76 jefe_c_golpe_si Volando: rebota (Cy); clavado: se pierde [b15:77FB]
 C 0x8e76 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 C 0x8e7d +0x04 tipo (0x10 + objeto)
 C 0x8e81 +0x00 Y del sprite
-L 0x8e91 jefe_c_baja Estado 3: baja hasta 0xAF [b15:7816]
-C 0x8e91 +0x0A Y
-C 0x8e98 +0x0A Y
 L 0x8e9b jefe_c_herido_cuenta Cuenta [b15:7820]
 C 0x8e9b +0x06 cuadros
 C 0x8e9e jefe_b_parpadeo: Parpadeo
@@ -408,10 +341,13 @@ C 0x8eb4 pide_sonido: Efecto A
 C 0x8eb7 +0x0F golpes
 C 0x8ebc jefe_b_dibujo_dir: Segun la direccion
 C 0x8ebf jefe_vencido: El jefe vencido
+L 0x8f18 jefe_bordes_mira Mira los bordes [b15:789D]
+C 0x8f24 +0x0B X
 L 0x8f4b toca_jefe_mira El jugador del turno [b15:78D0]
 C 0x8f4b +0x0A Y de los pies
 C 0x8f4e +0x0B X
 C 0x8f51 0xBD35 turno en la fase especial
+L 0x8f5d toca_jefe_caja Dentro de la caja: muere [b15:78E2]
 B 0x8f74 ===== Las piezas que sueltan los jefes =====
 L 0x8f74 pieza_1b Pieza 0x1B (b03:A0BC): cae con su curva (0x91C1); con 0xBD40 en 8 o mas, se borra [b15:78F9]
 C 0x8f79 pieza_fuera: Borra la pieza IY
@@ -425,27 +361,19 @@ C 0x8fa1 +0x00 Y del sprite
 C 0x8fa8 +0x00 Y del sprite
 C 0x8fac +0x05 estado
 C 0x8faf +0x06 cuadros
-L 0x8fbf pieza_1b_curva La curva [b15:7944]
-C 0x8fbf b02 tabla_byte: A =
-C 0x8fc2 +0x00 Y del sprite
-C 0x8fc6 +0x00 Y del sprite
-C 0x8fc9 +0x06 cuadros
 L 0x8fce pieza_1b_dibujo Dibujo 0xE0 + paso [b15:7953]
 C 0x8fce 0xBD92 contador de cuadros 2
 C 0x8fd7 +0x02 dibujo
 C 0x8fda +0x05 estado
 C 0x8fdd pieza_18_vuela: Vuela
-L 0x8ff4 pieza_1a_paso Paso [b15:7979]
-C 0x8ff4 +0x06 cuadros
-C 0x8ff7 +0x06 cuadros
-C 0x8fff +0x06 cuadros
+L 0x8fe0 pieza_1a Pieza 0x1A: sube y baja (0x91E1) [b15:7965]
+C 0x8feb +0x00 Y del sprite
+C 0x8fee +0x0E paso de la curva
 L 0x9002 pieza_1a_curva La curva [b15:7987]
 C 0x9005 b02 tabla_byte: A =
 C 0x9008 +0x00 Y del sprite
 C 0x900c +0x00 Y del sprite
 C 0x900f pieza_x: Y de lado
-L 0x9012 pieza_18 Piezas 0x18, 0x19 y 0x1C: dibujo 0x70 y su vuelo [b15:7997]
-C 0x9012 +0x05 estado
 L 0x9018 pieza_18_nace Nace [b15:799D]
 C 0x9018 +0x05 estado
 C 0x901b +0x02 dibujo
@@ -460,64 +388,28 @@ C 0x903f +0x06 cuadros
 C 0x9046 +0x00 Y del sprite
 C 0x904d +0x06 cuadros
 C 0x9051 +0x05 estado
-L 0x9056 pieza_18_3 3 puntos [b15:79DB]
-L 0x9060 pieza_18_y Y + A [b15:79E5]
-C 0x9060 +0x00 Y del sprite
-C 0x9064 +0x00 Y del sprite
 L 0x9069 pieza_18_otra Las otras curvas (0x91A1, 0x91B1) [b15:79EE]
 C 0x906c +0x0E paso de la curva
 C 0x907c +0x06 cuadros
-L 0x9083 pieza_18_paso Paso [b15:7A08]
-C 0x9083 +0x06 cuadros
 L 0x9095 pieza_x Y de lado: 1 o 2 puntos (cada 4 pasos) [b15:7A1A]
 C 0x9095 +0x08 cuenta
 C 0x9098 +0x0E paso de la curva
 C 0x909f +0x08 cuenta
-L 0x90a9 pieza_x_paso Paso [b15:7A2E]
-C 0x90a9 +0x08 cuenta
-L 0x90b2 pieza_x_2 2 puntos [b15:7A37]
-C 0x90b4 +0x07 direccion (0 der, 0xFF izq)
-L 0x90c8 pieza_x_pon Guarda; fuera de los bordes se borra [b15:7A4D]
-C 0x90c8 +0x01 X del sprite
-C 0x90cc +0x01 X del sprite
-L 0x90da pieza_choques La 0x1B se puede romper con los tiros; las demas matan al tocar [b15:7A5F]
-C 0x90da +0x04 tipo
-C 0x90e3 0xDC40 objetos del tablero
 L 0x90e9 pieza_choques_bucle Los seis tiros [b15:7A6E]
 C 0x90ea pieza_tiro: El tiro IX
 C 0x90ef fichas de 16 bytes
 C 0x90f2 la siguiente
-L 0x90fb pieza_choques_fin Fin [b15:7A80]
-C 0x90fe pieza_fuera: Borra la pieza IY
-L 0x9101 pieza_tiro El tiro IX [b15:7A86]
-C 0x9101 +0x04 tipo (0x10 + objeto)
 L 0x9108 pieza_tiro_y En Y [b15:7A8D]
 C 0x9108 +0x00 Y del sprite
 C 0x910b +0x00 Y del sprite
 L 0x9119 pieza_tiro_x En X [b15:7A9E]
 C 0x9119 +0x01 X del sprite
 C 0x911c +0x01 X del sprite
-L 0x912a pieza_tiro_vuela Solo volando [b15:7AAF]
-C 0x912a +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 L 0x9133 pieza_rota El tiro rebota, sonido 5, 0xBD40 [b15:7AB8]
 C 0x9133 +0x04 tipo (0x10 + objeto)
 C 0x9137 +0x06 cuadros
 C 0x913d pide_sonido: Efecto A
 C 0x9147 Cy = 1
-L 0x9149 pieza_mata La caja: 0x0A/0xF6 la 0x1B, 0x04/0xFC las demas [b15:7ACE]
-C 0x9149 +0x04 tipo
-L 0x9155 pieza_mata_caja Caja pequena [b15:7ADA]
-L 0x9158 pieza_mata_j1 El jugador 1 [b15:7ADD]
-C 0x9158 +0x00 Y del sprite
-C 0x915b +0x00 Y del sprite
-L 0x9165 pieza_mata_x En X [b15:7AEA]
-C 0x9165 +0x01 X del sprite
-C 0x9168 +0x01 X del sprite
-L 0x9175 pieza_mata_j2 El jugador 2 [b15:7AFA]
-C 0x9175 +0x20 jugador 2: Y
-C 0x9178 +0x00 Y del sprite
-L 0x9181 pieza_mata_x2 En X [b15:7B06]
-C 0x9184 +0x01 X del sprite
 L 0x918d pieza_mata_si2 Muere [b15:7B12]
 C 0x918d jefe_mata_jugador: El jugador muere
 B 0x9211 ===== El ultimo jefe y el final =====
@@ -569,15 +461,10 @@ C 0x92b5 +0x06 cuadros
 C 0x92ba +0x06 cuadros
 C 0x92be +0x05 estado
 C 0x92c2 jefe_final_salta: Con 0xBD40 en 8 o mas, estado 3
-L 0x92c5 jefe_final_2b Sigue [b15:7C4A]
-C 0x92c7 jefe_final_sprite_tabla: La tabla
 L 0x92ca jefe_final_3 Estado 3: sube hasta 0x30 [b15:7C4F]
 C 0x92ce +0x0A Y
 C 0x92d5 +0x05 estado
 C 0x92d9 jefe_final_sprite: El dibujo del jefe final
-L 0x92dc jefe_final_sube Sube [b15:7C61]
-C 0x92dc +0x0A Y
-C 0x92df jefe_final_dibuja: Al dibujo
 L 0x92e2 jefe_final_4 Estado 4: el texto letra a letra (0x49D2) [b15:7C67]
 C 0x92e6 +0x04 tipo
 C 0x92eb jefe_final_sprite: El dibujo del jefe final
@@ -590,7 +477,6 @@ C 0x9303 +0x09 recarga
 C 0x9307 0xBD78 columna del texto
 C 0x930a +0x05 estado
 C 0x930d jefe_final_dibuja: Al dibujo
-L 0x9310 jefe_final_texto_2 El de 0x999C [b15:7C95]
 L 0x9318 jefe_final_letra Una letra [b15:7C9D]
 C 0x9318 +0x06 cuadros
 C 0x931b +0x07 direccion (0 der, 0xFF izq)
@@ -644,14 +530,8 @@ C 0x9413 +0x0E paso de la curva
 C 0x9426 rellena_vram: DE bytes de la VRAM HL con A
 C 0x943a b02 dibujo_letras: Un dibujo de letras en la casilla HL
 C 0x945e jefe_final_texto: Guarda casilla y texto
-L 0x9461 jefe_final_dibujo Dibujo en la casilla 0x016E [b15:7DE6]
-C 0x9461 +0x03 trozo (paso)
-C 0x9467 b02 dibujo_letras: Un dibujo de letras en la casilla HL
-C 0x946a jefe_final_dibuja: Al dibujo
 L 0x946d jefe_final_cosas Las cosas del final [b15:7DF2]
 C 0x9475 rellena_vram: DE bytes de la VRAM HL con A
-L 0x947d jefe_final_cosa Una [b15:7E02]
-C 0x9484 jefe_final_dibuja: Al dibujo
 L 0x9487 jefe_final_colores Colores de las cosas del final [b15:7E0C]
 C 0x948f rellena_vram: DE bytes de la VRAM HL con A
 L 0x9499 jefe_final_10 Estado 0x0A [b15:7E1E]
@@ -680,14 +560,6 @@ C 0x952f b02 parpadeo_jefe: Cada 8 cuadros cambia entre los dibujos de b02
 C 0x9532 jefe_final_letra: Una letra
 C 0x9537 +0x03 trozo (paso)
 C 0x953f 0xBD6C fase superada
-L 0x9543 jefe_final_texto_5 El de 0x9A6F [b15:7EC8]
-C 0x954c +0x05 estado
-L 0x9552 jefe_final_salta Con 0xBD40 en 8 o mas, estado 3 [b15:7ED7]
-C 0x9559 +0x05 estado
-L 0x955d jefe_final_sprite El dibujo del jefe final (0x95C3 o 0x95CC el 7) [b15:7EE2]
-C 0x955d +0x0C paso del dibujo
-L 0x9563 jefe_final_sprite_tabla La tabla [b15:7EE8]
-C 0x9566 +0x04 tipo
 L 0x9570 jefe_final_sprite_pon Pinta [b15:7EF5]
 C 0x9573 b02 tabla_byte: A =
 C 0x9576 +0x02 dibujo
@@ -705,18 +577,249 @@ C 0x95ac +0x01 X del sprite
 C 0x95b4 +0x21 pieza 2: X
 C 0x95bc +0x41 pieza 3: X
 C 0x95bf +0x51 pieza 4: X
-L 0x9684 explosion_trozo_fuera Fuera (Y 0xEC); sigue en 0x8000 (la instruccion de 7FFE esta partida) [b15:7FF6]
-C 0x9686 +0x0A Y
-C 0x9140 0xE62A cuenta cuadros; a los 0x90, fase superada (0xBD6C = 2), fundido y 0x878A
-L 0x9896 parpadeo_jefe Cada 8 cuadros cambia entre los dibujos de b02:8420 y b02:8427 en la casilla 0x014F [b02:81D8, la rutina cambia en el disco]
-C 0x98a6 paso par: el dibujo de b02:8420; impar: el de b02:8427
+B 0x875b ===== Los jefes =====
+L 0x875b pieza_fuera Borra la pieza IY (16 bytes) y quita su sprite [b15:70E0]
+C 0x875d HL = la ficha
+L 0x8760 pieza_fuera_bucle Bucle [b15:70E5]
+C 0x8765 +0x00 Y del sprite
+L 0x878a cosas_a_cero Las 16 cosas de 0xDCA0 a cero y sus sprites fuera [b15:710F]
+L 0x878f cosas_a_cero_bucle Bucle [b15:7114]
+C 0x878f 256 bytes de 0xDCA0 a 0
+C 0x8794 y las 16 Y a 0xEC
+L 0x879c cosas_fuera Sprites fuera [b15:7121]
+L 0x87df jefe_a_4 El 4 con +9 = 2 [b15:7164]
+C 0x87e1 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x87e4 +0x09 recarga
+C 0x87e8 jefe_a_dibujo: El dibujo segun tipo y direccion
+L 0x8843 jefe_a_izq A la izquierda [b15:71C8]
+C 0x8843 +0x07 direccion (0 der, 0xFF izq)
+L 0x8847 jefe_a_cuenta Cuenta nueva al azar [b15:71CC]
+C 0x8847 al azar (el registro R)
+C 0x884d +0x08 cuenta
+L 0x8870 jefe_mata El jugador muere (0xBD6B) [b15:71F5]
+C 0x8872 0xBD6B vida perdida o tiempo acabado
+C 0x8875 jefe_a_dibujo: El dibujo segun tipo y direccion
+L 0x888c jefe_a_sigue Sigue [b15:7211]
+C 0x888c +0x04 tipo
+C 0x8891 jefe_a_dibujo: El dibujo segun tipo y direccion
+C 0x8894 jefe_a_golpes: Algun tiro le da?
+L 0x8897 cerca_y Cy si la Y de A esta de 8 a 0x27 puntos por debajo del jefe [b15:721C]
+C 0x8897 +0x0A Y
+C 0x88a1 lejos_jefe: A = 0, NC
+C 0x88a4 Cy = 1
+L 0x88a6 lejos_jefe A = 0, NC [b15:722B]
+L 0x88a8 cerca_x Cy si la X de A esta a menos de 8 puntos del jefe [b15:722D]
+C 0x88a8 +0x0B X
+C 0x88b2 lejos_jefe: A = 0, NC
+C 0x88b5 Cy = 1
+L 0x88e1 jefe_a_suelta_19 Una pieza 0x19 [b15:7266]
+C 0x88e3 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe
+L 0x88e6 jefe_a_suelta_18 Una pieza 0x18 [b15:726B]
+C 0x88e8 suelta_pieza: Una cosa de tipo L en 0xDCA0 en el sitio y direccion del jefe
+C 0x88eb jefe_a_dibujo: El dibujo segun tipo y direccion
+L 0x88ee jefe_a_golpes Algun tiro le da? (0x890A) [b15:7273]
+C 0x88f0 0xDC40 objetos del tablero
+L 0x8970 jefe_golpe_x En X [b15:72F5]
+C 0x8973 +0x01 X del sprite
+L 0x8999 jefe_golpe_pierde El tiro se pierde [b15:731E]
+C 0x8999 +0x04 tipo (0x10 + objeto)
+C 0x899d +0x00 Y del sprite
+L 0x89a1 jefe_golpe_no NC [b15:7326]
+L 0x89a3 jefe_golpe_x2 En X por el otro lado [b15:7328]
+C 0x89a6 +0x01 X del sprite
+L 0x89b2 jefe_golpe_pierde_2 Se pierde [b15:7337]
+L 0x89fd jefe_a_pausa Guarda [b15:7382]
+C 0x89fd +0x09 recarga
+L 0x8a3b jefe_a_herido_pon Guarda [b15:73C0]
+C 0x8a3b +0x0D paso
+C 0x8a3e b02 tabla_byte: A =
+C 0x8a41 +0x0C paso del dibujo
+L 0x8a57 jefe_a_dibujo_4 El 4 [b15:73DC]
+L 0x8a6c jefe_a_dibujo_pon Pinta [b15:73F1]
+L 0x8b52 jefe_piezas_dibujo El dibujo de las de abajo [b15:74D7]
+C 0x8b52 +0x0C paso del dibujo
+C 0x8b55 b02 tabla_byte: A =
+C 0x8b58 +0x42 pieza 3: dibujo
+C 0x8b5d +0x52 pieza 4: dibujo
+L 0x8b9b jefe_b Jefe de tipo 2 (b03:A17F): nace abajo (Y 0xAF, X 0xC0) [b15:7520]
+C 0x8b9b +0x05 estado
+L 0x8beb jefe_b_mira Hacia el jugador [b15:7570]
+C 0x8beb +0x0B X
+C 0x8bf1 +0x07 direccion (0 der, 0xFF izq)
+L 0x8bf9 jefe_b_direccion Su direccion [b15:757E]
+C 0x8bf9 +0x07 direccion (0 der, 0xFF izq)
+L 0x8c0f jefe_b_salta A saltar: 0x60 cuadros [b15:7594]
+C 0x8c0f +0x05 estado
+C 0x8c12 +0x06 cuadros
+C 0x8c16 jefe_b_golpes: Algun tiro le da?
+L 0x8c7b jefe_b_golpes Algun tiro le da? (0x8CA1) [b15:7600]
+C 0x8c7d 0xDC40 objetos del tablero
+L 0x8c95 jefe_b_herido_ya Herido: estado 3, 128 cuadros [b15:761A]
+C 0x8c97 +0x05 estado
+C 0x8c9b +0x06 cuadros
+L 0x8ce1 jefe_b_golpe_pierde Se pierde [b15:7666]
+C 0x8ce1 +0x04 tipo (0x10 + objeto)
+C 0x8ce5 +0x00 Y del sprite
+L 0x8ce9 jefe_b_golpe_no NC [b15:766E]
+L 0x8d19 jefe_b_dibujo_dir Segun la direccion (0x8D5F, 0x8D67) [b15:769E]
+C 0x8d19 +0x07 direccion (0 der, 0xFF izq)
+L 0x8d6f jefe_c Jefe de tipo 5 (b03:A17F) [b15:76F4]
+C 0x8d6f +0x05 estado
+C 0x8d75 jefe_b_nace: Nace
+L 0x8dae jefe_c_izq Izquierda [b15:7733]
+C 0x8dae +0x07 direccion (0 der, 0xFF izq)
+L 0x8dca jefe_c_paso Paso de la curva [b15:774F]
+C 0x8dca +0x0E paso de la curva
+L 0x8e18 jefe_c_golpes Golpes de los tiros [b15:779D]
+C 0x8e1a 0xDC40 objetos del tablero
+L 0x8e20 jefe_c_golpes_bucle Los seis [b15:77A5]
+C 0x8e21 jefe_c_golpe: El tiro IX le da
+C 0x8e26 fichas de 16 bytes
+C 0x8e29 la siguiente
+L 0x8e2e jefe_c_curva_2 La otra curva (0x8EE2) [b15:77B3]
+C 0x8e33 +0x0E paso de la curva
+L 0x8e38 jefe_c_dibujo Dibujo [b15:77BD]
+C 0x8e38 jefe_b_dibujo_dir: Segun la direccion
+L 0x8e3b jefe_c_herido Herido [b15:77C0]
+C 0x8e3c +0x05 estado
+C 0x8e40 +0x06 cuadros
+L 0x8e46 jefe_c_golpe El tiro IX le da (los que suben no) [b15:77CB]
+C 0x8e46 +0x04 tipo (0x10 + objeto)
+C 0x8e4b +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
+L 0x8e87 jefe_c_rebota Rebota [b15:780C]
+C 0x8e87 +0x04 tipo (0x10 + objeto)
+C 0x8e8b +0x06 cuadros
+C 0x8e8f Cy = 1
+L 0x8e91 jefe_c_baja Estado 3: baja hasta 0xAF [b15:7816]
+C 0x8e91 +0x0A Y
+C 0x8e98 +0x0A Y
+L 0x8f0e jefe_bordes De lado un punto; en los bordes (0x10, 0xDF) da la vuelta; Cy si ha llegado [b15:7893]
+C 0x8f10 +0x07 direccion (0 der, 0xFF izq)
+L 0x8f29 jefe_borde_izq El de la izquierda [b15:78AE]
+C 0x8f29 +0x0B X
+C 0x8f2d +0x07 direccion (0 der, 0xFF izq)
+C 0x8f31 Cy = 1
+L 0x8f33 jefe_borde_der El de la derecha [b15:78B8]
+C 0x8f33 +0x0B X
+C 0x8f37 +0x07 direccion (0 der, 0xFF izq)
+C 0x8f3b Cy = 1
+L 0x8f3d toca_jefe_grande Choque con los jugadores con la caja grande (8 puntos a cada lado) [b15:78C2]
+L 0x8f45 toca_jefe Con la caja pequena [b15:78CA]
+L 0x8f6e jefe_mata_jugador El jugador muere (0xBD6B) [b15:78F3]
+C 0x8f70 0xBD6B vida perdida o tiempo acabado
+L 0x8f8f pieza_1b_pon Guarda [b15:7914]
+C 0x8f8f +0x0E paso de la curva
+L 0x8fb5 pieza_1b_baja 4 puntos [b15:793A]
+C 0x8fb5 +0x00 Y del sprite
+C 0x8fba +0x00 Y del sprite
+L 0x8fbf pieza_1b_curva La curva [b15:7944]
+C 0x8fbf b02 tabla_byte: A =
+C 0x8fc2 +0x00 Y del sprite
+C 0x8fc6 +0x00 Y del sprite
+C 0x8fc9 +0x06 cuadros
+L 0x8ff4 pieza_1a_paso Paso [b15:7979]
+C 0x8ff4 +0x06 cuadros
+C 0x8ff7 +0x06 cuadros
+C 0x8fff +0x06 cuadros
+L 0x9012 pieza_18 Piezas 0x18, 0x19 y 0x1C: dibujo 0x70 y su vuelo [b15:7997]
+C 0x9012 +0x05 estado
+L 0x9056 pieza_18_3 3 puntos [b15:79DB]
+L 0x905a pieza_18_curva De 0x9190 [b15:79DF]
+C 0x905d b02 tabla_byte: A =
+L 0x9060 pieza_18_y Y + A [b15:79E5]
+C 0x9060 +0x00 Y del sprite
+C 0x9064 +0x00 Y del sprite
+L 0x9083 pieza_18_paso Paso [b15:7A08]
+C 0x9083 +0x06 cuadros
+L 0x9088 pieza_18_y2 Y + la curva [b15:7A0D]
+C 0x9088 b02 tabla_byte: A =
+C 0x908b +0x00 Y del sprite
+C 0x908f +0x00 Y del sprite
+C 0x9092 +0x06 cuadros
+L 0x90a9 pieza_x_paso Paso [b15:7A2E]
+C 0x90a9 +0x08 cuenta
+L 0x90b2 pieza_x_2 2 puntos [b15:7A37]
+C 0x90b4 +0x07 direccion (0 der, 0xFF izq)
+L 0x90be pieza_x_1 1 punto [b15:7A43]
+C 0x90c0 +0x07 direccion (0 der, 0xFF izq)
+L 0x90c8 pieza_x_pon Guarda; fuera de los bordes se borra [b15:7A4D]
+C 0x90c8 +0x01 X del sprite
+C 0x90cc +0x01 X del sprite
+L 0x90d7 pieza_fuera_2 Se borra [b15:7A5C]
+C 0x90d7 pieza_fuera: Borra la pieza IY
+L 0x90da pieza_choques La 0x1B se puede romper con los tiros; las demas matan al tocar [b15:7A5F]
+C 0x90da +0x04 tipo
+C 0x90e3 0xDC40 objetos del tablero
+L 0x90fb pieza_choques_fin Fin [b15:7A80]
+C 0x90fe pieza_fuera: Borra la pieza IY
+L 0x9101 pieza_tiro El tiro IX [b15:7A86]
+C 0x9101 +0x04 tipo (0x10 + objeto)
+L 0x912a pieza_tiro_vuela Solo volando [b15:7AAF]
+C 0x912a +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+L 0x9149 pieza_mata La caja: 0x0A/0xF6 la 0x1B, 0x04/0xFC las demas [b15:7ACE]
+C 0x9149 +0x04 tipo
+L 0x9155 pieza_mata_caja Caja pequena [b15:7ADA]
+L 0x9158 pieza_mata_j1 El jugador 1 [b15:7ADD]
+C 0x9158 +0x00 Y del sprite
+C 0x915b +0x00 Y del sprite
+L 0x9165 pieza_mata_x En X [b15:7AEA]
+C 0x9165 +0x01 X del sprite
+C 0x9168 +0x01 X del sprite
+L 0x9172 pieza_mata_si Muere [b15:7AF7]
+C 0x9172 jefe_mata_jugador: El jugador muere
+L 0x9175 pieza_mata_j2 El jugador 2 [b15:7AFA]
+C 0x9175 +0x20 jugador 2: Y
+C 0x9178 +0x00 Y del sprite
+L 0x9181 pieza_mata_x2 En X [b15:7B06]
+C 0x9184 +0x01 X del sprite
+L 0x92c5 jefe_final_2b Sigue [b15:7C4A]
+C 0x92c7 jefe_final_sprite_tabla: La tabla
+L 0x92dc jefe_final_sube Sube [b15:7C61]
+C 0x92dc +0x0A Y
+C 0x92df jefe_final_dibuja: Al dibujo
+L 0x9310 jefe_final_texto_2 El de 0x999C [b15:7C95]
+L 0x9461 jefe_final_dibujo Dibujo en la casilla 0x016E [b15:7DE6]
+C 0x9461 +0x03 trozo (paso)
+C 0x9467 b02 dibujo_letras: Un dibujo de letras en la casilla HL
+C 0x946a jefe_final_dibuja: Al dibujo
+L 0x947d jefe_final_cosa Una [b15:7E02]
+C 0x9484 jefe_final_dibuja: Al dibujo
+L 0x9543 jefe_final_texto_5 El de 0x9A6F [b15:7EC8]
+C 0x954c +0x05 estado
+L 0x9550 jefe_final_dibuja Al dibujo [b15:7ED5]
+L 0x9552 jefe_final_salta Con 0xBD40 en 8 o mas, estado 3 [b15:7ED7]
+C 0x9559 +0x05 estado
+L 0x955d jefe_final_sprite El dibujo del jefe final (0x95C3 o 0x95CC el 7) [b15:7EE2]
+C 0x955d +0x0C paso del dibujo
+L 0x9563 jefe_final_sprite_tabla La tabla [b15:7EE8]
+C 0x9566 +0x04 tipo
+L 0x8837 jefe_a_mira Hacia donde esta el jugador [b15:71BC]
+C 0x8837 +0x0B X
+C 0x883d +0x07 direccion (0 der, 0xFF izq)
+L 0x898f jefe_golpe_si El tiro rebota (0x16); Cy [b15:7314]
+C 0x898f +0x04 tipo (0x10 + objeto)
+C 0x8993 +0x06 cuadros
+C 0x8997 Cy = 1
+L 0x8cd7 jefe_b_golpe_si Rebota, Cy [b15:765C]
+C 0x8cd7 +0x04 tipo (0x10 + objeto)
+C 0x8cdb +0x06 cuadros
+C 0x8cdf Cy = 1
+L 0x8da2 jefe_c_mira Direccion [b15:7727]
+C 0x8da2 +0x0B X
+C 0x8da8 +0x07 direccion (0 der, 0xFF izq)
+L 0x9896 parpadeo_jefe Cada 8 cuadros cambia entre los dibujos de 0x9ADC y 0x9AE3 en la casilla 0x014F [b02:81D8, la rutina cambia en el disco]
+C 0x98a6 paso par: el dibujo de 0x9ADC; impar: el de 0x9AE3
 C 0x98b3 dibujo_letras: Un dibujo de letras en la casilla HL
-L 0x8538 despacha_objeto Salta a la rutina del objeto de tipo A (b03:A125) [b03:A117, la rutina cambia en el disco]
-L 0x85bd despacha_jefe Salta a la rutina de la pieza de jefe de tipo (+4) (b03:A17F, banco 0x15) [b03:A16E, la rutina cambia en el disco]
-C 0x853b x2: palabras
-C 0x853c HL + A
 C 0x85c3 x2: palabras
 C 0x85c4 HL + A
+D 0x98b6 0x992e curvas_jefe Tres curvas de 40 pasos (nibble alto: paso en Y, bajo: en X) [b02:81F8]
+D 0x992e 0x9938 curva_corta La curva corta: 10 pasos (1 = se mueve) [b02:8270]
+D 0x9e2e 0x9e4e dibujos_puerta Los dibujos de las puertas: pequena (0x9E2E), mitades de la grande (0x9E35/0x9E38/0x9E3C/0x9E3F) y la grande entera (0x9E43) [b03:B9FE]
+D 0x8a7c 0x8aea jefe_a_dibujos Las tablas de dibujos del jefe: parpadeo (0x8A7C, 0x8A84, 0x8A8C) y por tipo y direccion (0x8A94-0x8ADA) [b15:7401]
+D 0x8d5f 0x8d6f jefe_b_dibujos Los dibujos del jefe 2 por direccion [b15:76E4]
+D 0x8ec2 0x8f0e jefe_c_curvas Las curvas del jefe 5 [b15:7847]
+D 0x9190 0x9211 piezas_curvas Las curvas de las piezas (0x9190, 0x91A1, 0x91B1, 0x91C1, 0x91E1) [b15:7B15]
+D 0x95c3 0x95d5 jefe_final_dibujos Los dibujos del jefe final (3 bytes por paso) [b15:7F48]
 # --- AUTO (tools/anota_disco.py) ---
 C 0x8584 0xCF00 objetos (16 x 16 bytes)
 C 0x86bd 0xBC7B scroll: fila de casillas de arriba
@@ -730,13 +833,10 @@ C 0x86fd 0xBC09 modo: 0 = 1P, 1 = 2P
 C 0x8703 0xBD34 fase especial
 C 0x8727 0xBD34 fase especial
 C 0x8731 0xBD35 turno en la fase especial
-C 0x8872 0xBD6B vida perdida o tiempo acabado
-C 0x88f0 0xDC40 objetos del tablero
-C 0x8c7d 0xDC40 objetos del tablero
-C 0x8e1a 0xDC40 objetos del tablero
-C 0x8f70 0xBD6B vida perdida o tiempo acabado
 C 0x8528 fichas de 16 bytes
 C 0x852b la siguiente
+C 0x853b x2: palabras
+C 0x853c HL + A
 C 0x8591 fichas de 16 bytes
 C 0x8594 la siguiente
 C 0x85a2 x2: palabras
@@ -750,14 +850,3 @@ C 0x8720 abajo
 C 0x873b sprite fuera (Y 0xEC)
 C 0x8754 HL + A
 C 0x8757 acarreo
-C 0x875d HL = la ficha
-C 0x8765 sprite fuera (Y 0xEC)
-C 0x8997 Cy = 1
-C 0x899d sprite fuera (Y 0xEC)
-C 0x89f4 al azar (el registro R)
-C 0x8b7c la siguiente
-C 0x8cdf Cy = 1
-C 0x8ce5 sprite fuera (Y 0xEC)
-C 0x8e8f Cy = 1
-C 0x8f31 Cy = 1
-C 0x8f3b Cy = 1

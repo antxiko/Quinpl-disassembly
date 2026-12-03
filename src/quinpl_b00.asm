@@ -187,12 +187,12 @@ L_4060:
 	xor a			;4150
 	ld (0e00eh),a		;4151   ; 0xE00E SRAM del FM-PAC (0x54 si la hay)
 L_4154:
-	ld a,008h		;4154   ; fila 8 bit 3 (DEL) pulsada al arrancar: b02:98D1 borra la partida guardada en el FM-PAC
+	ld a,008h		;4154   ; fila 8 bit 3 (DEL) pulsada al arrancar: b02:98D1 borra la partida guardada en el FM-PAC; sin DEL ni se mira la BS
 	call 00141h		;4156   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	bit 3,a		;4159
 	jr nz,titulo		;415b
 	call 098d1h		;415d   ; b02 borra_partida: Borra la partida guardada
-	ld a,007h		;4160   ; fila 7 bit 5 (BS) pulsada al arrancar: 0xE003 = 1
+	ld a,007h		;4160   ; con DEL pulsada, tambien la BS (fila 7 bit 5): 0xE003 = 1, vidas sin fin. Hay que mantener DEL y BS juntas
 	call 00141h		;4162   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	bit 5,a		;4165
 	jr nz,titulo		;4167
@@ -651,7 +651,7 @@ L_4510:
 	ld a,(0e61bh)		;4517   ; 0xE61B vida perdida o tiempo acabado
 	and a			;451a
 	jp nz,fin_de_vida		;451b   ; fin_de_vida: Se acabo el tiempo o el jugador cayo
-	ld a,(0e610h)		;451e   ; 0xE610 F2 (pulsado ahora)
+	ld a,(0e610h)		;451e   ; F2 (0xE610): la propia interrupcion la borra en b0:55FF antes de que este bucle la mire (medido: con F2 solo corren b0:5638-5642 y b0:5605); y si llegara, b0:4541 vuelve a b0:4525. F2 no hace nada
 	and a			;4521
 	jp nz,L_4541		;4522
 L_4525:
@@ -664,12 +664,12 @@ L_4525:
 	xor a			;4533
 	ld (0e60ah),a		;4534   ; 0xE60A demo: corta (boton A)
 	jp prepara_fase		;4537   ; prepara_fase: Limpia lo de la fase anterior y elige
-huerfano_pausa:		; Codigo sin llamar (ni call, ni jp, ni puntero en la ROM; no corre en la cobertura): borra 0xE612 y sigue en b0:4525
+huerfano_pausa:		; Codigo sin llamar (ni call, ni jp, ni puntero en la ROM; no corre en la cobertura): borra 0xE612 y sigue en b0:4525. Esta justo delante de b0:4541, el destino de F2
 	xor a			;453a
 	ld (0e612h),a		;453b   ; 0xE612 STOP, la pausa (pulsado ahora)
 	jp L_4525		;453e
 L_4541:
-	jp L_4525		;4541
+	jp L_4525		;4541   ; el destino de F2: un salto de vuelta al bucle (resto de una tecla de pruebas desactivada)
 musica_de_fase:		; Pone la musica que toca (b0:587F): la de la fase, la de contrarreloj o la de la fase extra
 	ld a,(0e61ch)		;4544   ; nada si la fase ya se ha acabado
 	and a			;4547
@@ -2844,14 +2844,14 @@ L_55DD:
 	cp 001h		;55ea
 	jp nz,L_5609		;55ec
 	call musica_de_fase		;55ef   ; musica_de_fase: Pone la musica que toca
-	ld a,(0e615h)		;55f2   ; 0xE615: el jugador se ha rendido (ESC): 0xE61B = 1
+	ld a,(0e615h)		;55f2   ; 0xE615: el jugador se ha rendido (F1): 0xE61B = 1
 	and a			;55f5
 	jr z,L_55FF		;55f6
 	ld a,001h		;55f8
 	ld (0e61bh),a		;55fa   ; 0xE61B vida perdida o tiempo acabado
 	jr L_5609		;55fd
 L_55FF:
-	ld a,(0e610h)		;55ff   ; 0xE610 (F2) se borra aqui
+	ld a,(0e610h)		;55ff   ; 0xE610 (F2) se borra aqui, en la misma interrupcion que la apunta: el bucle de b0:451E nunca la ve
 	and a			;5602
 	jr z,L_5609		;5603
 	xor a			;5605

@@ -5,9 +5,6 @@ C 0x410B H.KEYI = jp 53B6: la interrupcion (b0:5521 en el cartucho)
 C 0x41F4 la flecha en 2P (0xA3) o en DISK LOAD (0xB3)
 C 0x41FB DISK LOAD
 C 0x4484 la musica de la fase especial (como b0:4561)
-C 0x49BC 0xBC1D: el sonido de la letra ya se pidio
-C 0x49C3 sonido 5
-C 0x49CA uno si y uno no
 C 0x54AB cuatro pasos del recuento (como b0:4831)
 C 0x54B2 la ventana de pausa
 L 0x5CDD rellena_vram Rellena BC bytes de la VRAM desde HL (17 bits: H y L con R#14) con A
@@ -61,3 +58,21 @@ C 0x6091 su espera (1): Cy si se pulsa y se acaba la introduccion
 C 0x7BAF el puntero
 C 0x7BB0 IY = el objeto
 C 0x7BB3 el jugador 1 o el 2 (por la direccion del objeto)
+C 0x4237 partida nueva: 4 vidas de reserva (el cartucho da 2, b00:4275)
+C 0x423C el modo 2 es la tercera opcion del titulo, DISK LOAD: carga la partida del disco y juega en 1P
+C 0x4247 DISK LOAD (b:5E22): si se sale con el boton B, al titulo
+C 0x424F 1P o 2P: como el cartucho, la partida del FM-PAC si la hay (b:8412 = b02:9928)
+C 0x497E la tecla S todavia no (0xBC1D)
+C 0x4984 tampoco los botones A de los dos jugadores
+L 0x49BC tecla_s Mientras sale el texto de resultados: la tecla S (fila 5 bit 0) pide guardar en el disco al acabar (0xBC1D = 1); A distinto de cero si se pulso
+C 0x49BC ya pedido: A = 1 y el texto va deprisa
+C 0x49C3 fila 5 de la matriz: S es el bit 0
+C 0x49CA a 1 si la S esta pulsada (la matriz da 0)
+L 0x5F0A guarda_si_s Entre fase y fase: si se pulso S en los resultados (0xBC1D), silencio, pantalla en negro y DISK SAVE (b:5EAC); luego la orden de pantalla de b:71E7
+C 0x5F0A 0xBC1D: la S de los resultados
+C 0x5F0F callar, apagar la paleta (0xBC02 = 1) y borrar la VRAM
+C 0x5F1D el letrero de meter el disco de partida y grabar
+C 0x5F23 la S ya no cuenta
+C 0x4B8F al acabar cada fase: DISK SAVE si se pulso S (b:5F0A); despues, la del FM-PAC (b:8489) como el cartucho
+C 0x516E la tabla de patrones de sprites (VRAM 0xF000, 2 KB) a la RAM 0xC000
+C 0x5584 F2 (0xBD60, 0xBD61): como en el cartucho, se apunta y se borra en la misma interrupcion; no hace nada

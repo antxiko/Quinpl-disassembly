@@ -85,7 +85,7 @@ def notas_rom(b):
     return out
 
 
-def alinea(rom, dis, pares):
+def alinea(rom, dis, pares, tr):
     """Instruccion a instruccion: {(banco, dir rom): (modulo, dir disco)} por las secuencias de esqueletos iguales
     (difflib) entre cada banco de la ROM y el modulo del disco donde estan la mayoria de sus rutinas emparejadas."""
     import difflib
@@ -93,7 +93,7 @@ def alinea(rom, dis, pares):
     for (b, nom), (v, m, dd, a, fin) in pares.items():
         if m:
             destino[b][m] += 1
-    out = {}
+    tramos = []
     for b, m in sorted({(b, m) for b, cnt in destino.items() for m in cnt}):
         datos, org, ins = rom[b]
         ddat, dorg, dins = dis[m]
@@ -107,9 +107,41 @@ def alinea(rom, dis, pares):
         for i, j, n in sm.get_matching_blocks():
             if n < 3:
                 continue                      # tramos de menos de 3 instrucciones iguales: casualidad
+            bloque = []
             for k in range(n):
-                out.setdefault((b, ra[i + k]), []).append((m, da[j + k]))
-    return out
+                x, y = ra[i + k], da[j + k]
+                bloque.append((b, m, x, y, R.operando(datos, org, x, ins[x]), R.operando(ddat, dorg, y, dins[y])))
+            tramos.append(bloque)
+    # la traduccion medida no cubre las variables de las rutinas cambiadas: los propios tramos votan las que faltan
+    # (al menos dos votos, dos tercios del total, y un destino que nadie mas tenga)
+    # un tramo ANCLADO (algun operando confirmado por la traduccion y ninguno en contra) vale por dos votos: sus
+    # variables nuevas casi seguro que son las mismas
+    votos = defaultdict(Counter)
+    for bloque in tramos:
+        ok = sum(1 for *_, w1, w2 in bloque if w1 is not None and (w1 == w2 or tr.get(w1) == w2))
+        mal = sum(1 for *_, w1, w2 in bloque if w1 is not None and w1 != w2 and w1 in tr and tr[w1] != w2)
+        peso = 2 if ok and not mal else 1
+        for b, m, x, y, w1, w2 in bloque:
+            if w1 is not None and w2 is not None and w1 not in tr:
+                votos[w1][w2] += peso
+    tr2 = dict(tr)
+    usados = Counter(tr.values())
+    extra = {}
+    for w1, c in votos.items():
+        w2, k = c.most_common(1)[0]
+        if k >= 2 and 3 * k >= 2 * sum(c.values()) and not usados[w2]:
+            extra[w1] = w2
+    dest = Counter(extra.values())
+    tr2.update({w1: w2 for w1, w2 in extra.items() if dest[w2] == 1})
+    out = {}
+    for b, m, x, y, w1, w2 in (t for bloque in tramos for t in bloque):
+        # el esqueleto tapa los operandos: la nota solo pasa si el operando del disco es el mismo o su traduccion
+        # (si no, un `ld (0xE641),a` le daba su nota a un `ld (0xBC1D),a`)
+        if w1 is not None and w1 != w2 and tr2.get(w1) != w2:
+            continue
+        out.setdefault((b, x), []).append((m, y))
+    # una nota con dos destinos es dudosa: fuera
+    return {k: v for k, v in out.items() if len(v) == 1}, tr2
 
 
 def main(argv):
@@ -138,12 +170,12 @@ def main(argv):
                     else:
                         por_mod[m].append("%s %#06x %s" % (tipo, nd, t))
     # lo demas: instruccion a instruccion por las secuencias iguales (rutinas cambiadas en el disco)
-    ali = alinea(rom, dis, pares)
+    ali, tr2 = alinea(rom, dis, pares, tr)
     for b in C.BANCOS:
         for tipo, d, txt in notas_rom(b):
             if (b, d) in hechas or (b, d) not in ali:
                 continue
-            t = traduce(txt, tr)
+            t = traduce(txt, tr2)
             for m, nd in ali[(b, d)]:
                 if tipo == "L":
                     nombre, _, desc = t.partition(" ")
@@ -151,6 +183,27 @@ def main(argv):
                                                                                                b, d))
                 else:
                     por_mod[m].append("%s %#06x %s" % (tipo, nd, t))
+    # los datos con nombre del cartucho (las D) que estan byte a byte en un modulo del disco, una sola vez y con al
+    # menos 8 bytes: pasan con su nombre (en todos los modulos donde esten, que algunos comparten direcciones)
+    import disco as D
+    import disco_modulos as DM
+    dsk = D.dsk()
+    trozos = {m: (dsk[v[0] * D.SECTOR:(v[0] + v[1]) * D.SECTOR], v[2]) for m, v in DM.MODULOS.items()}
+    for b in C.BANCOS:
+        datos, org, _ = rom[b]
+        for ln in open(os.path.join(RAIZ, "src", "b%02X.notes" % b), encoding="utf-8"):
+            p = ln.rstrip("\n").split(None, 4)
+            if len(p) < 4 or p[0] != "D":
+                continue
+            a, f = int(p[1], 0), int(p[2], 0)
+            dat = datos[a - org:f - org]
+            if len(dat) < 8:
+                continue
+            for m, (d, o) in trozos.items():
+                k = d.find(dat)
+                if k >= 0 and d.find(dat, k + 1) < 0:
+                    desc = traduce(p[4], tr2) if len(p) > 4 else ""
+                    por_mod[m].append("D %#06x %#06x %s %s [b%02X:%04X]" % (o + k, o + k + len(dat), p[3], desc, b, a))
     # los modulos de musica llevan el mismo motor en las mismas direcciones: las notas de musica_psg_0 (y de
     # musica_fm_0) pasan a los demas de su clase donde los bytes de la instruccion son los mismos
     import disco as D

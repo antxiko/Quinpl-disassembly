@@ -15,7 +15,7 @@
 
 
 L_A400:
-	jp L_A4AE		;a400   ; fm: Un cuadro con MSX-MUSIC
+	jp fm		;a400
 opll_instrumento_propio:		; Los 8 registros del instrumento propio del OPLL (R#0-R#7) desde 0xBE10 [b14:600A]
 	ld hl,0be10h		;a403   ; 0xBE10 instrumento propio (8 bytes)
 	ld c,000h		;a406
@@ -30,7 +30,7 @@ L_A40A:
 	inc hl			;a414
 	djnz L_A40A		;a415
 	ret			;a417
-opll_volumenes:		; Los volumenes de los canales 0-6 (R#0x30-0x36) con el volumen general (0xEE0D); y los de la bateria (R#0x36-0x38) [b14:601F]
+opll_volumenes:		; Los volumenes de los canales 0-6 (R#0x30-0x36) con el volumen general (0xBE0D); y los de la bateria (R#0x36-0x38) [b14:601F]
 	ld hl,0be18h		;a418   ; 0xBE18 volumenes de los canales
 	ld c,030h		;a41b
 	ld b,007h		;a41d
@@ -53,22 +53,22 @@ L_A41F:
 	sla a		;a439
 	add a,b			;a43b   ; y abajo tambien: los dos tambores del registro
 	inc c			;a43c
-	call L_A445		;a43d   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a43d   ; opll_escribe: Registro C del OPLL = A
 	inc c			;a440
-	call L_A445		;a441   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a441   ; opll_escribe: Registro C del OPLL = A
 	ret			;a444
-L_A445:
+opll_escribe:		; Registro C del OPLL = A (puerto 0x7C el registro, 0x7D el valor) [b14:604C]
 	ld b,a			;a445   ; registro C del OPLL = A (como b14:604C)
 	ld a,c			;a446
 	out (07ch),a		;a447   ; el registro
-	call opll_espera		;a449
+	call opll_espera		;a449   ; opll_espera: La espera entre los dos `out`
 	ld a,b			;a44c
 	out (07dh),a		;a44d   ; el valor
 	ld a,b			;a44f
 	ret			;a450
-opll_volumen:		; El nibble bajo de A es el volumen (0 = el mas alto): se le suma 15 - 0xEE0D (tope 15) y se escribe en el registro C [b14:6058]
+opll_volumen:		; El nibble bajo de A es el volumen (0 = el mas alto): se le suma 15 - 0xBE0D (tope 15) y se escribe en el registro C [b14:6058]
 	ld b,a			;a451
-	ld a,(0be0dh)		;a452   ; 0xEE0D volumen general (15 = todo)
+	ld a,(0be0dh)		;a452   ; 0xBE0D volumen general (15 = todo)
 	ld e,a			;a455
 	ld a,00fh		;a456   ; 15 - volumen general: lo que se le suma (en el OPLL, mas es mas bajo)
 	sub e			;a458
@@ -84,7 +84,7 @@ L_A464:
 	ld a,b			;a465
 	and 0f0h		;a466
 	add a,e			;a468
-	call L_A445		;a469   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a469   ; opll_escribe: Registro C del OPLL = A
 	ret			;a46c
 opll_espera:		; La espera entre los dos `out`: un `ret` [b14:6074]
 	ret			;a46d
@@ -101,7 +101,7 @@ DATA_A46E:
 
 opll_bateria_tonos:		; R#0x0E = A y las frecuencias fijas de la bateria (0xA46F: R#0x16-0x18 y R#0x26-0x28) [b14:607C]
 	ld c,00eh		;a475
-	call L_A445		;a477   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a477   ; opll_escribe: Registro C del OPLL = A
 	ld de,0a46fh		;a47a
 	ld b,003h		;a47d
 	ld l,016h		;a47f
@@ -111,11 +111,11 @@ L_A483:
 	ld a,(de)			;a484
 	inc de			;a485
 	ld c,l			;a486
-	call L_A445		;a487   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a487   ; opll_escribe: Registro C del OPLL = A
 	ld a,(de)			;a48a
 	inc de			;a48b
 	ld c,h			;a48c
-	call L_A445		;a48d   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a48d   ; opll_escribe: Registro C del OPLL = A
 	inc l			;a490
 	inc h			;a491
 	pop bc			;a492
@@ -123,8 +123,10 @@ L_A483:
 	ret			;a495
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa496..0xa4ae  (24 bytes)
-DATA_A496:
+; DATOS frecuencias_fm: Los F-Number del OPLL de las doce notas (palabras de 9
+;   bits: 0x157, 0x2B5 ... 0x343) [b14:609D]
+;   0xa496..0xa4ae  (24 bytes)
+DATA_frecuencias_fm:
 	defb 057h,001h,0b5h,002h,0c0h,002h,0cch,002h,0d8h,002h,0e5h,002h,0f2h,002h,001h,003h	; a496  W...............
 	defb 010h,003h,020h,003h,031h,003h,043h,003h	; a4a6  .. .1.C.
 
@@ -133,26 +135,26 @@ DATA_A496:
 ; ======================================================================
 
 
-L_A4AE:
-	ld a,(0bdd2h)		;a4ae   ; 0xBDD2 musica pedida
+fm:		; Un cuadro con MSX-MUSIC: la musica pedida (si es mas importante que la que suena), el efecto pedido y los seis canales FM de 0xBE20 (48 bytes) y la bateria [b14:60B5, la rutina cambia en el disco]
+	ld a,(0bdd2h)		;a4ae   ; 0xBDD2 pedida contra 0xBDD3 sonando: gana el numero mas alto
 	and a			;a4b1
-	jr z,L_A4D0		;a4b2
+	jr z,fm_efecto		;a4b2
 	ld a,(0bdd3h)		;a4b4   ; 0xBDD3 musica sonando
 	and a			;a4b7
-	jr z,L_A4C3		;a4b8
+	jr z,fm_musica_nueva		;a4b8
 	ld b,a			;a4ba
 	ld a,(0bdd2h)		;a4bb   ; 0xBDD2 musica pedida
 	cp b			;a4be
 	jr c,L_A4C6		;a4bf
-	jr L_A4D0		;a4c1
-L_A4C3:
+	jr fm_efecto		;a4c1
+fm_musica_nueva:		; La pedida pasa a sonar y empieza (0xA871) [b14:60CA]
 	ld a,(0bdd2h)		;a4c3   ; 0xBDD2 musica pedida
 L_A4C6:
 	ld (0bdd3h),a		;a4c6   ; 0xBDD3 musica sonando
 	xor a			;a4c9
 	ld (0bdd2h),a		;a4ca   ; 0xBDD2 musica pedida
-	call fm_empieza_musica		;a4cd
-L_A4D0:
+	call fm_empieza_musica		;a4cd   ; fm_empieza_musica: Empieza la musica 0xBDD3
+fm_efecto:		; El efecto pedido (0xBDD0) pasa a sonar (0xBDD1) y empieza (0xA92C) [b14:60D7]
 	ld a,(0bdd0h)		;a4d0   ; 0xBDD0 efecto pedido
 	and a			;a4d3
 	jr z,fm_canales		;a4d4
@@ -160,13 +162,13 @@ L_A4D0:
 	ld (0bdd1h),a		;a4d9   ; 0xBDD1 efecto sonando
 	xor a			;a4dc
 	ld (0bdd0h),a		;a4dd   ; 0xBDD0 efecto pedido
-	call fm_empieza_efecto		;a4e0
-fm_canales:		; Los seis canales: leer la pista (b14:6214), tecla (0xA4FF) y tono (0xA52B) [b14:60EA]
+	call fm_empieza_efecto		;a4e0   ; fm_empieza_efecto: Empieza el efecto 0xBDD1
+fm_canales:		; Los seis canales: leer la pista (0xA60D), tecla (0xA4FF) y tono (0xA52B) [b14:60EA]
 	ld iy,0be20h		;a4e3   ; 0xBE20 canal FM 0
 	ld b,006h		;a4e7
 L_A4E9:
 	push bc			;a4e9
-	call L_A60D		;a4ea   ; fm_pista: Si toca
+	call fm_pista		;a4ea   ; fm_pista: Si toca
 	call fm_tecla_nota		;a4ed   ; fm_tecla_nota: Al empezar nota
 	call fm_tono		;a4f0   ; fm_tono: Si hay vibrato
 	ld de,00030h		;a4f3
@@ -213,10 +215,10 @@ fm_tono_escribe:		; Escribe los dos registros del canal (+0x25, +0x24) [b14:613D
 	and 07fh		;a542
 	or c			;a544
 	ld c,(iy+025h)		;a545   ; +0x25 registro de tecla (0x20+n)
-	call L_A445		;a548   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a548   ; opll_escribe: Registro C del OPLL = A
 	ld a,l			;a54b
 	ld c,(iy+024h)		;a54c   ; +0x24 registro de frecuencia (0x10+n)
-	call L_A445		;a54f   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a54f   ; opll_escribe: Registro C del OPLL = A
 	ret			;a552
 
 ; ----------------------------------------------------------------------
@@ -232,7 +234,7 @@ bateria:		; La pista de bateria (0xBF40): cada golpe dura lo que diga el tempo (
 	inc (iy+000h)		;a560   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
 	ld a,(0be0ch)		;a563   ; 0xBE0C tempo
 	ld hl,0a9e2h		;a566
-	call L_A981		;a569   ; tabla_b14: A =
+	call tabla_b14		;a569   ; tabla_b14: A =
 	ld (iy+005h),a		;a56c   ; +0x05 duracion
 	ld (iy+003h),a		;a56f   ; +0x03 cuenta de la tecla
 	jr bateria_frase		;a572
@@ -249,7 +251,7 @@ bateria_paso:		; Cuenta atras; al acabarse, el golpe siguiente de la pista; 0xFF
 	jr nz,bateria_golpe		;a58c
 	ld hl,0a9e2h		;a58e
 	ld a,(0be0ch)		;a591   ; 0xBE0C tempo
-	call L_A981		;a594   ; tabla_b14: A =
+	call tabla_b14		;a594   ; tabla_b14: A =
 	ld (iy+005h),a		;a597   ; +0x05 duracion
 	ld (iy+003h),a		;a59a   ; +0x03 cuenta de la tecla
 bateria_frase:		; La frase siguiente de la lista (+0x0A, +0x0B): 0xFF vuelve al principio de la lista (+8, +9); 0xFE nn nn salta [b14:61A4]
@@ -273,12 +275,12 @@ bateria_vuelta:		; Al principio de la lista [b14:61C0]
 	ld a,(iy+009h)		;a5bf   ; +0x09 principio (alto)
 	ld (iy+00bh),a		;a5c2   ; +0x0B vuelta de la frase (alta)
 	jr bateria_frase		;a5c5
-bateria_nueva:		; La frase: su puntero de 0xAAA5 [b14:61CE]
+bateria_nueva:		; La frase: su puntero de 0x88B7 [b14:61CE]
 	inc de			;a5c7
 	ld (iy+00ah),e		;a5c8   ; +0x0A vuelta de la frase (baja)
 	ld (iy+00bh),d		;a5cb   ; +0x0B vuelta de la frase (alta)
 	ld hl,0aaa5h		;a5ce
-	call L_A988		;a5d1   ; tabla_palabra_b14: DE = palabra A de HL
+	call tabla_palabra_b14		;a5d1   ; tabla_palabra_b14: DE = palabra A de HL
 	ld a,(de)			;a5d4
 bateria_golpe:		; Los instrumentos del golpe (bits 0-4) con el modo bateria (bit 5) en R#0x0E [b14:61DC]
 	and 01fh		;a5d5
@@ -308,26 +310,30 @@ bateria_escribe:		; R#0x0E = A [b14:620C]
 	ld b,a			;a605
 	ld a,b			;a606
 	ld c,00eh		;a607
-	call L_A445		;a609   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a609   ; opll_escribe: Registro C del OPLL = A
 	ret			;a60c
-L_A60D:
+
+; ----------------------------------------------------------------------
+; ===== Leer la pista de un canal FM =====
+; ----------------------------------------------------------------------
+fm_pista:		; Si toca (+0 = 1), lee la pista (+1, +2): ordenes de 0xF7 en adelante, notas y silencios [b14:6214]
 	ld a,(iy+000h)		;a60d   ; canal libre: nada (como b14:6214)
 	and a			;a610
 	ret z			;a611
 	cp 001h		;a612   ; sonando: la duracion
-	jp nz,fm_duracion		;a614
+	jp nz,fm_duracion		;a614   ; fm_duracion: Mientras suena
 	ld e,(iy+001h)		;a617   ; la pista
 	ld d,(iy+002h)		;a61a   ; +0x02 pista (alta)
 fm_orden:		; Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD frase n veces, 0xFC tempo, 0xFB un byte (y tres mas si no es 0), 0xF7 instrumento propio [b14:6224]
 	ld a,(de)			;a61d
 	cp 0ffh		;a61e
-	jp z,L_A72D		;a620   ; fm_fin: 0xFF
+	jp z,fm_fin		;a620   ; fm_fin: 0xFF
 	cp 0feh		;a623
-	jp z,L_A77F		;a625   ; fm_vuelta: 0xFE nn nn
+	jp z,fm_vuelta		;a625   ; fm_vuelta: 0xFE nn nn
 	cp 0fdh		;a628
-	jp z,L_A792		;a62a   ; fm_frase: 0xFD n nn nn
+	jp z,fm_frase		;a62a   ; fm_frase: 0xFD n nn nn
 	cp 0fch		;a62d
-	jp z,L_A7C9		;a62f   ; fm_tempo: 0xFC n
+	jp z,fm_tempo		;a62f   ; fm_tempo: 0xFC n
 	cp 0fbh		;a632
 	jp z,fm_fb		;a634   ; fm_fb: 0xFB n
 	cp 0f7h		;a637
@@ -363,20 +369,20 @@ fm_silencio:		; Silencio: tecla fuera (+4 = 2) y su duracion [b14:6271]
 	ld a,(de)			;a676
 	ld (iy+005h),a		;a677   ; +0x05 duracion
 	ld (iy+000h),003h		;a67a   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-	jp L_A723		;a67e   ; fm_pista_sigue: Guarda donde sigue la pista
+	jp fm_pista_sigue		;a67e   ; fm_pista_sigue: Guarda donde sigue la pista
 fm_silencio_tabla:		; Duracion de la tabla del tempo (0xA9E5) [b14:6288]
 	push af			;a681
 	push de			;a682
 	ld hl,0a9e5h		;a683
 	ld a,(0be0ch)		;a686   ; 0xBE0C tempo
-	call L_A988		;a689   ; tabla_palabra_b14: DE = palabra A de HL
+	call tabla_palabra_b14		;a689   ; tabla_palabra_b14: DE = palabra A de HL
 	ex de,hl			;a68c
 	pop de			;a68d
 	pop af			;a68e
-	call L_A981		;a68f   ; tabla_b14: A =
+	call tabla_b14		;a68f   ; tabla_b14: A =
 	ld (iy+005h),a		;a692   ; +0x05 duracion
 	ld (iy+000h),003h		;a695   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-	jp L_A723		;a699   ; fm_pista_sigue: Guarda donde sigue la pista
+	jp fm_pista_sigue		;a699   ; fm_pista_sigue: Guarda donde sigue la pista
 fm_nota_tecla:		; Nota: tecla dentro (+4 = 1) y su duracion [b14:62A3]
 	ld (iy+004h),001h		;a69c   ; +0x04 tecla (1 dentro, 2 fuera)
 	ld a,(de)			;a6a0
@@ -395,11 +401,11 @@ fm_nota_tabla:		; Duracion de la tabla del tempo (0xAA18) [b14:62BE]
 	push de			;a6b8
 	ld a,(0be0ch)		;a6b9   ; 0xBE0C tempo
 	ld hl,0aa18h		;a6bc   ; la tabla de duraciones de las notas
-	call L_A988		;a6bf   ; tabla_palabra_b14: DE = palabra A de HL
+	call tabla_palabra_b14		;a6bf   ; tabla_palabra_b14: DE = palabra A de HL
 	ex de,hl			;a6c2   ; la del tempo actual
 	pop de			;a6c3
 	pop af			;a6c4
-	call L_A981		;a6c5   ; tabla_b14: A =
+	call tabla_b14		;a6c5   ; tabla_b14: A =
 	ld (iy+003h),a		;a6c8   ; +0x03 cuenta de la tecla
 	ld a,(de)			;a6cb   ; la nota
 	and 00fh		;a6cc   ; su duracion (nibble bajo)
@@ -407,11 +413,11 @@ fm_nota_tabla:		; Duracion de la tabla del tempo (0xAA18) [b14:62BE]
 	push de			;a6cf
 	ld hl,0a9e5h		;a6d0   ; la tabla de los silencios
 	ld a,(0be0ch)		;a6d3   ; 0xBE0C tempo
-	call L_A988		;a6d6   ; tabla_palabra_b14: DE = palabra A de HL
+	call tabla_palabra_b14		;a6d6   ; tabla_palabra_b14: DE = palabra A de HL
 	ex de,hl			;a6d9
 	pop de			;a6da
 	pop af			;a6db
-	call L_A981		;a6dc   ; tabla_b14: A =
+	call tabla_b14		;a6dc   ; tabla_b14: A =
 	ld (iy+005h),a		;a6df   ; +0x05 duracion
 fm_nota_octava:		; El byte siguiente: octava (nibble alto) o instrumento y volumen [b14:62E9]
 	inc de			;a6e2
@@ -429,13 +435,13 @@ fm_nota_octava:		; El byte siguiente: octava (nibble alto) o instrumento y volum
 	inc de			;a6f7
 	ld a,(de)			;a6f8
 	ld (iy+006h),a		;a6f9   ; +0x06 frecuencia (baja)
-	jr L_A71F		;a6fc
+	jr fm_nota_hecha		;a6fc
 fm_nota_frecuencia:		; La frecuencia de la nota [b14:6305]
 	ld a,(de)			;a6fe
 	and 00fh		;a6ff
 	ld hl,0a496h		;a701
 	add a,a			;a704
-	call L_A981		;a705   ; tabla_b14: A =
+	call tabla_b14		;a705   ; tabla_b14: A =
 	ld (iy+006h),a		;a708   ; +0x06 frecuencia (baja)
 	inc hl			;a70b
 	ld b,(hl)			;a70c
@@ -449,16 +455,16 @@ fm_nota_frecuencia:		; La frecuencia de la nota [b14:6305]
 	sla a		;a719
 	add a,b			;a71b
 	ld (iy+007h),a		;a71c   ; +0x07 frecuencia (alta)
-L_A71F:
+fm_nota_hecha:		; +0 = 2: empieza en el cuadro siguiente [b14:6326]
 	ld (iy+000h),002h		;a71f   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-L_A723:
+fm_pista_sigue:		; Guarda donde sigue la pista [b14:632A]
 	inc de			;a723   ; guarda donde sigue la pista (como b14:632A)
 	ld a,e			;a724
 	ld (iy+001h),a		;a725   ; +0x01 pista (baja)
 	ld a,d			;a728
 	ld (iy+002h),a		;a729   ; +0x02 pista (alta)
 	ret			;a72c
-L_A72D:
+fm_fin:		; 0xFF: si hay que repetir (+0x10), vuelve al principio; si no, el canal se calla [b14:6334]
 	ld a,(iy+010h)		;a72d   ; 0xFF: si repite, otra vuelta (como b14:6334)
 	and a			;a730
 	jr z,fm_fin_calla		;a731
@@ -466,39 +472,39 @@ L_A72D:
 	sub 001h		;a736
 	ld (iy+00ch),a		;a738   ; +0x0C veces de la frase
 	and a			;a73b
-	jr z,L_A74D		;a73c   ; a 0: se calla
+	jr z,fm_fin_repite		;a73c   ; a 0: se calla
 	ld a,(iy+00dh)		;a73e   ; +0x0D frase (baja)
 	ld (iy+001h),a		;a741   ; +0x01 pista (baja)
 	ld a,(iy+00eh)		;a744   ; +0x0E frase (alta)
 	ld (iy+002h),a		;a747   ; +0x02 pista (alta)
-	jp L_A60D		;a74a
-L_A74D:
+	jp fm_pista		;a74a   ; fm_pista: Si toca
+fm_fin_repite:		; Vuelve al principio guardado [b14:6354]
 	ld a,(iy+00ah)		;a74d   ; al principio guardado (como b14:6354)
 	ld (iy+001h),a		;a750   ; +0x01 pista (baja)
 	ld a,(iy+00bh)		;a753   ; +0x0B vuelta de la frase (alta)
 	ld (iy+002h),a		;a756   ; +0x02 pista (alta)
 	ld (iy+000h),001h		;a759   ; a leer
 	ld (iy+010h),000h		;a75d   ; +0x10 repetir
-	jp L_A60D		;a761
-fm_fin_calla:		; Se calla el canal; si es un efecto, se devuelve el canal a la musica (b14:6599) [b14:636B]
+	jp fm_pista		;a761   ; fm_pista: Si toca
+fm_fin_calla:		; Se calla el canal; si es un efecto, se devuelve el canal a la musica (0xA992) [b14:636B]
 	ld a,(iy+028h)		;a764   ; +0x28 numero de canal
 	cp 003h		;a767
-	jr nz,L_A773		;a769
+	jr nz,fm_fin_efecto		;a769
 	xor a			;a76b
 	ld (0bdd1h),a		;a76c   ; 0xBDD1 efecto sonando
 	ld b,020h		;a76f
-	jr L_A776		;a771
-L_A773:
-	jp L_A992		;a773
-L_A776:
+	jr fm_calla		;a771
+fm_fin_efecto:		; El efecto acabo [b14:637A]
+	jp L_A992		;a773   ; fm_silencio_total: Todo callado
+fm_calla:		; Canal a cero [b14:637D]
 	push iy		;a776
 	pop hl			;a778   ; HL = la ficha
-L_A779:
+fm_calla_bucle:		; Los 48 bytes del canal a cero [b14:6380]
 	ld (hl),000h		;a779
 	inc hl			;a77b
-	djnz L_A779		;a77c
+	djnz fm_calla_bucle		;a77c
 	ret			;a77e
-L_A77F:
+fm_vuelta:		; 0xFE nn nn: nuevo principio (+8, +9) y sigue alli [b14:6386]
 	inc de			;a77f   ; 0xFE nn nn: nuevo principio (como b14:6386)
 	ld a,(de)			;a780
 	ld (iy+008h),a		;a781   ; +0x08 principio (bajo)
@@ -507,49 +513,49 @@ L_A77F:
 	ld a,(de)			;a788
 	ld (iy+009h),a		;a789   ; +0x09 principio (alto)
 	ld (iy+002h),a		;a78c   ; +0x02 pista (alta)
-	jp L_A60D		;a78f
-L_A792:
+	jp fm_pista		;a78f   ; fm_pista: Si toca
+fm_frase:		; 0xFD n nn nn: toca la frase de nn n veces (guarda la vuelta en +0x0A, +0x0B y la cuenta en +0x0C) [b14:6399]
 	inc de			;a792   ; 0xFD n nn nn: la frase n veces (como b14:6399)
 	ld a,(de)			;a793   ; las veces
-	ld (0be04h),a		;a794
+	ld (0be04h),a		;a794   ; 0xBE04 veces de la frase (orden 0xFD)
 	inc de			;a797
 	ld a,(de)			;a798   ; la frase (baja)
-	ld (0be05h),a		;a799
+	ld (0be05h),a		;a799   ; 0xBE05 frase (baja)
 	inc de			;a79c   ; la frase
 	ld a,(de)			;a79d   ; la frase (alta)
-	ld (0be06h),a		;a79e
+	ld (0be06h),a		;a79e   ; 0xBE06 frase (alta)
 	inc de			;a7a1
 	ld a,e			;a7a2
 	ld (iy+00ah),a		;a7a3   ; +0x0A vuelta de la frase (baja)
 	ld a,d			;a7a6
 	ld (iy+00bh),a		;a7a7   ; +0x0B vuelta de la frase (alta)
-	ld a,(0be04h)		;a7aa
+	ld a,(0be04h)		;a7aa   ; 0xBE04 veces de la frase (orden 0xFD)
 	ld (iy+00ch),a		;a7ad   ; +0x0C veces de la frase
-	ld a,(0be05h)		;a7b0
+	ld a,(0be05h)		;a7b0   ; 0xBE05 frase (baja)
 	ld (iy+001h),a		;a7b3   ; +0x01 pista (baja)
 	ld (iy+00dh),a		;a7b6   ; +0x0D frase (baja)
-	ld a,(0be06h)		;a7b9
+	ld a,(0be06h)		;a7b9   ; 0xBE06 frase (alta)
 	ld (iy+002h),a		;a7bc   ; +0x02 pista (alta)
 	ld (iy+00eh),a		;a7bf   ; +0x0E frase (alta)
 	ld (iy+010h),001h		;a7c2   ; +0x10 repetir
-	jp L_A60D		;a7c6
-L_A7C9:
+	jp fm_pista		;a7c6   ; fm_pista: Si toca
+fm_tempo:		; 0xFC n: tempo (0xBE0C) [b14:63D0]
 	inc de			;a7c9
 	ld a,(de)			;a7ca
-	ld (0be0ch),a		;a7cb
+	ld (0be0ch),a		;a7cb   ; 0xBE0C tempo
 	inc de			;a7ce
-	jp fm_orden		;a7cf
+	jp fm_orden		;a7cf   ; fm_orden: Ordenes
 fm_fb:		; 0xFB n: si n no es 0, se salta tres bytes mas [b14:63D9]
 	inc de			;a7d2
 	ld a,(de)			;a7d3
 	and a			;a7d4   ; 0: nada mas
-	jr z,L_A7DA		;a7d5
+	jr z,fm_orden_sigue		;a7d5
 	inc de			;a7d7   ; si no, tres bytes que no se usan
 	inc de			;a7d8
 	inc de			;a7d9
-L_A7DA:
+fm_orden_sigue:		; Byte siguiente [b14:63E1]
 	inc de			;a7da
-	jp fm_orden		;a7db
+	jp fm_orden		;a7db   ; fm_orden: Ordenes
 fm_instrumento:		; 0xF7: instrumento propio (8 bytes) al OPLL [b14:63E5]
 	inc de			;a7de   ; el numero de instrumento
 	ld a,(de)			;a7df
@@ -567,7 +573,7 @@ fm_instrumento:		; 0xF7: instrumento propio (8 bytes) al OPLL [b14:63E5]
 	inc de			;a7f6   ; byte siguiente
 	ld hl,0be18h		;a7f7   ; 0xBE18 volumenes de los canales
 	ld a,(iy+028h)		;a7fa   ; +0x28 numero de canal
-	call L_A981		;a7fd   ; tabla_b14: A =
+	call tabla_b14		;a7fd   ; tabla_b14: A =
 	ld a,(iy+027h)		;a800   ; instrumento y volumen
 	ld (hl),a			;a803
 	push de			;a804
@@ -583,9 +589,9 @@ L_A80F:
 	ld b,a			;a818
 	and a			;a819
 	jr z,fm_instrumento_copia		;a81a   ; el 0x10: el primero
-L_A81C:
+fm_instrumento_ptr:		; Su puntero [b14:6423]
 	add hl,de			;a81c
-	djnz L_A81C		;a81d
+	djnz fm_instrumento_ptr		;a81d
 fm_instrumento_copia:		; Los 8 bytes a 0xBE10 y al OPLL [b14:6426]
 	ld de,0be10h		;a81f   ; 0xBE10 instrumento propio (8 bytes)
 	ld bc,00008h		;a822
@@ -596,30 +602,30 @@ fm_instrumento_copia:		; Los 8 bytes a 0xBE10 y al OPLL [b14:6426]
 	jp fm_orden		;a82c   ; fm_orden: Ordenes
 fm_duracion:		; Mientras suena (+0 = 3): cuenta atras de la duracion (+5); al acabar, lee la siguiente [b14:6436]
 	dec (iy+005h)		;a82f   ; +0x05 duracion
-	jr nz,L_A856		;a832
+	jr nz,fm_tecla_fuera		;a832
 	ld a,(iy+003h)		;a834   ; +0x03 cuenta de la tecla
 	and a			;a837
-	jr nz,L_A84F		;a838
+	jr nz,fm_duracion_fin		;a838
 	ld a,(iy+004h)		;a83a   ; +0x04 tecla (1 dentro, 2 fuera)
 	cp 001h		;a83d
-	jr nz,L_A84F		;a83f
+	jr nz,fm_duracion_fin		;a83f
 	ld a,(iy+028h)		;a841   ; +0x28 numero de canal
 	add a,020h		;a844
 	ld c,a			;a846
 	ld a,(iy+023h)		;a847   ; +0x23 frecuencia escrita (alta)
 	and 00fh		;a84a
-	call L_A445		;a84c   ; opll_escribe: Registro C del OPLL = A
-L_A84F:
+	call opll_escribe		;a84c   ; opll_escribe: Registro C del OPLL = A
+fm_duracion_fin:		; A leer [b14:6456]
 	ld (iy+000h),001h		;a84f   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-	jp L_A60D		;a853
-L_A856:
+	jp fm_pista		;a853   ; fm_pista: Si toca
+fm_tecla_fuera:		; La tecla se suelta un poco antes (+4) [b14:645D]
 	ld a,(iy+004h)		;a856   ; +0x04 tecla (1 dentro, 2 fuera)
 	and a			;a859
 	jr nz,fm_tecla_cuenta		;a85a
 	ret			;a85c
 fm_tecla_cuenta:		; Cuenta [b14:6464]
 	cp 001h		;a85d
-	jr nz,L_A870		;a85f
+	jr nz,fm_nada		;a85f
 	ld a,(iy+003h)		;a861   ; +0x03 cuenta de la tecla
 	and a			;a864
 	ret z			;a865
@@ -628,11 +634,11 @@ fm_tecla_cuenta:		; Cuenta [b14:6464]
 	ret nz			;a86a
 	ld (iy+004h),002h		;a86b   ; +0x04 tecla (1 dentro, 2 fuera)
 	ret			;a86f
-L_A870:
+fm_nada:		; Nada [b14:6477]
 	ret			;a870
 fm_empieza_musica:		; Empieza la musica 0xBDD3 (FM): volumen general 15, canales a cero, sus registros, los instrumentos de la cancion y las seis pistas y la de bateria (0xAB31) [b14:6478]
 	ld a,00fh		;a871
-	ld (0be0dh),a		;a873   ; 0xEE0D volumen general (15 = todo)
+	ld (0be0dh),a		;a873   ; 0xBE0D volumen general (15 = todo)
 	ld hl,0be20h		;a876   ; 0xBE20 canal FM 0
 	ld de,0be21h		;a879
 	ld (hl),000h		;a87c
@@ -643,7 +649,7 @@ fm_empieza_musica:		; Empieza la musica 0xBDD3 (FM): volumen general 15, canales
 	ld (0be0ch),a		;a887   ; 0xBE0C tempo
 	ld hl,0aa9bh		;a88a
 	ld a,(0bdd3h)		;a88d   ; 0xBDD3 musica sonando
-	call L_A988		;a890   ; tabla_palabra_b14: DE = palabra A de HL
+	call tabla_palabra_b14		;a890   ; tabla_palabra_b14: DE = palabra A de HL
 	ld hl,0be18h		;a893   ; 0xBE18 volumenes de los canales
 	ld b,006h		;a896
 fm_instrumentos_cancion:		; Los numeros de instrumento de la cancion + 2 (los tonos de la bateria) [b14:649F]
@@ -655,7 +661,7 @@ fm_instrumentos_cancion:		; Los numeros de instrumento de la cancion + 2 (los to
 	djnz fm_instrumentos_cancion		;a89e
 	ld a,(0bdd3h)		;a8a0   ; 0xBDD3 musica sonando
 	ld hl,0ab31h		;a8a3
-	call L_A988		;a8a6   ; tabla_palabra_b14: DE = palabra A de HL
+	call tabla_palabra_b14		;a8a6   ; tabla_palabra_b14: DE = palabra A de HL
 	ex de,hl			;a8a9
 	ld de,0be10h		;a8aa   ; 0xBE10 instrumento propio (8 bytes)
 	ld bc,00008h		;a8ad
@@ -716,13 +722,13 @@ fm_pista_siguiente:		; Canal siguiente (48 bytes) y al final la bateria (0xBF40)
 	ld d,a			;a915
 	ld a,(de)			;a916   ; su primer byte
 	cp 0ffh		;a917   ; 0xFF: sin bateria
-	jr z,L_A928		;a919
+	jr z,fm_volumenes		;a919
 	ld (iy+000h),001h		;a91b   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
 	ld a,(0be1eh)		;a91f   ; el tempo de la bateria
 	ld (iy+020h),a		;a922
 	call opll_bateria_tonos		;a925   ; opll_bateria_tonos: R#0x0E = A y las frecuencias fijas de la bateria
-L_A928:
-	call opll_volumenes		;a928
+fm_volumenes:		; Los volumenes al OPLL [b14:652F]
+	call opll_volumenes		;a928   ; opll_volumenes: Los volumenes de los canales 0-6
 	ret			;a92b
 fm_empieza_efecto:		; Empieza el efecto 0xBDD1: su pista (0xAA49) en el canal de efectos (0xBEB0), que le quita uno a la musica [b14:6533]
 	ld hl,0beb0h		;a92c   ; 0xBEB0 canal de efectos
@@ -763,22 +769,22 @@ efecto_pista:		; Su pista y el canal en marcha [b14:6554]
 	ld (iy+00fh),010h		;a974   ; +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
 	ld c,033h		;a978
 	ld a,(iy+027h)		;a97a
-	call L_A445		;a97d   ; opll_escribe: Registro C del OPLL = A
+	call opll_escribe		;a97d   ; opll_escribe: Registro C del OPLL = A
 	ret			;a980
-L_A981:
+tabla_b14:		; A = (HL + A) [b14:6588]
 	add a,l			;a981   ; HL + A
-	jr nc,L_A985		;a982
+	jr nc,tabla_b14_lee		;a982
 	inc h			;a984   ; acarreo
-L_A985:
+tabla_b14_lee:		; Lee [b14:658C]
 	ld l,a			;a985
 	ld a,(hl)			;a986
 	ret			;a987
-L_A988:
+tabla_palabra_b14:		; DE = palabra A de HL [b14:658F]
 	add a,a			;a988   ; x2: palabras
 	add a,l			;a989   ; HL + A
-	jr nc,L_A98D		;a98a
+	jr nc,tabla_palabra_b14_lee		;a98a
 	inc h			;a98c
-L_A98D:
+tabla_palabra_b14_lee:		; Lee [b14:6594]
 	ld l,a			;a98d
 	ld e,(hl)			;a98e
 	inc hl			;a98f
@@ -792,12 +798,12 @@ L_A992:
 	ldir		;a99d
 	ld c,020h		;a99f
 	ld d,009h		;a9a1
-L_A9A3:
+fm_teclas_fuera:		; R#0x20-0x28 a 0 [b14:65AA]
 	xor a			;a9a3
-	call L_A445		;a9a4
+	call opll_escribe		;a9a4   ; opll_escribe: Registro C del OPLL = A
 	inc c			;a9a7
 	dec d			;a9a8
-	jr nz,L_A9A3		;a9a9
+	jr nz,fm_teclas_fuera		;a9a9
 	xor a			;a9ab
 	ld (0bdd2h),a		;a9ac   ; 0xBDD2 musica pedida
 	ld (0bdd3h),a		;a9af   ; 0xBDD3 musica sonando
@@ -813,7 +819,7 @@ fm_canales_registros:		; Los registros de cada canal: 0x10+n (frecuencia), 0x20+
 	ld a,010h		;a9c5
 	ld h,020h		;a9c7
 	ld l,030h		;a9c9
-fm_canal_registros:		; Uno [b14:65D0, la rutina cambia en el disco]
+L_A9CB:
 	ld (iy+024h),a		;a9cb   ; +0x24 registro de frecuencia (0x10+n)
 	ld (iy+025h),h		;a9ce   ; +0x25 registro de tecla (0x20+n)
 	ld (iy+026h),l		;a9d1   ; +0x26 registro de volumen (0x30+n)
@@ -823,7 +829,7 @@ fm_canal_registros:		; Uno [b14:65D0, la rutina cambia en el disco]
 	inc h			;a9d9
 	inc l			;a9da
 	add iy,de		;a9db
-	djnz fm_canal_registros		;a9dd
+	djnz L_A9CB		;a9dd
 	pop iy		;a9df
 	ret			;a9e1
 

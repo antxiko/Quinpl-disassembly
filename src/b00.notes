@@ -32,8 +32,6 @@ C 0x4113 0xE220: la lista del retrazado (parte de arriba)
 C 0x4134 b02:9866 busca la SRAM del FM-PAC y b02:97CC el MSX-MUSIC
 C 0x413B H.KEYI = jp 5521: la interrupcion del juego
 C 0x4147 fila 3 bit 3 (tecla F) pulsada al arrancar: 0xE00E = 0, no se usa la SRAM del FM-PAC
-C 0x4154 fila 8 bit 3 (DEL) pulsada al arrancar: b02:98D1 borra la partida guardada en el FM-PAC
-C 0x4160 fila 7 bit 5 (BS) pulsada al arrancar: 0xE003 = 1
 B 0x416E ===== El titulo =====
 L 0x416E titulo Pantalla del titulo: dibujo, letrero de 1P / 2P MODE, espera la eleccion o la demo
 C 0x416F ni demo (0xE005, 0xE006) ni partida (0xE000)
@@ -189,7 +187,6 @@ C 0x4D20 cada 8 lineas (una casilla) 0xE033 = 0
 L 0x4D32 baja_pantalla Lo contrario: baja todo una linea
 L 0x4DA3 pon_r23 R#23 (scroll vertical) = 0xE078
 L 0x4DE3 pon_paleta Paleta A de la tabla de b0:4E2D: a 0xE23D y copiada en 0xE660 (en contrarreloj, todo a 0 para encenderla poco a poco)
-L 0x453A huerfano_pausa Codigo sin llamar (ni call, ni jp, ni puntero en la ROM; no corre en la cobertura): borra 0xE612 y sigue en b0:4525
 L 0x4DB3 huerfano_r23_cero Codigo sin llamar (igual que el de arriba): R#23 = 0
 L 0x4DC1 huerfano_vida_menos Codigo sin llamar: sonido 4 y una vida menos (0xE011, BCD); sin vidas, 0xE61B = 1
 L 0x4DD9 huerfano_vida_mas Codigo sin llamar: una vida mas (0xE011, BCD)
@@ -276,8 +273,6 @@ C 0x55B6 0xE014: el sonido ya esta corriendo (no se reentra)
 C 0x55C1 el motor de sonido: banco 0x14 en 0x6000 y 0x15 en 0x8000, b14:6000; luego el 2 y el de 0xE01C de vuelta
 C 0x55DD los mandos (b0:560A)
 C 0x55E7 solo en la primera interrupcion: la musica de la fase (b0:4544)
-C 0x55F2 0xE615: el jugador se ha rendido (ESC): 0xE61B = 1
-C 0x55FF 0xE610 (F2) se borra aqui
 B 0x560A ===== Teclado y mandos =====
 L 0x560A mandos Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (b0:5769)
 C 0x560A partida de verdad: los mandos; si no, la demo
@@ -500,6 +495,13 @@ C 0x50F9 + la Y de las letras
 C 0x5101 la columna de la letra
 C 0x5106 X de origen
 C 0x50EF X de destino
+C 0x4154 fila 8 bit 3 (DEL) pulsada al arrancar: b02:98D1 borra la partida guardada en el FM-PAC; sin DEL ni se mira la BS
+C 0x4160 con DEL pulsada, tambien la BS (fila 7 bit 5): 0xE003 = 1, vidas sin fin. Hay que mantener DEL y BS juntas
+L 0x453A huerfano_pausa Codigo sin llamar (ni call, ni jp, ni puntero en la ROM; no corre en la cobertura): borra 0xE612 y sigue en b0:4525. Esta justo delante de b0:4541, el destino de F2
+C 0x4541 el destino de F2: un salto de vuelta al bucle (resto de una tecla de pruebas desactivada)
+C 0x55F2 0xE615: el jugador se ha rendido (F1): 0xE61B = 1
+C 0x451E F2 (0xE610): la propia interrupcion la borra en b0:55FF antes de que este bucle la mire (medido: con F2 solo corren b0:5638-5642 y b0:5605); y si llegara, b0:4541 vuelve a b0:4525. F2 no hace nada
+C 0x55FF 0xE610 (F2) se borra aqui, en la misma interrupcion que la apunta: el bucle de b0:451E nunca la ve
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x4016 0xFD9A H.KEYI
 C 0x4019 0xFD9F H.TIMI
@@ -666,7 +668,6 @@ C 0x450d reloj_letrero: Redibuja el reloj si ha cambiado
 C 0x4514 fase_superada: Fase superada
 C 0x4517 0xE61B vida perdida o tiempo acabado
 C 0x451b fin_de_vida: Se acabo el tiempo o el jugador cayo
-C 0x451e 0xE610 F2 (pulsado ahora)
 C 0x4529 bucle_cuadro: Bucle principal
 C 0x452c 0xE60A demo: corta (boton A)
 C 0x4530 bucle_cuadro: Bucle principal

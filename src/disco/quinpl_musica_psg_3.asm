@@ -18,46 +18,44 @@
 ; ----------------------------------------------------------------------
 ; ===== El motor del PSG =====
 ; ----------------------------------------------------------------------
-fm_efecto:		; El efecto pedido (0xBDD0) pasa a sonar (0xBDD1) y empieza (b14:6533) [b14:60D7]
+psg:		; Un cuadro sin MSX-MUSIC: el efecto pedido (0xAD31) y la musica pedida (0xAD5C), las tres pistas de 0xBE20/0xBE40/0xBE60 y el canal de efectos de 0xBE80, y todo al PSG [b14:664E]
 	ld a,(0bdd0h)		;a400   ; 0xBDD0 efecto pedido
 	and a			;a403
-	jr z,fm		;a404
-fm_musica_nueva:		; La pedida pasa a sonar y empieza (b14:6478) [b14:60CA]
-	ld a,(0bdd0h)		;a406   ; 0xBDD2 musica pedida
-psg_musica_empieza:		; Pasa a sonar y empieza [b14:6679]
-	ld (0bdd1h),a		;a409   ; 0xBDD3 musica sonando
+	jr z,psg_musica		;a404
+	ld a,(0bdd0h)		;a406   ; 0xBDD0 efecto pedido
+	ld (0bdd1h),a		;a409   ; 0xBDD1 efecto sonando
 	xor a			;a40c
-	ld (0bdd0h),a		;a40d   ; 0xBDD2 musica pedida
-	call L_AD31		;a410   ; fm_empieza_musica: Empieza la musica 0xBDD3
-fm:		; Un cuadro con MSX-MUSIC: la musica pedida (si es mas importante que la que suena), el efecto pedido y los seis canales FM de 0xBE20 (48 bytes) y la bateria [b14:60B5]
-	ld a,(0bdd2h)		;a413   ; 0xBDD2 pedida contra 0xBDD3 sonando: gana el numero mas alto
+	ld (0bdd0h),a		;a40d   ; 0xBDD0 efecto pedido
+	call psg_empieza_efecto		;a410   ; psg_empieza_efecto: Empieza el efecto 0xBDD1
+psg_musica:		; La musica pedida si gana a la que suena [b14:6661]
+	ld a,(0bdd2h)		;a413   ; 0xBDD2 musica pedida
 	and a			;a416
 	jr z,psg_pistas		;a417
 	ld a,(0bdd3h)		;a419   ; 0xBDD3 musica sonando
 	and a			;a41c
-	jr z,L_A428		;a41d
+	jr z,psg_musica_nueva		;a41d
 	ld b,a			;a41f
 	ld a,(0bdd2h)		;a420   ; 0xBDD2 musica pedida
 	cp b			;a423
-	jr c,L_A42B		;a424
+	jr c,psg_musica_empieza		;a424
 	jr psg_pistas		;a426
-L_A428:
+psg_musica_nueva:		; La pedida [b14:6676]
 	ld a,(0bdd2h)		;a428   ; 0xBDD2 musica pedida
-L_A42B:
+psg_musica_empieza:		; Pasa a sonar y empieza [b14:6679]
 	ld (0bdd3h),a		;a42b   ; 0xBDD3 musica sonando
 	xor a			;a42e
 	ld (0bdd2h),a		;a42f   ; 0xBDD2 musica pedida
-	call psg_empieza_musica		;a432
-psg_pistas:		; Las tres pistas: leer (b14:6B73) y la envolvente del tono (0xA8B8) [b14:6683]
+	call psg_empieza_musica		;a432   ; psg_empieza_musica: Empieza la musica 0xBDD3
+psg_pistas:		; Las tres pistas: leer (0xA928) y la envolvente del tono (0xA8B8) [b14:6683]
 	di			;a435
 	ld iy,0be20h		;a436   ; 0xBE20 canal A: estado
-	call fm_pista		;a43a   ; psg_pista: Si toca
+	call psg_pista		;a43a   ; psg_pista: Si toca
 	call envolvente		;a43d   ; envolvente: La envolvente de tono del canal IY
 	ld iy,0be40h		;a440   ; 0xBE40 canal B: estado
-	call fm_pista		;a444   ; psg_pista: Si toca
+	call psg_pista		;a444   ; psg_pista: Si toca
 	call envolvente		;a447   ; envolvente: La envolvente de tono del canal IY
 	ld iy,0be60h		;a44a   ; 0xBE60 canal C: estado
-	call fm_pista		;a44e   ; psg_pista: Si toca
+	call psg_pista		;a44e   ; psg_pista: Si toca
 	call envolvente		;a451   ; envolvente: La envolvente de tono del canal IY
 	ld iy,0be80h		;a454   ; 0xBE80 efecto: estado
 	call psg_efecto_pista		;a458   ; psg_efecto_pista: La pista del canal de efectos
@@ -105,11 +103,11 @@ fundido_cuenta:		; Cuenta [b14:66E8]
 	ld (0be1eh),a		;a4a5   ; 0xBE1E fundido: cuadros
 	ld a,(0be1fh)		;a4a8   ; 0xBE1F fundido: pasos
 	cp 003h		;a4ab
-	jr nc,L_A4B1		;a4ad
+	jr nc,fundido_paso		;a4ad
 	ld a,003h		;a4af
-L_A4B1:
+fundido_paso:		; Paso siguiente [b14:66FF]
 	inc a			;a4b1
-	ld (0be1fh),a		;a4b2
+	ld (0be1fh),a		;a4b2   ; 0xBE1F fundido: pasos
 fundido_volumen:		; 0xBE1C = 15 - pasos; a 0, se calla [b14:6703]
 	ld a,(0be1fh)		;a4b5   ; 0xBE1F fundido: pasos
 	ld b,a			;a4b8
@@ -123,7 +121,7 @@ fundido_volumen:		; 0xBE1C = 15 - pasos; a 0, se calla [b14:6703]
 	ld (0be1eh),a		;a4c8   ; 0xBE1E fundido: cuadros
 	ld (0be1fh),a		;a4cb   ; 0xBE1F fundido: pasos
 	jr eco		;a4ce
-eco:		; El eco: 0xBE39 cuenta la posicion en el bufer de 0xBF00; los canales B y C repiten al A unos cuadros mas tarde (0xBE59, 0xFD9A) [b14:671E]
+eco:		; El eco: 0xBE39 cuenta la posicion en el bufer de 0xBF00; los canales B y C repiten al A unos cuadros mas tarde (0xBE59, 0xBE79) [b14:671E]
 	ld a,(0be3dh)		;a4d0   ; 0xBE3D eco: lento
 	and a			;a4d3
 	jr z,eco_paso		;a4d4
@@ -153,23 +151,23 @@ eco_b_pon:		; Guarda [b14:6744]
 	ld a,(0be39h)		;a4f9   ; 0xBE39 eco: posicion
 	sub 004h		;a4fc
 	cp 0f0h		;a4fe
-	jr c,L_A504		;a500
+	jr c,eco_c_pon		;a500
 	add a,008h		;a502
-L_A504:
-	ld (0be79h),a		;a504
-psg_canal_a:		; El canal A: tono, volumen y mezclador (0xEE04-0xBE06) segun su estado [b14:6755]
+eco_c_pon:		; El del canal C: 4 cuadros [b14:6752]
+	ld (0be79h),a		;a504   ; 0xBE79 eco: retraso del C
+psg_canal_a:		; El canal A: tono, volumen y mezclador (0xBE04-0xBE06) segun su estado [b14:6755]
 	ld a,(0be20h)		;a507   ; 0xBE20 canal A: estado
 	and a			;a50a
 	jr nz,psg_canal_a_nota		;a50b
-	ld (0be04h),a		;a50d   ; 0xEE04 canal A: volumen
+	ld (0be04h),a		;a50d   ; 0xBE04 canal A: volumen
 	jr psg_canal_b		;a510
 psg_canal_a_nota:		; Al empezar nota: volumen y frecuencia [b14:6760]
 	cp 002h		;a512
-	jr nz,L_A553		;a514
+	jr nz,psg_canal_a_sigue		;a514
 	inc a			;a516
 	ld (0be20h),a		;a517   ; 0xBE20 canal A: estado
 	ld a,(0be2fh)		;a51a   ; 0xBE2F canal A: volumen
-	ld (0be04h),a		;a51d   ; 0xEE04 canal A: volumen
+	ld (0be04h),a		;a51d   ; 0xBE04 canal A: volumen
 	ld a,(0be26h)		;a520   ; 0xBE26 canal A: frecuencia (baja)
 	ld (0be05h),a		;a523   ; 0xBE05 canal A: frecuencia (alta)
 	ld a,(0be27h)		;a526   ; 0xBE27 canal A: frecuencia (alta)
@@ -189,12 +187,12 @@ psg_canal_a_ruido:		; Ruido o tono en el mezclador (0xBC01, el R#7 que se manda)
 psg_canal_a_mezcla:		; Guarda el mezclador y marca el cambio (0xBE17) [b14:6794]
 	ld (0bc01h),a		;a546   ; 0xBC01 R#7 del PSG (copia)
 	ld a,0ffh		;a549
-	ld (0be0dh),a		;a54b   ; 0xEE0D canal A: volumen escrito (0xFF: reescribir)
+	ld (0be0dh),a		;a54b   ; 0xBE0D canal A: volumen escrito (0xFF: reescribir)
 	ld (0be17h),a		;a54e   ; 0xBE17 el mezclador cambio
 	jr psg_canal_b		;a551
-L_A553:
-	ld a,(0be2fh)		;a553
-	ld (0be04h),a		;a556
+psg_canal_a_sigue:		; Solo el volumen [b14:67A1]
+	ld a,(0be2fh)		;a553   ; 0xBE2F canal A: volumen
+	ld (0be04h),a		;a556   ; 0xBE04 canal A: volumen
 psg_canal_b:		; El canal B: el efecto (0xBE80) le gana a la musica (0xBE40) [b14:67A7]
 	ld a,(0be80h)		;a559   ; 0xBE80 efecto: estado
 	and a			;a55c
@@ -204,7 +202,7 @@ psg_canal_b:		; El canal B: el efecto (0xBE80) le gana a la musica (0xBE40) [b14
 	jr nz,psg_canal_b_musica		;a563
 	xor a			;a565
 	ld (0be07h),a		;a566   ; 0xBE07 canal B: volumen
-	jp L_A5FB		;a569   ; psg_canal_c: El canal C
+	jp psg_canal_c		;a569   ; psg_canal_c: El canal C
 psg_canal_b_musica:		; La musica [b14:67BA]
 	ld a,(0be15h)		;a56c   ; 0xBE15 el efecto acabo
 	and a			;a56f
@@ -213,15 +211,15 @@ psg_canal_b_musica:		; La musica [b14:67BA]
 	ld (0be15h),a		;a573   ; 0xBE15 el efecto acabo
 	ld a,(0be40h)		;a576   ; 0xBE40 canal B: estado
 	cp 002h		;a579
-	jr z,L_A586		;a57b
+	jr z,psg_canal_b_nota		;a57b
 	jr psg_canal_b_pon		;a57d
 psg_canal_b_estado:		; Estado [b14:67CD]
 	ld a,(0be40h)		;a57f   ; 0xBE40 canal B: estado
 	cp 002h		;a582
 	jr nz,psg_canal_b_sigue		;a584
-L_A586:
+psg_canal_b_nota:		; Nota nueva [b14:67D4]
 	inc a			;a586
-	ld (0be40h),a		;a587
+	ld (0be40h),a		;a587   ; 0xBE40 canal B: estado
 psg_canal_b_pon:		; Volumen y frecuencia [b14:67D8]
 	ld a,(0be4fh)		;a58a   ; 0xBE4F canal B: volumen
 	ld (0be07h),a		;a58d   ; 0xBE07 canal B: volumen
@@ -246,14 +244,14 @@ psg_canal_b_mezcla:		; Guarda [b14:6804]
 	ld a,0ffh		;a5b9
 	ld (0be0eh),a		;a5bb   ; 0xBE0E canal B: volumen escrito
 	ld (0be17h),a		;a5be   ; 0xBE17 el mezclador cambio
-	jr L_A5FB		;a5c1
+	jr psg_canal_c		;a5c1
 psg_canal_b_sigue:		; Solo el volumen [b14:6811]
 	ld a,(0be4fh)		;a5c3   ; 0xBE4F canal B: volumen
 	ld (0be07h),a		;a5c6   ; 0xBE07 canal B: volumen
-	jr L_A5FB		;a5c9
+	jr psg_canal_c		;a5c9
 psg_canal_b_efecto:		; El efecto en el canal B [b14:6819]
 	cp 002h		;a5cb
-	jr nz,L_A5F5		;a5cd
+	jr nz,psg_canal_b_efecto_sigue		;a5cd
 	inc a			;a5cf
 	ld (0be80h),a		;a5d0   ; 0xBE80 efecto: estado
 	ld a,(0be8fh)		;a5d3   ; 0xBE8F efecto: volumen
@@ -269,22 +267,22 @@ psg_canal_b_efecto:		; El efecto en el canal B [b14:6819]
 	res 4,a		;a5ef
 	set 1,a		;a5f1
 	jr psg_canal_b_mezcla		;a5f3
-L_A5F5:
-	ld a,(0be8fh)		;a5f5
-	ld (0be07h),a		;a5f8
-L_A5FB:
-	ld a,(0be60h)		;a5fb
+psg_canal_b_efecto_sigue:		; Volumen del efecto [b14:6843]
+	ld a,(0be8fh)		;a5f5   ; 0xBE8F efecto: volumen
+	ld (0be07h),a		;a5f8   ; 0xBE07 canal B: volumen
+psg_canal_c:		; El canal C: igual que el A [b14:6849]
+	ld a,(0be60h)		;a5fb   ; 0xBE60 canal C: estado
 	and a			;a5fe
 	jr nz,psg_canal_c_nota		;a5ff
-	ld (0be0ah),a		;a601
+	ld (0be0ah),a		;a601   ; 0xBE0A canal C: volumen
 	jr psg_escribe_a		;a604
 psg_canal_c_nota:		; Nota nueva [b14:6854]
 	cp 002h		;a606
-	jr nz,L_A647		;a608
+	jr nz,psg_canal_c_sigue		;a608
 	inc a			;a60a
 	ld (0be60h),a		;a60b   ; 0xBE60 canal C: estado
 	ld a,(0be6fh)		;a60e   ; 0xBE6F canal C: volumen
-	ld (0be0ah),a		;a611   ; 0xEE0A canal C: volumen
+	ld (0be0ah),a		;a611   ; 0xBE0A canal C: volumen
 	ld a,(0be66h)		;a614   ; 0xBE66 canal C: frecuencia (baja)
 	ld (0be0bh),a		;a617   ; 0xBE0B canal C: frecuencia (alta)
 	ld a,(0be67h)		;a61a   ; 0xBE67 canal C: frecuencia (alta)
@@ -295,30 +293,30 @@ psg_canal_c_nota:		; Nota nueva [b14:6854]
 	ld a,(0bc01h)		;a627   ; 0xBC01 R#7 del PSG (copia)
 	res 5,a		;a62a
 	set 2,a		;a62c
-	jr L_A63A		;a62e
+	jr psg_canal_c_mezcla		;a62e
 psg_canal_c_ruido:		; Mezclador [b14:687E]
 	ld (0be0ch),a		;a630   ; 0xBE0C canal C: frecuencia (baja)
 	ld a,(0bc01h)		;a633   ; 0xBC01 R#7 del PSG (copia)
 	set 5,a		;a636
 	res 2,a		;a638
-L_A63A:
-	ld (0bc01h),a		;a63a
+psg_canal_c_mezcla:		; Guarda [b14:6888]
+	ld (0bc01h),a		;a63a   ; 0xBC01 R#7 del PSG (copia)
 	ld a,0ffh		;a63d
-	ld (0be0fh),a		;a63f
-	ld (0be17h),a		;a642
+	ld (0be0fh),a		;a63f   ; 0xBE0F canal C: volumen escrito
+	ld (0be17h),a		;a642   ; 0xBE17 el mezclador cambio
 	jr psg_escribe_a		;a645
-L_A647:
-	ld a,(0be6fh)		;a647
-	ld (0be0ah),a		;a64a
+psg_canal_c_sigue:		; Solo el volumen [b14:6895]
+	ld a,(0be6fh)		;a647   ; 0xBE6F canal C: volumen
+	ld (0be0ah),a		;a64a   ; 0xBE0A canal C: volumen
 psg_escribe_a:		; Al PSG el canal A: frecuencia (con el vibrato, 0xA678), volumen menos el fundido, y al bufer del eco [b14:689B]
 	ld iy,0be20h		;a64d   ; 0xBE20 canal A: estado
-	ld a,(0be0dh)		;a651   ; 0xEE0D canal A: volumen escrito (0xFF: reescribir)
+	ld a,(0be0dh)		;a651   ; 0xBE0D canal A: volumen escrito (0xFF: reescribir)
 	cp 0ffh		;a654
 	jr z,psg_a_sin_cambio		;a656
 	call vibrato_a		;a658   ; vibrato_a: Frecuencia - el vibrato
-	ld a,(0be0dh)		;a65b   ; 0xEE0D canal A: volumen escrito (0xFF: reescribir)
+	ld a,(0be0dh)		;a65b   ; 0xBE0D canal A: volumen escrito (0xFF: reescribir)
 	ld b,a			;a65e
-	ld a,(0be04h)		;a65f   ; 0xEE04 canal A: volumen
+	ld a,(0be04h)		;a65f   ; 0xBE04 canal A: volumen
 	cp b			;a662
 	jp nz,volumen_a		;a663   ; volumen_a: R#8 = volumen - fundido
 	ld a,(iy+013h)		;a666   ; +0x13 vibrato
@@ -381,8 +379,8 @@ psg_a_sin_cambio:		; Sin cambio de nota: solo si hay vibrato [b14:6907]
 volumen_a:		; R#8 = volumen - fundido [b14:691F]
 	ld a,(0be1ch)		;a6d1   ; 0xBE1C fundido: lo que se resta
 	ld b,a			;a6d4
-	ld a,(0be04h)		;a6d5   ; 0xEE04 canal A: volumen
-	ld (0be0dh),a		;a6d8   ; 0xEE0D canal A: volumen escrito (0xFF: reescribir)
+	ld a,(0be04h)		;a6d5   ; 0xBE04 canal A: volumen
+	ld (0be0dh),a		;a6d8   ; 0xBE0D canal A: volumen escrito (0xFF: reescribir)
 	sub b			;a6db
 	jr nc,volumen_a_pon		;a6dc
 	xor a			;a6de
@@ -402,10 +400,10 @@ eco_guarda:		; Si hay eco (+0x1F), guarda volumen y frecuencia en el bufer (0xBF
 	ld a,(iy+01dh)		;a6f5   ; +0x1D eco en este canal
 	and a			;a6f8
 	jr z,eco_volumen		;a6f9
-	ld a,(0be04h)		;a6fb   ; 0xEE04 canal A: volumen
+	ld a,(0be04h)		;a6fb   ; 0xBE04 canal A: volumen
 	jr eco_escribe		;a6fe
 eco_volumen:		; El volumen del eco, 2 menos [b14:694E]
-	ld a,(0be04h)		;a700   ; 0xEE04 canal A: volumen
+	ld a,(0be04h)		;a700   ; 0xBE04 canal A: volumen
 	sub 002h		;a703
 	jr nc,eco_escribe		;a705
 	xor a			;a707
@@ -466,7 +464,7 @@ psg_escribe_b_musica:		; La musica del canal B [b14:69A7]
 	ld a,(0be07h)		;a76b   ; 0xBE07 canal B: volumen
 	cp b			;a76e
 	jr z,eco_c		;a76f
-	jr L_A7C5		;a771
+	jr volumen_b		;a771
 vibrato_b:		; Vibrato del B [b14:69C1]
 	ld a,(iy+013h)		;a773   ; +0x13 vibrato
 	and a			;a776
@@ -479,10 +477,10 @@ vibrato_b:		; Vibrato del B [b14:69C1]
 	ld d,(iy+01bh)		;a783   ; +0x1B vibrato (alto)
 	ld a,(iy+01ch)		;a786
 	and a			;a789
-	jr nz,L_A78F		;a78a
+	jr nz,vibrato_b_resta		;a78a
 	add hl,de			;a78c
 	jr vibrato_b_guarda		;a78d
-L_A78F:
+vibrato_b_resta:		; Resta [b14:69DD]
 	xor a			;a78f
 	sbc hl,de		;a790
 vibrato_b_guarda:		; Guarda [b14:69E0]
@@ -505,7 +503,7 @@ frecuencia_b:		; R#3 y R#2 [b14:69EE]
 psg_b_sin_cambio:		; Sin cambio [b14:69FD]
 	call vibrato_b		;a7af   ; vibrato_b: Vibrato del B
 	and a			;a7b2
-	jr nz,L_A7C5		;a7b3
+	jr nz,volumen_b		;a7b3
 frecuencia_b_pon:		; La de antes [b14:6A03]
 	ld a,(0be08h)		;a7b5   ; 0xBE08 canal B: frecuencia (alta)
 	ld b,003h		;a7b8
@@ -513,10 +511,10 @@ frecuencia_b_pon:		; La de antes [b14:6A03]
 	ld a,(0be09h)		;a7bd   ; 0xBE09 canal B: frecuencia (baja)
 	ld b,002h		;a7c0
 	call psg_escribe		;a7c2   ; psg_escribe: Registro B = A
-L_A7C5:
+volumen_b:		; R#9 [b14:6A13]
 	ld a,(0be1ch)		;a7c5   ; el canal B: volumen - el fundido (como b14:6A13)
 	ld b,a			;a7c8
-	ld a,(0be07h)		;a7c9
+	ld a,(0be07h)		;a7c9   ; 0xBE07 canal B: volumen
 	ld (0be0eh),a		;a7cc   ; lo escrito
 	sub b			;a7cf
 	jr nc,volumen_b_pon		;a7d0
@@ -529,7 +527,7 @@ eco_c:		; El eco en el canal C [b14:6A27]
 	ld iy,0be20h		;a7d9   ; 0xBE20 canal A: estado
 	ld a,(iy+01dh)		;a7dd   ; +0x1D eco en este canal
 	and a			;a7e0
-	jp z,L_A80D		;a7e1   ; psg_escribe_c: El canal C
+	jp z,psg_escribe_c		;a7e1   ; psg_escribe_c: El canal C
 	ld a,(iy+01eh)		;a7e4   ; +0x1E posicion del eco
 	sub 008h		;a7e7
 	ld hl,0bf00h		;a7e9   ; 0xBF00 bufer del eco
@@ -541,7 +539,7 @@ eco_c:		; El eco en el canal C [b14:6A27]
 	srl a		;a7f2   ; /4
 	srl a		;a7f4   ; /8
 	srl a		;a7f6
-	ld (0be0ah),a		;a7f8   ; 0xEE0A canal C: volumen
+	ld (0be0ah),a		;a7f8   ; 0xBE0A canal C: volumen
 	ld a,(hl)			;a7fb
 	and 00fh		;a7fc
 	ld (0be0bh),a		;a7fe   ; 0xBE0B canal C: frecuencia (alta)
@@ -550,34 +548,34 @@ eco_c:		; El eco en el canal C [b14:6A27]
 	ld (0be0ch),a		;a803   ; 0xBE0C canal C: frecuencia (baja)
 	ld iy,0be60h		;a806   ; 0xBE60 canal C: estado
 	jp frecuencia_c_pon		;a80a   ; frecuencia_c_pon: La de antes
-L_A80D:
+psg_escribe_c:		; El canal C [b14:6A5B]
 	ld iy,0be60h		;a80d   ; el canal C (como b14:6A5B)
 	ld a,(0be0fh)		;a811   ; 0xFF: reescribir
 	cp 0ffh		;a814
-	jr z,L_A863		;a816
-	call L_A827		;a818   ; vibrato del C
-	ld a,(0be0fh)		;a81b
+	jr z,psg_c_sin_cambio		;a816
+	call vibrato_c		;a818   ; vibrato del C
+	ld a,(0be0fh)		;a81b   ; 0xBE0F canal C: volumen escrito
 	ld b,a			;a81e
-	ld a,(0be0ah)		;a81f
+	ld a,(0be0ah)		;a81f   ; 0xBE0A canal C: volumen
 	cp b			;a822
 	jr z,psg_ruido		;a823
-	jr L_A879		;a825
-L_A827:
+	jr volumen_c		;a825
+vibrato_c:		; Vibrato del C [b14:6A75]
 	ld a,(iy+013h)		;a827   ; sin vibrato, nada (como b14:6A75)
 	and a			;a82a
 	ret z			;a82b
 	ld a,(0be0ch)		;a82c   ; la frecuencia del canal C
 	ld l,a			;a82f
-	ld a,(0be0bh)		;a830
+	ld a,(0be0bh)		;a830   ; 0xBE0B canal C: frecuencia (alta)
 	ld h,a			;a833
 	ld e,(iy+01ah)		;a834   ; menos el vibrato
 	ld d,(iy+01bh)		;a837   ; +0x1B vibrato (alto)
 	ld a,(iy+01ch)		;a83a
 	and a			;a83d
-	jr nz,L_A843		;a83e
+	jr nz,vibrato_c_resta		;a83e
 	add hl,de			;a840
 	jr vibrato_c_guarda		;a841
-L_A843:
+vibrato_c_resta:		; Resta [b14:6A91]
 	xor a			;a843
 	sbc hl,de		;a844
 vibrato_c_guarda:		; Guarda [b14:6A94]
@@ -597,10 +595,10 @@ frecuencia_c:		; R#5 y R#4 [b14:6AA2]
 	call psg_escribe		;a85d   ; psg_escribe: Registro B = A
 	ld a,001h		;a860
 	ret			;a862
-L_A863:
-	call L_A827		;a863
+psg_c_sin_cambio:		; Sin cambio [b14:6AB1]
+	call vibrato_c		;a863   ; vibrato_c: Vibrato del C
 	and a			;a866
-	jr nz,L_A879		;a867
+	jr nz,volumen_c		;a867
 frecuencia_c_pon:		; La de antes [b14:6AB7]
 	ld a,(0be0bh)		;a869   ; 0xBE0B canal C: frecuencia (alta)
 	ld b,005h		;a86c
@@ -608,10 +606,10 @@ frecuencia_c_pon:		; La de antes [b14:6AB7]
 	ld a,(0be0ch)		;a871   ; 0xBE0C canal C: frecuencia (baja)
 	ld b,004h		;a874
 	call psg_escribe		;a876   ; psg_escribe: Registro B = A
-L_A879:
+volumen_c:		; R#10 [b14:6AC7]
 	ld a,(0be1ch)		;a879   ; el canal C: volumen - el fundido (como b14:6AC7)
 	ld b,a			;a87c
-	ld a,(0be0ah)		;a87d
+	ld a,(0be0ah)		;a87d   ; 0xBE0A canal C: volumen
 	ld (0be0fh),a		;a880   ; lo escrito
 	sub b			;a883
 	jr nc,volumen_c_pon		;a884
@@ -673,9 +671,9 @@ envolvente_tabla:		; La tabla de la envolvente [b14:6B32]
 	add a,a			;a8f0
 	ld hl,0aeech		;a8f1
 	add a,l			;a8f4   ; HL + A
-	jr nc,L_A8F8		;a8f5
+	jr nc,envolvente_ptr		;a8f5
 	inc h			;a8f7   ; acarreo
-L_A8F8:
+envolvente_ptr:		; Su puntero [b14:6B46]
 	ld l,a			;a8f8
 	ld e,(hl)			;a8f9
 	inc hl			;a8fa
@@ -701,9 +699,9 @@ L_A904:
 	ld d,000h		;a916
 	ld a,(iy+018h)		;a918   ; +0x18 la cantidad base
 	ld e,a			;a91b
-L_A91C:
+envolvente_suma:		; Suma [b14:6B67]
 	add hl,de			;a91c
-	djnz L_A91C		;a91d
+	djnz envolvente_suma		;a91d
 envolvente_guarda:		; En +0x1A, +0x1B [b14:6B6A]
 	ld a,l			;a91f
 	ld (iy+01ah),a		;a920   ; +0x1A vibrato (bajo)
@@ -712,27 +710,26 @@ envolvente_guarda:		; En +0x1A, +0x1B [b14:6B6A]
 	ret			;a927
 
 ; ----------------------------------------------------------------------
-; ===== Leer la pista de un canal FM =====
 ; ===== Leer la pista de un canal del PSG =====
 ; ----------------------------------------------------------------------
-fm_pista:		; Si toca (+0 = 1), lee la pista (+1, +2): ordenes de 0xF7 en adelante, notas y silencios [b14:6214]
+psg_pista:		; Si toca (+0 = 1), lee la pista: ordenes desde 0xF7, notas y silencios [b14:6B73]
 	ld a,(iy+000h)		;a928   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
 	and a			;a92b
 	ret z			;a92c
 	cp 001h		;a92d
-	jp nz,psg_espera		;a92f   ; fm_duracion: Mientras suena
+	jp nz,psg_espera		;a92f   ; psg_espera: Cuenta atras de la nota
 	ld e,(iy+001h)		;a932   ; +0x01 pista (baja)
 	ld d,(iy+002h)		;a935   ; +0x02 pista (alta)
 psg_orden:		; Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD dos bytes de volumen, 0xFC tempo, 0xFB vibrato, 0xFA eco, 0xF9 envolvente de tono, 0xF8 fundido [b14:6B83]
 	ld a,(de)			;a938   ; el byte de la pista
 	cp 0ffh		;a939   ; 0xFF fin
-	jp z,fm_fin		;a93b   ; psg_fin: 0xFF
+	jp z,psg_fin		;a93b   ; psg_fin: 0xFF
 	cp 0feh		;a93e   ; 0xFE punto de vuelta
-	jp z,fm_vuelta		;a940   ; psg_salta: 0xFE nn nn
+	jp z,psg_salta		;a940   ; psg_salta: 0xFE nn nn
 	cp 0fdh		;a943   ; 0xFD volumen
-	jp z,fm_frase		;a945   ; psg_volumen_orden: Orden con dos bytes de volumen
+	jp z,psg_volumen_orden		;a945   ; psg_volumen_orden: Orden con dos bytes de volumen
 	cp 0fch		;a948   ; 0xFC tempo
-	jp z,fm_tempo		;a94a   ; psg_tempo: Tempo
+	jp z,psg_tempo		;a94a   ; psg_tempo: Tempo
 	cp 0fbh		;a94d   ; 0xFB vibrato
 	jp z,psg_vibrato		;a94f   ; psg_vibrato: Vibrato
 	cp 0fah		;a952   ; 0xFA eco
@@ -775,16 +772,16 @@ psg_silencio:		; Silencio: su duracion de la tabla del tempo (0xBE19) [b14:6BD7]
 	pop de			;a99b
 	pop af			;a99c
 	add a,l			;a99d   ; HL + A
-	jr nc,L_A9A1		;a99e
+	jr nc,psg_silencio_lee		;a99e
 	inc h			;a9a0   ; acarreo
-L_A9A1:
+psg_silencio_lee:		; Lee [b14:6BEC]
 	ld l,a			;a9a1
 	ld a,(hl)			;a9a2
 psg_silencio_pon:		; Duracion y a esperar [b14:6BEE]
 	ld (iy+005h),a		;a9a3   ; +0x05 duracion
 	xor a			;a9a6
-	jp fm_nota_hecha		;a9a7   ; psg_nota_hecha: +0 = 2 y guarda donde sigue la pista
-psg_ruido_nota:		; Nota de ruido (nibble alto 1): la frecuencia del ruido de b14:7031 [b14:6BF5]
+	jp psg_nota_hecha		;a9a7   ; psg_nota_hecha: +0 = 2 y guarda donde sigue la pista
+psg_ruido_nota:		; Nota de ruido (nibble alto 1): la frecuencia del ruido de 0xAE19 [b14:6BF5]
 	cp 010h		;a9aa
 	jr nz,psg_nota		;a9ac
 	ld (iy+00fh),00ah		;a9ae   ; +0x0F volumen
@@ -792,7 +789,7 @@ psg_ruido_nota:		; Nota de ruido (nibble alto 1): la frecuencia del ruido de b14
 	ld a,(de)			;a9b6
 	and 00fh		;a9b7
 	cp 00fh		;a9b9
-	jr nz,L_A9CA		;a9bb
+	jr nz,psg_ruido_tabla		;a9bb
 	inc de			;a9bd
 	ld a,(de)			;a9be
 	ld (iy+005h),a		;a9bf   ; +0x05 duracion
@@ -800,7 +797,7 @@ psg_ruido_nota:		; Nota de ruido (nibble alto 1): la frecuencia del ruido de b14
 	ld a,(de)			;a9c3
 	ld (iy+003h),a		;a9c4   ; +0x03 envolvente de volumen (baja)
 	jp psg_octava		;a9c7   ; psg_octava: La octava
-L_A9CA:
+psg_ruido_tabla:		; Tabla del ruido [b14:6C15]
 	ld hl,0ae19h		;a9ca
 	add a,l			;a9cd   ; HL + A
 	jr nc,psg_ruido_pon		;a9ce
@@ -811,7 +808,7 @@ psg_ruido_pon:		; Guarda [b14:6C1C]
 	ld (iy+003h),a		;a9d3   ; +0x03 envolvente de volumen (baja)
 	ld a,(de)			;a9d6
 	and 00fh		;a9d7
-	jp L_AA1B		;a9d9   ; psg_duracion_tabla: De la tabla del tempo
+	jp psg_duracion_tabla		;a9d9   ; psg_duracion_tabla: De la tabla del tempo
 psg_nota:		; La nota (nibble alto - 2) y su envolvente de volumen [b14:6C27]
 	and 0f0h		;a9dc
 	rrca			;a9de   ; nibble alto
@@ -847,11 +844,11 @@ psg_duracion:		; La duracion (0x0F: el byte siguiente) [b14:6C5A]
 	ld a,(de)			;aa0f
 	and 00fh		;aa10
 	cp 00fh		;aa12
-	jr nz,L_AA1B		;aa14
+	jr nz,psg_duracion_tabla		;aa14
 	inc de			;aa16
 	ld a,(de)			;aa17
-	jp L_AA32		;aa18   ; psg_duracion_pon: Guarda
-L_AA1B:
+	jp psg_duracion_pon		;aa18   ; psg_duracion_pon: Guarda
+psg_duracion_tabla:		; De la tabla del tempo [b14:6C66]
 	push af			;aa1b   ; la duracion de la tabla del tempo (como b14:6C66)
 	ld hl,0ade6h		;aa1c
 	ld a,(0be19h)		;aa1f   ; el tempo x 2
@@ -866,14 +863,14 @@ L_AA1B:
 	pop de			;aa2a
 	pop af			;aa2b
 	add a,l			;aa2c   ; HL + A
-	jr nc,L_AA30		;aa2d
+	jr nc,psg_duracion_lee		;aa2d
 	inc h			;aa2f   ; acarreo
-L_AA30:
+psg_duracion_lee:		; Lee [b14:6C7B]
 	ld l,a			;aa30
 	ld a,(hl)			;aa31
-L_AA32:
+psg_duracion_pon:		; Guarda [b14:6C7D]
 	ld (iy+005h),a		;aa32   ; +0x05 duracion
-psg_octava:		; La octava (byte siguiente) y la frecuencia de la nota (b14:7040) [b14:6C80]
+psg_octava:		; La octava (byte siguiente) y la frecuencia de la nota (0xAE28) [b14:6C80]
 	inc de			;aa35   ; el byte de la octava
 	ld a,(de)			;aa36
 	and 0f0h		;aa37   ; la octava (nibble alto)
@@ -881,7 +878,7 @@ psg_octava:		; La octava (byte siguiente) y la frecuencia de la nota (b14:7040) 
 	rrca			;aa3a
 	rrca			;aa3b
 	and a			;aa3c
-	jr nz,L_AA5D		;aa3d   ; distinta de 0: de la tabla
+	jr nz,psg_frecuencia_tabla		;aa3d   ; distinta de 0: de la tabla
 	ld a,(de)			;aa3f   ; 0x0F: la frecuencia viene en la pista
 	and 00fh		;aa40
 	cp 00fh		;aa42
@@ -891,13 +888,13 @@ psg_octava:		; La octava (byte siguiente) y la frecuencia de la nota (b14:7040) 
 	ld (iy+006h),a		;aa48   ; +0x06 frecuencia (baja)
 	ld (0be1ah),a		;aa4b   ; 0xBE1A el ruido cambio
 	ld (iy+007h),00fh		;aa4e   ; +0x07 frecuencia (alta)
-	jp fm_nota_hecha		;aa52   ; psg_nota_hecha: +0 = 2 y guarda donde sigue la pista
+	jp psg_nota_hecha		;aa52   ; psg_nota_hecha: +0 = 2 y guarda donde sigue la pista
 psg_frecuencia_directa:		; Frecuencia dada en la pista [b14:6CA0]
 	ld (0be12h),a		;aa55   ; 0xBE12 byte de la orden (1)
 	inc de			;aa58
 	ld a,(de)			;aa59
 	jp psg_frecuencia_pon		;aa5a   ; psg_frecuencia_pon: En +6, +7
-L_AA5D:
+psg_frecuencia_tabla:		; De la tabla de notas [b14:6CA8]
 	ld hl,0ae28h		;aa5d
 	add a,l			;aa60   ; HL + A
 	jr nc,psg_frecuencia_lee		;aa61
@@ -914,49 +911,48 @@ psg_frecuencia_lee:		; Lee [b14:6CAF]
 	rlca			;aa71
 	ld hl,(0be10h)		;aa72   ; 0xBE10 volumen de la nota (1)
 	add a,l			;aa75   ; HL + A
-	jr nc,L_AA79		;aa76
+	jr nc,psg_frecuencia_alta		;aa76
 	inc h			;aa78   ; acarreo
-L_AA79:
+psg_frecuencia_alta:		; El byte alto [b14:6CC4]
 	ld l,a			;aa79
 	ld a,(hl)			;aa7a
-	ld (0be12h),a		;aa7b
+	ld (0be12h),a		;aa7b   ; 0xBE12 byte de la orden (1)
 	inc hl			;aa7e
 	ld a,(hl)			;aa7f
 psg_frecuencia_pon:		; En +6, +7 [b14:6CCB]
 	ld (iy+007h),a		;aa80   ; +0x07 frecuencia (alta)
 	ld a,(0be12h)		;aa83   ; 0xBE12 byte de la orden (1)
 	ld (iy+006h),a		;aa86   ; +0x06 frecuencia (baja)
-fm_nota_hecha:		; +0 = 2: empieza en el cuadro siguiente [b14:6326]
+psg_nota_hecha:		; +0 = 2 y guarda donde sigue la pista [b14:6CD4]
 	ld (iy+000h),002h		;aa89   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-fm_pista_sigue:		; Guarda donde sigue la pista [b14:632A]
 	inc de			;aa8d
 	ld a,e			;aa8e
 	ld (iy+001h),a		;aa8f   ; +0x01 pista (baja)
 	ld a,d			;aa92
 	ld (iy+002h),a		;aa93   ; +0x02 pista (alta)
 	ret			;aa96
-fm_fin:		; 0xFF: si hay que repetir (+0x10), vuelve al principio; si no, el canal se calla [b14:6334]
+psg_fin:		; 0xFF: repite si quedan vueltas (+0x0C), si no se calla y la musica acaba [b14:6CE2]
 	ld a,(iy+010h)		;aa97   ; +0x10 repetir
 	and a			;aa9a
 	jr z,psg_fin_calla		;aa9b
-	ld a,(iy+00ch)		;aa9d   ; +0x0C veces de la frase
+	ld a,(iy+00ch)		;aa9d   ; +0x0C vueltas que quedan
 	sub 001h		;aaa0
-	ld (iy+00ch),a		;aaa2   ; +0x0C veces de la frase
+	ld (iy+00ch),a		;aaa2   ; +0x0C vueltas que quedan
 	and a			;aaa5
-	jr z,fm_fin_repite		;aaa6
-	ld a,(iy+00dh)		;aaa8   ; +0x0D frase (baja)
+	jr z,psg_fin_repite		;aaa6
+	ld a,(iy+00dh)		;aaa8
 	ld (iy+001h),a		;aaab   ; +0x01 pista (baja)
-	ld a,(iy+00eh)		;aaae   ; +0x0E frase (alta)
+	ld a,(iy+00eh)		;aaae
 	ld (iy+002h),a		;aab1   ; +0x02 pista (alta)
-	jp fm_pista		;aab4   ; fm_pista: Si toca
-fm_fin_repite:		; Vuelve al principio guardado [b14:6354]
-	ld a,(iy+00ah)		;aab7   ; +0x0A vuelta de la frase (baja)
+	jp psg_pista		;aab4   ; psg_pista: Si toca
+psg_fin_repite:		; Al principio guardado [b14:6D02]
+	ld a,(iy+00ah)		;aab7   ; +0x0A vuelta (baja)
 	ld (iy+001h),a		;aaba   ; +0x01 pista (baja)
-	ld a,(iy+00bh)		;aabd   ; +0x0B vuelta de la frase (alta)
+	ld a,(iy+00bh)		;aabd   ; +0x0B vuelta (alta)
 	ld (iy+002h),a		;aac0   ; +0x02 pista (alta)
 	ld (iy+000h),001h		;aac3   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
 	ld (iy+010h),000h		;aac7   ; +0x10 repetir
-	jp fm_pista		;aacb   ; fm_pista: Si toca
+	jp psg_pista		;aacb   ; psg_pista: Si toca
 psg_fin_calla:		; Musica acabada (0xBDD3), mezclador callado, el canal a cero [b14:6D19]
 	ld (0bdd3h),a		;aace   ; 0xBDD3 musica sonando
 	ld a,0ffh		;aad1
@@ -964,12 +960,12 @@ psg_fin_calla:		; Musica acabada (0xBDD3), mezclador callado, el canal a cero [b
 	ld b,060h		;aad6
 	push iy		;aad8
 	pop hl			;aada   ; HL = la ficha
-L_AADB:
+psg_canal_cero:		; Bucle [b14:6D26]
 	ld (hl),000h		;aadb
 	inc hl			;aadd
-	djnz L_AADB		;aade
+	djnz psg_canal_cero		;aade
 	ret			;aae0
-fm_vuelta:		; 0xFE nn nn: nuevo principio (+8, +9) y sigue alli [b14:6386]
+psg_salta:		; 0xFE nn nn: el punto de vuelta [b14:6D2C]
 	inc de			;aae1
 	ld a,(de)			;aae2
 	ld (iy+008h),a		;aae3   ; +0x08 principio (bajo)
@@ -978,39 +974,38 @@ fm_vuelta:		; 0xFE nn nn: nuevo principio (+8, +9) y sigue alli [b14:6386]
 	ld a,(de)			;aaea
 	ld (iy+009h),a		;aaeb   ; +0x09 principio (alto)
 	ld (iy+002h),a		;aaee   ; +0x02 pista (alta)
-	jp fm_pista		;aaf1   ; fm_pista: Si toca
-fm_frase:		; 0xFD n nn nn: toca la frase de nn n veces (guarda la vuelta en +0x0A, +0x0B y la cuenta en +0x0C) [b14:6399]
+	jp psg_pista		;aaf1   ; psg_pista: Si toca
+psg_volumen_orden:		; Orden con dos bytes de volumen [b14:6D3F]
 	inc de			;aaf4
 	ld a,(de)			;aaf5
-	ld (0be12h),a		;aaf6   ; 0xEE04 veces de la frase (orden 0xFD)
+	ld (0be12h),a		;aaf6   ; 0xBE12 byte de la orden (1)
 	inc de			;aaf9
 	ld a,(de)			;aafa
-	ld (0be13h),a		;aafb   ; 0xBE05 frase (baja)
+	ld (0be13h),a		;aafb   ; 0xBE13 byte de la orden (2)
 	inc de			;aafe
 	ld a,(de)			;aaff
-	ld (0be14h),a		;ab00   ; 0xBE06 frase (alta)
+	ld (0be14h),a		;ab00
 	inc de			;ab03
 	ld a,e			;ab04
-	ld (iy+00ah),a		;ab05   ; +0x0A vuelta de la frase (baja)
+	ld (iy+00ah),a		;ab05   ; +0x0A vuelta (baja)
 	ld a,d			;ab08
-	ld (iy+00bh),a		;ab09   ; +0x0B vuelta de la frase (alta)
-	ld a,(0be12h)		;ab0c   ; 0xEE04 veces de la frase (orden 0xFD)
-	ld (iy+00ch),a		;ab0f   ; +0x0C veces de la frase
-	ld a,(0be13h)		;ab12   ; 0xBE05 frase (baja)
+	ld (iy+00bh),a		;ab09   ; +0x0B vuelta (alta)
+	ld a,(0be12h)		;ab0c   ; 0xBE12 byte de la orden (1)
+	ld (iy+00ch),a		;ab0f   ; +0x0C vueltas que quedan
+	ld a,(0be13h)		;ab12   ; 0xBE13 byte de la orden (2)
 	ld (iy+001h),a		;ab15   ; +0x01 pista (baja)
-	ld (iy+00dh),a		;ab18   ; +0x0D frase (baja)
-	ld a,(0be14h)		;ab1b   ; 0xBE06 frase (alta)
+	ld (iy+00dh),a		;ab18
+	ld a,(0be14h)		;ab1b
 	ld (iy+002h),a		;ab1e   ; +0x02 pista (alta)
-	ld (iy+00eh),a		;ab21   ; +0x0E frase (alta)
+	ld (iy+00eh),a		;ab21
 	ld (iy+010h),001h		;ab24   ; +0x10 repetir
-	jp fm_pista		;ab28   ; fm_pista: Si toca
-fm_tempo:		; 0xFC n: tempo (0xBE0C) [b14:63D0]
+	jp psg_pista		;ab28   ; psg_pista: Si toca
+psg_tempo:		; Tempo (0xBE19) [b14:6D76]
 	inc de			;ab2b
 	ld a,(de)			;ab2c
-psg_fundido_pon:		; Guarda [b14:6E11]
-	ld (0be19h),a		;ab2d   ; 0xBE0C tempo
+	ld (0be19h),a		;ab2d   ; 0xBE19 tempo
 	inc de			;ab30
-	jp psg_orden		;ab31   ; fm_orden: Ordenes
+	jp psg_orden		;ab31   ; psg_orden: Ordenes
 psg_vibrato:		; Vibrato: cuanto (+0x13), si se queda (+0x12) y su velocidad [b14:6D7F]
 	inc de			;ab34
 	ld a,(de)			;ab35
@@ -1020,7 +1015,7 @@ psg_vibrato:		; Vibrato: cuanto (+0x13), si se queda (+0x12) y su velocidad [b14
 	jr nz,psg_vibrato_pon		;ab3c
 	ld (iy+013h),a		;ab3e   ; +0x13 vibrato
 	ld (iy+012h),a		;ab41   ; +0x12 vibrato fijo
-	jr L_AB5E		;ab44
+	jr psg_orden_sigue		;ab44
 psg_vibrato_pon:		; Guarda [b14:6D91]
 	ld a,(de)			;ab46
 	and 0f0h		;ab47
@@ -1035,9 +1030,9 @@ psg_vibrato_pon:		; Guarda [b14:6D91]
 	inc de			;ab59
 	ld a,(de)			;ab5a
 	ld (iy+016h),a		;ab5b
-L_AB5E:
+psg_orden_sigue:		; Byte siguiente [b14:6DA9]
 	inc de			;ab5e
-	jp psg_orden		;ab5f
+	jp psg_orden		;ab5f   ; psg_orden: Ordenes
 psg_eco:		; Eco: el retraso (+0x1F) y el bufer a cero [b14:6DAD]
 	inc de			;ab62
 	ld a,(de)			;ab63
@@ -1045,7 +1040,7 @@ psg_eco:		; Eco: el retraso (+0x1F) y el bufer a cero [b14:6DAD]
 	jr nz,psg_eco_pon		;ab65
 	ld (iy+01fh),a		;ab67   ; +0x1F retraso del eco
 	ld (iy+013h),a		;ab6a   ; +0x13 vibrato
-	jr L_AB5E		;ab6d
+	jr psg_orden_sigue		;ab6d
 psg_eco_pon:		; Guarda [b14:6DBA]
 	ld (iy+01eh),000h		;ab6f   ; +0x1E posicion del eco
 	ld (iy+01fh),a		;ab73   ; +0x1F retraso del eco
@@ -1071,7 +1066,7 @@ psg_envolvente_orden:		; Envolvente de tono: encendida o apagada [b14:6DD5]
 	ld (iy+013h),a		;ab8f   ; +0x13 vibrato
 	ld (iy+01dh),a		;ab92   ; +0x1D eco en este canal
 	ld (iy+01fh),a		;ab95   ; +0x1F retraso del eco
-	jr L_AB5E		;ab98
+	jr psg_orden_sigue		;ab98
 psg_envolvente_on:		; Encendida, de uno en uno [b14:6DE5]
 	ld (iy+013h),001h		;ab9a   ; +0x13 vibrato
 	ld (iy+014h),001h		;ab9e   ; +0x14 velocidad del vibrato
@@ -1085,20 +1080,20 @@ psg_fundido_orden:		; El fundido (0xBE1D) [b14:6E03]
 	inc de			;abb8
 	ld a,(de)			;abb9
 	and a			;abba
-	jr nz,L_ABC6		;abbb
+	jr nz,psg_fundido_pon		;abbb
 	ld (0be1ch),a		;abbd   ; 0xBE1C fundido: lo que se resta
 	ld (0be1eh),a		;abc0   ; 0xBE1E fundido: cuadros
 	ld (0be1fh),a		;abc3   ; 0xBE1F fundido: pasos
-L_ABC6:
-	ld (0be1dh),a		;abc6
+psg_fundido_pon:		; Guarda [b14:6E11]
+	ld (0be1dh),a		;abc6   ; 0xBE1D tipo de fundido
 	inc de			;abc9
-	jp psg_orden		;abca
+	jp psg_orden		;abca   ; psg_orden: Ordenes
 psg_duracion_ruido:		; Cuenta atras de la nota de ruido [b14:6E18]
 	ld a,(iy+005h)		;abcd   ; +0x05 duracion
 	sub 001h		;abd0
 	ld (iy+005h),a		;abd2   ; +0x05 duracion
 	and a			;abd5
-	jr nz,fm_tecla_fuera		;abd6
+	jr nz,psg_volumen_env		;abd6
 	ld (iy+000h),001h		;abd8   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
 	call psg_volumen_env_paso		;abdc   ; psg_volumen_env_paso: Paso siguiente
 	jp psg_efecto_pista		;abdf   ; psg_efecto_pista: La pista del canal de efectos
@@ -1107,12 +1102,11 @@ psg_espera:		; Cuenta atras de la nota; al acabar, a leer [b14:6E2D]
 	sub 001h		;abe5
 	ld (iy+005h),a		;abe7   ; +0x05 duracion
 	and a			;abea
-	jr nz,fm_tecla_fuera		;abeb
-fm_duracion_fin:		; A leer [b14:6456]
+	jr nz,psg_volumen_env		;abeb
 	ld (iy+000h),001h		;abed   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-	jp fm_pista		;abf1   ; fm_pista: Si toca
-fm_tecla_fuera:		; La tecla se suelta un poco antes (+4) [b14:645D]
-	ld a,(iy+004h)		;abf4   ; +0x04 tecla (1 dentro, 2 fuera)
+	jp psg_pista		;abf1   ; psg_pista: Si toca
+psg_volumen_env:		; La envolvente de volumen (+3, +4: puntero; +0x11 el paso) [b14:6E3F]
+	ld a,(iy+004h)		;abf4   ; +0x04 envolvente de volumen (alta)
 	and a			;abf7
 	jr nz,psg_volumen_env_1		;abf8
 	ret			;abfa
@@ -1169,13 +1163,13 @@ psg_efecto_pista:		; La pista del canal de efectos (0xBE80) [b14:6E90]
 	ld d,(iy+002h)		;ac52   ; +0x02 pista (alta)
 	ld a,(de)			;ac55   ; el byte de la pista del efecto
 	cp 0ffh		;ac56   ; 0xFF fin
-	jp z,L_AC9D		;ac58   ; psg_efecto_fin: Fin del efecto
+	jp z,psg_efecto_fin		;ac58   ; psg_efecto_fin: Fin del efecto
 	cp 0feh		;ac5b   ; 0xFE vuelta
-	jp z,L_ACE7		;ac5d   ; psg_efecto_vuelta: 0xFE en el efecto
+	jp z,psg_efecto_vuelta		;ac5d   ; psg_efecto_vuelta: 0xFE en el efecto
 	cp 0fdh		;ac60   ; 0xFD volumen
-	jp z,L_ACFA		;ac62   ; psg_efecto_volumen_orden: 0xFD en el efecto
+	jp z,psg_efecto_volumen_orden		;ac62   ; psg_efecto_volumen_orden: 0xFD en el efecto
 	cp 0f0h		;ac65   ; 0xF0: nota de ruido
-	jr nz,L_AC9A		;ac67
+	jr nz,psg_efecto_duracion		;ac67
 	inc de			;ac69
 	ld a,(de)			;ac6a
 	and 0f0h		;ac6b   ; la nota (nibble alto)
@@ -1184,15 +1178,15 @@ psg_efecto_pista:		; La pista del canal de efectos (0xBE80) [b14:6E90]
 	rrca			;ac6f
 	ld hl,0af68h		;ac70
 	add a,l			;ac73   ; HL + A
-	jr nc,L_AC77		;ac74
+	jr nc,psg_efecto_volumen		;ac74
 	inc h			;ac76   ; acarreo
-L_AC77:
+psg_efecto_volumen:		; Volumen del efecto [b14:6EC2]
 	ld l,a			;ac77   ; los dos bytes de volumen del efecto (como b14:6EC2)
 	ld a,(hl)			;ac78
-	ld (0be10h),a		;ac79
+	ld (0be10h),a		;ac79   ; 0xBE10 volumen de la nota (1)
 	inc hl			;ac7c
 	ld a,(hl)			;ac7d
-	ld (0be11h),a		;ac7e
+	ld (0be11h),a		;ac7e   ; 0xBE11 volumen de la nota (2)
 	ld hl,(0be10h)		;ac81   ; su envolvente
 	ld a,(hl)			;ac84
 	and 0f0h		;ac85
@@ -1201,13 +1195,13 @@ L_AC77:
 	rrca			;ac89
 	rrca			;ac8a   ; abajo
 	ld (iy+00fh),a		;ac8b   ; +0x0F volumen
-	ld a,(0be10h)		;ac8e
+	ld a,(0be10h)		;ac8e   ; 0xBE10 volumen de la nota (1)
 	ld (iy+003h),a		;ac91   ; +0x03 envolvente de volumen (baja)
-	ld a,(0be11h)		;ac94
+	ld a,(0be11h)		;ac94   ; 0xBE11 volumen de la nota (2)
 	ld (iy+004h),a		;ac97   ; +0x04 envolvente de volumen (alta)
-L_AC9A:
-	jp psg_duracion		;ac9a
-L_AC9D:
+psg_efecto_duracion:		; Duracion [b14:6EE5]
+	jp psg_duracion		;ac9a   ; psg_duracion: La duracion
+psg_efecto_fin:		; Fin del efecto [b14:6EE8]
 	ld a,(iy+010h)		;ac9d   ; fin del efecto: si repite (+0x10), otra vuelta (como b14:6EE8)
 	and a			;aca0
 	jr z,psg_efecto_acaba		;aca1
@@ -1215,20 +1209,20 @@ L_AC9D:
 	sub 001h		;aca6
 	ld (iy+00ch),a		;aca8   ; +0x0C vueltas que quedan
 	and a			;acab
-	jr z,L_ACBD		;acac   ; a 0: acaba
+	jr z,psg_efecto_repite		;acac   ; a 0: acaba
 	ld a,(iy+00dh)		;acae
 	ld (iy+001h),a		;acb1   ; +0x01 pista (baja)
 	ld a,(iy+00eh)		;acb4
 	ld (iy+002h),a		;acb7   ; +0x02 pista (alta)
-	jp psg_efecto_pista		;acba
-L_ACBD:
+	jp psg_efecto_pista		;acba   ; psg_efecto_pista: La pista del canal de efectos
+psg_efecto_repite:		; El efecto vuelve a empezar [b14:6F08]
 	ld a,(iy+00ah)		;acbd   ; al principio guardado (como b14:6F08)
 	ld (iy+001h),a		;acc0   ; +0x01 pista (baja)
 	ld a,(iy+00bh)		;acc3   ; +0x0B vuelta (alta)
 	ld (iy+002h),a		;acc6   ; +0x02 pista (alta)
 	ld (iy+000h),001h		;acc9   ; a leer
 	ld (iy+010h),000h		;accd   ; +0x10 repetir
-	jp psg_efecto_pista		;acd1
+	jp psg_efecto_pista		;acd1   ; psg_efecto_pista: La pista del canal de efectos
 psg_efecto_acaba:		; Efecto acabado (0xBDD1 = 0) y el canal B vuelve a la musica (0xBE15) [b14:6F1F]
 	xor a			;acd4
 	ld (0bdd1h),a		;acd5   ; 0xBDD1 efecto sonando
@@ -1237,12 +1231,12 @@ psg_efecto_acaba:		; Efecto acabado (0xBDD1 = 0) y el canal B vuelve a la musica
 	ld b,020h		;acdc
 	push iy		;acde
 	pop hl			;ace0   ; HL = la ficha
-L_ACE1:
+psg_efecto_cero:		; Bucle [b14:6F2C]
 	ld (hl),000h		;ace1
 	inc hl			;ace3
-	djnz L_ACE1		;ace4
+	djnz psg_efecto_cero		;ace4
 	ret			;ace6
-L_ACE7:
+psg_efecto_vuelta:		; 0xFE en el efecto [b14:6F32]
 	inc de			;ace7   ; 0xFE en el efecto: nuevo principio (como b14:6F32)
 	ld a,(de)			;ace8
 	ld (iy+008h),a		;ace9   ; +0x08 principio (bajo)
@@ -1251,14 +1245,14 @@ L_ACE7:
 	ld a,(de)			;acf0
 	ld (iy+009h),a		;acf1   ; +0x09 principio (alto)
 	ld (iy+002h),a		;acf4   ; +0x02 pista (alta)
-	jp psg_efecto_pista		;acf7
-L_ACFA:
+	jp psg_efecto_pista		;acf7   ; psg_efecto_pista: La pista del canal de efectos
+psg_efecto_volumen_orden:		; 0xFD en el efecto [b14:6F45]
 	inc de			;acfa   ; 0xFD en el efecto: dos bytes de volumen (como b14:6F45)
 	ld a,(de)			;acfb   ; primer byte de volumen
-	ld (0be12h),a		;acfc
+	ld (0be12h),a		;acfc   ; 0xBE12 byte de la orden (1)
 	inc de			;acff
 	ld a,(de)			;ad00   ; segundo
-	ld (0be13h),a		;ad01
+	ld (0be13h),a		;ad01   ; 0xBE13 byte de la orden (2)
 	inc de			;ad04   ; y otro
 	ld a,(de)			;ad05
 	ld (0be14h),a		;ad06
@@ -1267,18 +1261,18 @@ L_ACFA:
 	ld (iy+00ah),a		;ad0b   ; +0x0A vuelta (baja)
 	ld a,d			;ad0e
 	ld (iy+00bh),a		;ad0f   ; +0x0B vuelta (alta)
-	ld a,(0be12h)		;ad12
+	ld a,(0be12h)		;ad12   ; 0xBE12 byte de la orden (1)
 	ld (iy+00ch),a		;ad15   ; +0x0C vueltas que quedan
-	ld a,(0be13h)		;ad18
+	ld a,(0be13h)		;ad18   ; 0xBE13 byte de la orden (2)
 	ld (iy+001h),a		;ad1b   ; +0x01 pista (baja)
 	ld (iy+00dh),a		;ad1e
 	ld a,(0be14h)		;ad21
 	ld (iy+002h),a		;ad24   ; +0x02 pista (alta)
 	ld (iy+00eh),a		;ad27
 	ld (iy+010h),001h		;ad2a   ; +0x10 repetir
-	jp psg_efecto_pista		;ad2e
-L_AD31:
-	ld hl,0be80h		;ad31
+	jp psg_efecto_pista		;ad2e   ; psg_efecto_pista: La pista del canal de efectos
+psg_empieza_efecto:		; Empieza el efecto 0xBDD1: el canal 0xBE80 a cero y su pista (0xAA49) [b14:6F7C]
+	ld hl,0be80h		;ad31   ; 0xBE80 efecto: estado
 	ld b,020h		;ad34
 psg_efecto_cero_bucle:		; Bucle [b14:6F81]
 	ld (hl),000h		;ad36
@@ -1343,7 +1337,7 @@ psg_volumen:		; Registro B (8, 9 o 10: volumen) = E con 2 menos en el nibble baj
 	cp 00ah		;ada1
 	jr z,psg_volumen_resta		;ada3
 	cp 008h		;ada5
-	jr nz,L_ADB5		;ada7
+	jr nz,psg_registro_b		;ada7
 psg_volumen_resta:		; 2 menos sin bajar de 0 [b14:6FF4]
 	ld a,e			;ada9
 	and 0f0h		;adaa   ; deja el bit de envolvente
@@ -1355,14 +1349,14 @@ psg_volumen_resta:		; 2 menos sin bajar de 0 [b14:6FF4]
 psg_volumen_pon:		; Guarda [b14:6FFE]
 	add a,c			;adb3
 	ld e,a			;adb4
-L_ADB5:
+psg_registro_b:		; Registro B [b14:7000]
 	ld a,b			;adb5
-L_ADB6:
+psg_wrtpsg:		; WRTPSG (registro A, valor E) [b14:7001]
 	jp 00093h		;adb6   ; BIOS WRTPSG - Writes data to PSG-register
 psg_escribe:		; Registro B = A [b14:7004]
 	ld e,a			;adb9
 	ld a,b			;adba
-	jr L_ADB6		;adbb
+	jr psg_wrtpsg		;adbb
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xadbd..0xadc2  (5 bytes)
@@ -1383,7 +1377,7 @@ psg_mezclador_pon:		; R#7 = (A & 0x3F) | 0x80 [b14:700D]
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xadcb..0xadd0  (5 bytes)
-psg_ruido_r6:		; Sin llamar: R#6 (frecuencia del ruido) = A [b14:7016]
+DATA_ADCB:
 	defb 05fh,03eh,006h,018h,0e6h	; adcb
 
 ; ======================================================================
@@ -1405,231 +1399,241 @@ psg_calla_bucle:		; Bucle [b14:702B, la rutina cambia en el disco]
 	ret			;ade5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xade6..0xbc00  (3610 bytes)
+; DATOS sin identificar  0xade6..0xae19  (51 bytes)
 DATA_ADE6:
 	defb 0ech,0adh,0fbh,0adh,00ah,0aeh,080h,060h,040h,030h,020h,018h,010h,00ch,008h,006h	; ade6  .......`@0 .....
 	defb 004h,003h,002h,001h,001h,070h,054h,038h,02ah,01ch,015h,00eh,00ah,007h,005h,003h	; adf6  .....pT8*.......
 	defb 002h,001h,001h,001h,060h,048h,030h,024h,018h,012h,00ch,009h,006h,004h,003h,002h	; ae06  ....`H0$........
-	defb 001h,001h,001h,050h,040h,02ah,01eh,014h,00fh,00ah,007h,004h,003h,001h,001h,001h	; ae16  ...P@*..........
-	defb 001h,001h,038h,0aeh,038h,0aeh,050h,0aeh,068h,0aeh,080h,0aeh,098h,0aeh,0b0h,0aeh	; ae26  ..8.8.P.h.......
-	defb 0c8h,0aeh,00dh,05dh,00ch,09ch,00bh,0e7h,00bh,03ch,00ah,09bh,00ah,002h,009h,073h	; ae36  ...].....<.....s
-	defb 008h,0ebh,008h,06bh,007h,0f2h,007h,080h,007h,014h,006h,0aeh,006h,04eh,005h,0f4h	; ae46  ...k.........N..
-	defb 005h,09eh,005h,04dh,005h,001h,004h,0b9h,004h,075h,004h,035h,003h,0f9h,003h,0c0h	; ae56  ...M.....u.5....
-	defb 003h,08ah,003h,057h,003h,027h,002h,0fah,002h,0cfh,002h,0a7h,002h,081h,002h,05dh	; ae66  ...W.'.........]
-	defb 002h,03bh,002h,01bh,001h,0fch,001h,0e0h,001h,0c5h,001h,0ach,001h,094h,001h,07dh	; ae76  ...............}
-	defb 001h,068h,001h,053h,001h,040h,001h,02eh,001h,01dh,001h,00dh,000h,0feh,000h,0f0h	; ae86  .h.S.@..........
-	defb 000h,0e2h,000h,0d6h,000h,0cah,000h,0beh,000h,0b4h,000h,0aah,000h,0a0h,000h,097h	; ae96  ................
-	defb 000h,08fh,000h,087h,000h,07fh,000h,078h,000h,071h,000h,06bh,000h,065h,000h,05fh	; aea6  .......x.q.k.e._
-	defb 000h,05ah,000h,055h,000h,050h,000h,04ch,000h,047h,000h,043h,000h,040h,000h,03ch	; aeb6  .Z.U.P.L.G.C.@.<
-	defb 000h,039h,000h,035h,000h,032h,000h,030h,000h,02dh,000h,02ah,000h,028h,000h,026h	; aec6  .9.5.2.0.-.*.(.&
-	defb 000h,024h,000h,022h,000h,020h,000h,01eh,000h,01ch,000h,001h,002h,003h,002h,001h	; aed6  .$.". ..........
-	defb 000h,011h,012h,013h,012h,011h,0fch,0aeh,0fch,0aeh,004h,0afh,00ch,0afh,014h,0afh	; aee6  ................
-	defb 01ch,0afh,024h,0afh,02ch,0afh,000h,001h,002h,001h,000h,011h,012h,011h,000h,001h	; aef6  ..$.,...........
-	defb 002h,003h,004h,005h,006h,007h,007h,006h,005h,004h,003h,002h,001h,000h,000h,011h	; af06  ................
-	defb 012h,013h,014h,015h,016h,017h,017h,016h,015h,014h,013h,012h,011h,000h,000h,001h	; af16  ................
-	defb 002h,003h,002h,001h,000h,011h,000h,011h,012h,013h,012h,011h,000h,001h,0edh,0b0h	; af26  ................
-	defb 0ffh,0b0h,019h,0b1h,049h,0b1h,05dh,0b1h,06dh,0b1h,090h,0b1h,0a2h,0b1h,0d6h,0b1h	; af36  ....I.].m.......
-	defb 0f0h,0b1h,046h,0b2h,04eh,0b2h,036h,0b0h,03ch,0b0h,043h,0b0h,04bh,0b0h,05dh,0b0h	; af46  ..F.N.6.<.C.K.].
-	defb 0a7h,0b0h,079h,0b0h,0a7h,0b0h,086h,0b0h,08fh,0b0h,09dh,0b0h,0a1h,0b0h,0a7h,0b0h	; af56  ..y.............
-	defb 0a7h,0b0h,09ah,0afh,09ah,0afh,0d9h,0afh,0efh,0afh,0efh,0afh,0fah,0afh,005h,0b0h	; af66  ................
-	defb 027h,0b0h,005h,0b0h,005h,0b0h,005h,0b0h,005h,0b0h,005h,0b0h,032h,0b4h,0e8h,0b4h	; af76  '...........2...
-	defb 0b3h,0b5h,08dh,0b6h,0d0h,0b6h,0efh,0b6h,01bh,0b7h,03eh,0b7h,061h,0b7h,088h,0b7h	; af86  ..........>.a...
-	defb 09eh,0b7h,0bfh,0b7h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h	; af96  ................
-	defb 0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h	; afa6  ................
-	defb 011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh	; afb6  ................
-	defb 0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h	; afc6  ................
-	defb 0ffh,0ffh,000h,0fch,0efh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; afd6  ................
-	defb 0ffh,0feh,0dch,0bah,098h,076h,054h,032h,010h,0fah,05fh,0a5h,0deh,0ffh,0bch,0ddh	; afe6  .....vT2.._.....
-	defb 09ah,0bbh,0bbh,000h,014h,08ch,0ffh,0f1h,036h,0adh,0ddh,013h,057h,0aah,0a0h,0fch	; aff6  ........6...W...
-	defb 0efh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b006  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0feh,0dch,0bah,098h,076h,054h,032h	; b016  .............vT2
-	defb 010h,0feh,0cfh,0ech,0efh,0ffh,0cdh,0ddh,0bch,0ddh,0ddh,0a9h,077h,055h,033h,020h	; b026  ............wU3
-	defb 0fdh,0ddh,0ddh,0c9h,063h,000h,0fdh,0ddh,0ddh,0dch,0b9h,063h,010h,0edh,0ddh,0ddh	; b036  ....c......c....
-	defb 0ddh,0cbh,097h,053h,000h,0edh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh	; b046  ...S............
-	defb 0cch,0bbh,0a9h,087h,065h,043h,000h,0edh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh	; b056  ....eC..........
-	defb 0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0cbh,0a9h,087h,065h	; b066  ...............e
-	defb 054h,032h,000h,0cdh,0cch,0cch,0cch,0cch,0bbh,0aah,0a9h,087h,065h,043h,000h,000h	; b076  T2..........eC..
-	defb 0cch,0bbh,0aah,099h,088h,076h,054h,032h,000h,0dch,0cch,0cch,0cch,0cch,0cch,0cch	; b086  .....vT2........
-	defb 0cbh,0a9h,087h,065h,043h,021h,000h,0dbh,0bbh,084h,000h,0dbh,0bbh,0bbh,0bbh,084h	; b096  ...eC!..........
-	defb 000h,0dch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0a6  ................
-	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0b6  ................
-	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0c6  ................
-	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0d6  ................
-	defb 0cbh,0a9h,087h,065h,043h,021h,000h,0f0h,06dh,023h,00dh,026h,00dh,024h,00dh,029h	; b0e6  ...eC!..m#.&.$.)
-	defb 00dh,024h,00dh,032h,00dh,036h,00dh,042h,0ffh,0f0h,02ch,057h,00ch,055h,00ch,059h	; b0f6  .$.2.6.B..,W.U.Y
-	defb 00ch,062h,00ch,066h,00dh,069h,00dh,062h,00dh,059h,00dh,054h,00dh,050h,00dh,049h	; b106  .b.f.i.b.Y.T.P.I
-	defb 00dh,047h,0ffh,0f0h,06ch,061h,00ch,063h,00ch,046h,00ch,049h,00ch,061h,00ch,063h	; b116  .G..la.c.F.I.a.c
-	defb 00ch,046h,00ch,049h,00ch,061h,00ch,063h,00ch,046h,00ch,049h,00ch,059h,00ch,052h	; b126  .F.I.a.c.F.I.Y.R
-	defb 00ch,046h,00ch,040h,00dh,023h,00dh,025h,00dh,029h,00dh,031h,00dh,02bh,00dh,032h	; b136  .F.@.#.%.).1.+.2
-	defb 00dh,035h,0ffh,0f0h,06dh,00fh,002h,00dh,00fh,009h,00dh,047h,00dh,039h,00dh,052h	; b146  .5..m......G.9.R
-	defb 00dh,059h,00dh,062h,00dh,066h,0ffh,0f0h,06dh,045h,00ch,042h,00dh,00fh,01dh,00dh	; b156  .Y.b.f..mE.B....
-	defb 00fh,01ah,00dh,039h,00dh,036h,0ffh,0f0h,06ch,00fh,01dh,00ch,00fh,01ah,00ch,00fh	; b166  ...9.6..l.......
-	defb 01dh,00ch,00fh,01ah,00ch,00fh,01dh,006h,00fh,009h,00ch,00fh,008h,00ch,00fh,006h	; b176  ................
-	defb 00ch,00fh,004h,00ch,00fh,003h,00ah,00fh,001h,0ffh,0f0h,07dh,065h,00dh,069h,00dh	; b186  ...........}e.i.
-	defb 072h,00ah,076h,00ah,076h,00ah,076h,00ah,076h,00ah,076h,0ffh,0f0h,06ch,068h,00ch	; b196  r.v.v.v.v.v..lh.
-	defb 065h,00ch,062h,00ch,068h,00ch,072h,00ah,032h,00ah,033h,00ah,032h,00ah,033h,00ah	; b1a6  e.b.h.r.2.3.2.3.
-	defb 032h,00dh,033h,00dh,032h,00dh,033h,00dh,032h,00ch,036h,00ch,039h,00ch,042h,00ch	; b1b6  2.3.2.3.2.6.9.B.
-	defb 046h,00ch,049h,00ch,052h,00ch,056h,00ch,059h,00ch,062h,00ch,066h,006h,069h,0ffh	; b1c6  F.I.R.V.Y.b.f.i.
-	defb 0f0h,02ch,075h,00ch,057h,00ch,078h,00ch,057h,00dh,045h,00dh,052h,00dh,05ah,00dh	; b1d6  .,u.W.x.W.E.R.Z.
-	defb 062h,00dh,05ah,00dh,052h,00dh,045h,00dh,039h,0ffh,0f0h,06ch,038h,00dh,024h,00ch	; b1e6  b.Z.R.E.9..l8.$.
-	defb 038h,00dh,024h,00ch,038h,00dh,024h,00ch,038h,00dh,024h,00ch,038h,00dh,030h,00dh	; b1f6  8.$.8.$.8.$.8.0.
-	defb 021h,00dh,030h,00dh,024h,00dh,030h,00dh,022h,00dh,030h,00dh,021h,00dh,030h,00dh	; b206  !.0.$.0.".0.!.0.
-	defb 024h,00dh,030h,00dh,022h,00dh,030h,00dh,021h,00dh,030h,00dh,024h,00dh,030h,00dh	; b216  $.0.".0.!.0.$.0.
-	defb 022h,00dh,030h,00dh,021h,00dh,030h,00dh,024h,00dh,030h,00dh,022h,00dh,030h,00dh	; b226  ".0.!.0.$.0.".0.
-	defb 021h,00dh,030h,00dh,030h,00dh,030h,00dh,032h,00dh,023h,00dh,035h,00dh,026h,0ffh	; b236  !.0.0.0.2.#.5.&.
-	defb 0f0h,02dh,067h,00dh,057h,006h,070h,0ffh,0f0h,04dh,068h,00dh,058h,00dh,071h,00dh	; b246  .-g.W.p..Mh.X.q.
-	defb 075h,0ffh,026h,022h,028h,022h,035h,026h,035h,029h,035h,026h,026h,02bh,028h,02bh	; b256  u.&"("5&5)5&&+(+
-	defb 035h,026h,035h,033h,035h,02bh,026h,027h,028h,027h,035h,02bh,035h,032h,035h,02bh	; b266  5&535+&'('5+525+
-	defb 026h,029h,028h,029h,035h,031h,0ffh,026h,027h,028h,027h,048h,052h,048h,052h,048h	; b276  &)()51.&'('HRHRH
-	defb 052h,026h,027h,028h,027h,048h,052h,048h,052h,048h,052h,004h,028h,026h,028h,027h	; b286  R&'('HRHRHR.(&('
-	defb 026h,037h,035h,037h,0ffh,026h,022h,028h,022h,035h,026h,035h,029h,035h,026h,0ffh	; b296  &757.&"("5&5)5&.
-	defb 026h,024h,028h,024h,035h,028h,035h,02bh,035h,028h,0ffh,028h,02ah,028h,02ah,0ffh	; b2a6  &$($5(5+5(.(*(*.
-	defb 028h,030h,028h,030h,0ffh,026h,022h,028h,022h,035h,026h,035h,027h,035h,028h,026h	; b2b6  (0(0.&"("5&5'5(&
-	defb 029h,028h,029h,035h,027h,035h,026h,035h,024h,0ffh,028h,022h,008h,028h,022h,0ffh	; b2c6  )()5'5&5$.(".(".
-	defb 048h,052h,002h,048h,052h,048h,053h,048h,059h,048h,056h,002h,048h,056h,048h,054h	; b2d6  HR.HRHSHYHV.HVHT
-	defb 048h,053h,048h,054h,008h,048h,047h,046h,04bh,048h,052h,048h,052h,008h,048h,04bh	; b2e6  HSHT.HGFKHRHR.HK
-	defb 048h,04bh,048h,050h,048h,051h,0ffh,048h,042h,048h,03bh,048h,042h,048h,057h,048h	; b2f6  HKHPHQ.HBH.HBHWH
-	defb 057h,048h,057h,048h,042h,048h,03bh,048h,042h,048h,057h,048h,057h,048h,057h,048h	; b306  WHWHBH.HBHWHWHWH
-	defb 04bh,008h,054h,04bh,048h,04bh,008h,054h,04bh,0ffh,088h,052h,088h,054h,088h,056h	; b316  K.TKHK.TK..R.T.V
-	defb 088h,054h,088h,052h,088h,049h,0ffh,088h,039h,088h,03bh,088h,041h,088h,042h,088h	; b326  .T.R.I..9...A.B.
-	defb 044h,088h,046h,088h,047h,088h,046h,088h,042h,088h,039h,088h,037h,088h,036h,0ffh	; b336  D.F.G.F.B.9.7.6.
-	defb 046h,054h,048h,058h,046h,05bh,048h,058h,046h,054h,048h,04bh,048h,054h,048h,058h	; b346  FTHXF[HXFTHKHTHX
-	defb 048h,05bh,0ffh,088h,055h,088h,052h,088h,04ah,0ffh,088h,047h,088h,050h,088h,047h	; b356  H[..U.R.J..G.P.G
-	defb 088h,044h,088h,047h,088h,050h,0ffh,088h,042h,008h,088h,042h,085h,046h,085h,047h	; b366  .D.G.P..B..B.F.G
-	defb 085h,048h,088h,049h,008h,088h,049h,085h,047h,085h,046h,085h,044h,0ffh,048h,056h	; b376  .H.I..I.G.F.D.HV
-	defb 002h,048h,058h,048h,059h,048h,061h,048h,05bh,002h,048h,059h,048h,057h,048h,056h	; b386  .HXHYHaH[.HYHWHV
-	defb 048h,057h,008h,048h,04bh,046h,052h,048h,057h,048h,056h,008h,048h,054h,048h,052h	; b396  HW.HKFRHWHV.HTHR
-	defb 048h,053h,048h,054h,0ffh,048h,047h,008h,048h,047h,048h,05bh,048h,05bh,048h,05bh	; b3a6  HSHT.HG.HGH[H[H[
-	defb 048h,047h,008h,048h,047h,048h,05bh,048h,05bh,048h,05bh,048h,053h,008h,054h,053h	; b3b6  HG.HGH[H[H[HS.TS
-	defb 048h,053h,008h,054h,053h,0ffh,048h,056h,048h,057h,048h,059h,048h,057h,048h,056h	; b3c6  HS.TS.HVHWHYHWHV
-	defb 048h,052h,0ffh,048h,052h,048h,054h,048h,056h,048h,056h,048h,057h,048h,059h,0ffh	; b3d6  HR.HRHTHVHVHWHY.
-	defb 046h,058h,048h,05bh,046h,064h,048h,05bh,046h,058h,048h,054h,048h,058h,048h,05bh	; b3e6  FXH[FdH[FXHTHXH[
-	defb 048h,064h,0ffh,048h,05ah,048h,055h,048h,052h,0ffh,048h,060h,048h,057h,048h,054h	; b3f6  Hd.HZHUHR.H`HWHT
-	defb 0ffh,048h,042h,055h,046h,055h,047h,055h,048h,048h,049h,008h,048h,049h,055h,047h	; b406  .HBUFUGUHHI.HIUG
-	defb 055h,046h,055h,044h,0ffh,048h,056h,008h,048h,056h,055h,052h,055h,04bh,055h,050h	; b416  UFUD.HV.HVURUKUP
-	defb 048h,051h,008h,048h,051h,055h,052h,055h,054h,055h,057h,0ffh,036h,022h,048h,032h	; b426  HQ.HQURUTUW.6"H2
-	defb 006h,028h,022h,048h,032h,006h,036h,029h,028h,028h,036h,027h,048h,042h,006h,028h	; b436  .("H2.6)((6'HB.(
-	defb 027h,048h,042h,006h,036h,027h,028h,028h,036h,029h,048h,034h,006h,028h,029h,048h	; b446  'HB.6'((6)H4.()H
-	defb 034h,006h,036h,029h,028h,031h,028h,022h,008h,028h,029h,036h,029h,054h,029h,005h	; b456  4.6)(1(".()6)T).
-	defb 0fdh,001h,058h,0b2h,036h,034h,028h,029h,036h,02bh,028h,031h,0fdh,001h,058h,0b2h	; b466  ..X.64()6+(1..X.
-	defb 035h,034h,036h,032h,028h,031h,0fdh,001h,07dh,0b2h,028h,031h,0fdh,002h,09bh,0b2h	; b476  5462(1..}.(1....
-	defb 0fdh,001h,07dh,0b2h,028h,036h,0fdh,001h,0a6h,0b2h,028h,029h,006h,028h,029h,028h	; b486  ..}.(6....().()(
-	defb 029h,028h,029h,028h,02bh,028h,02bh,028h,02bh,028h,031h,028h,031h,028h,031h,0fdh	; b496  )()(+(+(+(1(1(1.
-	defb 001h,058h,0b2h,036h,034h,028h,029h,036h,02bh,028h,031h,0fdh,001h,058h,0b2h,035h	; b4a6  .X.64()6+(1..X.5
-	defb 034h,036h,032h,028h,031h,0fdh,001h,07dh,0b2h,028h,031h,0fdh,002h,09bh,0b2h,0fdh	; b4b6  462(1..}.(1.....
-	defb 001h,07dh,0b2h,028h,036h,0fdh,001h,0a6h,0b2h,026h,029h,028h,029h,035h,031h,035h	; b4c6  .}.(6....&)()515
-	defb 034h,035h,031h,0fdh,006h,0b1h,0b2h,0fdh,006h,0b6h,0b2h,0fdh,004h,0bbh,0b2h,0feh	; b4d6  451.............
-	defb 032h,0b4h,046h,042h,048h,046h,006h,048h,042h,048h,046h,008h,004h,046h,03bh,048h	; b4e6  2.FBHF.HBHF..F.H
-	defb 037h,006h,048h,03bh,048h,037h,008h,004h,046h,041h,048h,049h,006h,048h,041h,048h	; b4f6  7.H.H7..FAHI.HAH
-	defb 049h,008h,004h,048h,039h,008h,048h,03bh,046h,040h,054h,041h,005h,0fdh,001h,0d6h	; b506  I..H9.H.F@TA....
-	defb 0b2h,048h,049h,008h,003h,048h,049h,046h,04bh,048h,051h,0fdh,001h,0d6h,0b2h,046h	; b516  .HI..HIFKHQ....F
-	defb 049h,048h,04bh,046h,051h,048h,054h,005h,046h,054h,048h,053h,0fdh,001h,0fdh,0b2h	; b526  IHKFQHT.FTHS....
-	defb 0fdh,002h,020h,0b3h,0fdh,001h,02dh,0b3h,0fdh,001h,0fdh,0b2h,0fdh,001h,046h,0b3h	; b536  .. ...-.......F.
-	defb 048h,059h,006h,088h,057h,088h,057h,088h,057h,088h,056h,088h,056h,088h,056h,088h	; b546  HY..W.W.W.V.V.V.
-	defb 054h,088h,054h,088h,054h,0fdh,001h,0d6h,0b2h,048h,049h,008h,003h,048h,049h,046h	; b556  T.T.T....HI..HIF
-	defb 04bh,048h,051h,0fdh,001h,0d6h,0b2h,046h,049h,048h,04bh,046h,051h,048h,054h,005h	; b566  KHQ....FIHKFQHT.
-	defb 046h,054h,048h,053h,0fdh,001h,0fdh,0b2h,0fdh,002h,020h,0b3h,0fdh,001h,02dh,0b3h	; b576  FTHS...... ...-.
-	defb 0fdh,001h,0fdh,0b2h,0fdh,001h,046h,0b3h,063h,059h,048h,059h,048h,054h,048h,051h	; b586  ......F.cYHYHTHQ
-	defb 048h,059h,048h,054h,048h,051h,0fdh,004h,059h,0b3h,0fdh,002h,060h,0b3h,046h,059h	; b596  HYHTHQ..Y...`.FY
-	defb 006h,002h,001h,001h,001h,0fdh,002h,06dh,0b3h,0feh,0e8h,0b4h,00ah,0fbh,001h,001h	; b5a6  .......m........
-	defb 001h,001h,046h,046h,048h,052h,006h,048h,046h,048h,052h,006h,046h,041h,048h,040h	; b5b6  ..FFHR.HFHR.FAH@
-	defb 046h,042h,048h,04bh,006h,048h,042h,048h,04bh,006h,046h,03bh,048h,040h,046h,044h	; b5c6  FBHK.HBHK.F.H@FD
-	defb 048h,051h,006h,048h,044h,048h,051h,006h,046h,041h,048h,044h,048h,042h,008h,048h	; b5d6  HQ.HDHQ.FAHDHB.H
-	defb 047h,046h,048h,055h,049h,09ah,04bh,09ah,049h,09ah,04bh,096h,049h,00ah,0fdh,001h	; b5e6  GFHUI.K.I.K.I...
-	defb 084h,0b3h,048h,051h,008h,003h,048h,051h,046h,052h,048h,054h,0fdh,001h,084h,0b3h	; b5f6  ..HQ..HQFRHT....
-	defb 046h,051h,048h,052h,046h,054h,048h,059h,005h,046h,059h,048h,058h,0fdh,001h,0abh	; b606  FQHRFTHY.FYHX...
-	defb 0b3h,0fdh,003h,0cch,0b3h,0fdh,001h,0d9h,0b3h,0fdh,001h,0abh,0b3h,0fdh,001h,0e6h	; b616  ................
-	defb 0b3h,048h,061h,006h,048h,05bh,048h,05bh,048h,05bh,048h,059h,048h,059h,048h,059h	; b626  .Ha.H[H[H[HYHYHY
-	defb 048h,057h,048h,057h,048h,057h,0fdh,001h,084h,0b3h,048h,051h,008h,003h,048h,051h	; b636  HWHWHW....HQ..HQ
-	defb 046h,052h,048h,054h,0fdh,001h,084h,0b3h,046h,051h,048h,052h,046h,054h,048h,059h	; b646  FRHT....FQHRFTHY
-	defb 005h,046h,059h,048h,058h,0fdh,001h,0abh,0b3h,0fdh,003h,0cch,0b3h,0fdh,001h,0d9h	; b656  .FYHX...........
-	defb 0b3h,0fdh,001h,0abh,0b3h,0fdh,001h,0e6h,0b3h,071h,061h,0fdh,004h,0f9h,0b3h,0fdh	; b666  .........qa.....
-	defb 004h,000h,0b4h,046h,062h,0fdh,001h,007h,0b4h,048h,042h,008h,0fdh,001h,007h,0b4h	; b676  ...Fb....HB.....
-	defb 0fdh,002h,01bh,0b4h,0feh,0b3h,0b5h,006h,026h,022h,026h,032h,028h,022h,028h,022h	; b686  ........&"&2("("
-	defb 028h,030h,028h,030h,026h,020h,028h,030h,028h,020h,026h,02ah,026h,029h,0fbh,001h	; b696  (0(0& (0( &*&)..
-	defb 001h,001h,002h,02dh,053h,02dh,050h,02dh,059h,02dh,056h,02dh,055h,02dh,052h,02dh	; b6a6  ...-S-P-Y-V-U-R-
-	defb 05ah,02dh,057h,02dh,053h,02dh,050h,02dh,059h,02dh,056h,02dh,055h,02dh,052h,02dh	; b6b6  Z-W-S-P-Y-V-U-R-
-	defb 05ah,02dh,057h,0fbh,000h,026h,029h,026h,022h,0ffh,006h,048h,049h,008h,048h,059h	; b6c6  Z-W..&)&"..HI.HY
-	defb 008h,055h,052h,048h,054h,048h,057h,008h,048h,057h,048h,056h,046h,055h,048h,056h	; b6d6  .URHTHW.HWHVFUHV
-	defb 005h,048h,049h,008h,048h,049h,008h,0ffh,00ah,0fbh,001h,001h,001h,001h,048h,050h	; b6e6  .HI.HI........HP
-	defb 048h,051h,048h,052h,008h,048h,062h,008h,055h,056h,048h,057h,048h,060h,008h,048h	; b6f6  HQHR.Hb.UVHWH`.H
-	defb 05ah,048h,059h,046h,058h,048h,059h,006h,09ah,049h,09ah,051h,09ah,054h,09ah,059h	; b706  ZHYFXHY..I.Q.T.Y
-	defb 008h,048h,052h,008h,0ffh,026h,022h,028h,022h,028h,032h,028h,031h,028h,032h,026h	; b716  .HR..&"("(2(1(2&
-	defb 027h,028h,027h,028h,037h,028h,036h,028h,037h,026h,029h,028h,029h,036h,029h,028h	; b726  '('(7(6(7&)()6)(
-	defb 029h,028h,029h,006h,036h,022h,008h,0ffh,048h,052h,008h,048h,052h,046h,052h,048h	; b736  )().6"..HR.HRFRH
-	defb 052h,048h,052h,008h,048h,052h,046h,052h,048h,052h,048h,054h,008h,048h,045h,046h	; b746  RHR.HRFRHRHT.HEF
-	defb 046h,048h,045h,048h,046h,006h,046h,039h,008h,0ffh,00ah,0fbh,001h,001h,001h,001h	; b756  FHEHF.F9........
-	defb 048h,056h,008h,048h,056h,046h,055h,048h,056h,048h,057h,008h,048h,057h,046h,056h	; b766  HV.HVFUHVHW.HWFV
-	defb 048h,057h,048h,059h,008h,048h,048h,046h,049h,048h,048h,048h,049h,006h,046h,042h	; b776  HWHY.HHFIHHHI.FB
-	defb 008h,0ffh,0fdh,004h,0d0h,0b2h,028h,029h,008h,028h,029h,028h,029h,028h,030h,028h	; b786  ......().()()(0(
-	defb 031h,028h,032h,006h,026h,022h,008h,0ffh,048h,059h,008h,048h,059h,048h,059h,008h	; b796  1(2.&"..HY.HYHY.
-	defb 048h,059h,046h,059h,048h,058h,046h,057h,048h,056h,005h,048h,039h,048h,040h,048h	; b7a6  HYFYHXFWHV.H9H@H
-	defb 041h,048h,042h,006h,048h,059h,006h,0ffh,00ah,0fbh,001h,001h,001h,001h,048h,050h	; b7b6  AHB.HY........HP
-	defb 008h,048h,049h,048h,050h,008h,048h,052h,048h,049h,008h,048h,050h,048h,052h,008h	; b7c6  .HIHP.HRHI.HPHR.
-	defb 048h,050h,048h,039h,008h,048h,039h,048h,055h,048h,054h,048h,053h,048h,052h,006h	; b7d6  HPH9.H9HUHTHSHR.
-	defb 048h,062h,006h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b7e6  Hb..............
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h	; b7f6  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b806  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b816  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b826  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b836  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b846  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b856  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b866  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b876  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b886  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b896  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8a6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8b6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8c6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8d6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8e6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h	; b8f6  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b906  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b916  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b926  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b936  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b946  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b956  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b966  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b976  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b986  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b996  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9a6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9b6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9c6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9d6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9e6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h	; b9f6  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba06  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba16  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba26  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba36  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba46  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba56  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba66  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; ba76  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; ba86  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; ba96  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; baa6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bab6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bac6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bad6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bae6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h	; baf6  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb06  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb16  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb26  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb36  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb46  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb56  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb66  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bb76  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bb86  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bb96  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bba6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbb6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbc6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbd6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbe6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbf6  ..........
+	defb 001h,001h,001h	; ae16
+
+; ----------------------------------------------------------------------
+; DATOS ruido_tabla: Frecuencias del ruido de las notas de ruido [b14:7031]
+;   0xae19..0xae28  (15 bytes)
+DATA_ruido_tabla:
+	defb 050h,040h,02ah,01eh,014h,00fh,00ah,007h,004h,003h,001h,001h,001h,001h,001h	; ae19  P@*............
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0xae28..0xbc00  (3544 bytes)
+DATA_AE28:
+	defb 038h,0aeh,038h,0aeh,050h,0aeh,068h,0aeh,080h,0aeh,098h,0aeh,0b0h,0aeh,0c8h,0aeh	; ae28  8.8.P.h.........
+	defb 00dh,05dh,00ch,09ch,00bh,0e7h,00bh,03ch,00ah,09bh,00ah,002h,009h,073h,008h,0ebh	; ae38  .].....<.....s..
+	defb 008h,06bh,007h,0f2h,007h,080h,007h,014h,006h,0aeh,006h,04eh,005h,0f4h,005h,09eh	; ae48  .k.........N....
+	defb 005h,04dh,005h,001h,004h,0b9h,004h,075h,004h,035h,003h,0f9h,003h,0c0h,003h,08ah	; ae58  .M.....u.5......
+	defb 003h,057h,003h,027h,002h,0fah,002h,0cfh,002h,0a7h,002h,081h,002h,05dh,002h,03bh	; ae68  .W.'.........]..
+	defb 002h,01bh,001h,0fch,001h,0e0h,001h,0c5h,001h,0ach,001h,094h,001h,07dh,001h,068h	; ae78  .............}.h
+	defb 001h,053h,001h,040h,001h,02eh,001h,01dh,001h,00dh,000h,0feh,000h,0f0h,000h,0e2h	; ae88  .S.@............
+	defb 000h,0d6h,000h,0cah,000h,0beh,000h,0b4h,000h,0aah,000h,0a0h,000h,097h,000h,08fh	; ae98  ................
+	defb 000h,087h,000h,07fh,000h,078h,000h,071h,000h,06bh,000h,065h,000h,05fh,000h,05ah	; aea8  .....x.q.k.e._.Z
+	defb 000h,055h,000h,050h,000h,04ch,000h,047h,000h,043h,000h,040h,000h,03ch,000h,039h	; aeb8  .U.P.L.G.C.@.<.9
+	defb 000h,035h,000h,032h,000h,030h,000h,02dh,000h,02ah,000h,028h,000h,026h,000h,024h	; aec8  .5.2.0.-.*.(.&.$
+	defb 000h,022h,000h,020h,000h,01eh,000h,01ch,000h,001h,002h,003h,002h,001h,000h,011h	; aed8  .". ............
+	defb 012h,013h,012h,011h,0fch,0aeh,0fch,0aeh,004h,0afh,00ch,0afh,014h,0afh,01ch,0afh	; aee8  ................
+	defb 024h,0afh,02ch,0afh,000h,001h,002h,001h,000h,011h,012h,011h,000h,001h,002h,003h	; aef8  $.,.............
+	defb 004h,005h,006h,007h,007h,006h,005h,004h,003h,002h,001h,000h,000h,011h,012h,013h	; af08  ................
+	defb 014h,015h,016h,017h,017h,016h,015h,014h,013h,012h,011h,000h,000h,001h,002h,003h	; af18  ................
+	defb 002h,001h,000h,011h,000h,011h,012h,013h,012h,011h,000h,001h,0edh,0b0h,0ffh,0b0h	; af28  ................
+	defb 019h,0b1h,049h,0b1h,05dh,0b1h,06dh,0b1h,090h,0b1h,0a2h,0b1h,0d6h,0b1h,0f0h,0b1h	; af38  ..I.].m.........
+	defb 046h,0b2h,04eh,0b2h,036h,0b0h,03ch,0b0h,043h,0b0h,04bh,0b0h,05dh,0b0h,0a7h,0b0h	; af48  F.N.6.<.C.K.]...
+	defb 079h,0b0h,0a7h,0b0h,086h,0b0h,08fh,0b0h,09dh,0b0h,0a1h,0b0h,0a7h,0b0h,0a7h,0b0h	; af58  y...............
+	defb 09ah,0afh,09ah,0afh,0d9h,0afh,0efh,0afh,0efh,0afh,0fah,0afh,005h,0b0h,027h,0b0h	; af68  ..............'.
+	defb 005h,0b0h,005h,0b0h,005h,0b0h,005h,0b0h,005h,0b0h,032h,0b4h,0e8h,0b4h,0b3h,0b5h	; af78  ..........2.....
+	defb 08dh,0b6h,0d0h,0b6h,0efh,0b6h,01bh,0b7h,03eh,0b7h,061h,0b7h,088h,0b7h,09eh,0b7h	; af88  ........>.a.....
+	defb 0bfh,0b7h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh	; af98  ................
+	defb 0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h	; afa8  ................
+	defb 0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h	; afb8  ................
+	defb 011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh,0ffh,011h,011h,011h,0ffh,0ffh	; afc8  ................
+	defb 000h,0fch,0efh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0feh	; afd8  ................
+	defb 0dch,0bah,098h,076h,054h,032h,010h,0fah,05fh,0a5h,0deh,0ffh,0bch,0ddh,09ah,0bbh	; afe8  ...vT2.._.......
+	defb 0bbh,000h,014h,08ch,0ffh,0f1h,036h,0adh,0ddh,013h,057h,0aah,0a0h,0fch,0efh,0ffh	; aff8  ......6...W.....
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b008  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0feh,0dch,0bah,098h,076h,054h,032h,010h,0feh	; b018  ...........vT2..
+	defb 0cfh,0ech,0efh,0ffh,0cdh,0ddh,0bch,0ddh,0ddh,0a9h,077h,055h,033h,020h,0fdh,0ddh	; b028  ..........wU3 ..
+	defb 0ddh,0c9h,063h,000h,0fdh,0ddh,0ddh,0dch,0b9h,063h,010h,0edh,0ddh,0ddh,0ddh,0cbh	; b038  ..c......c......
+	defb 097h,053h,000h,0edh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0cch,0bbh	; b048  .S..............
+	defb 0a9h,087h,065h,043h,000h,0edh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh	; b058  ..eC............
+	defb 0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0ddh,0cbh,0a9h,087h,065h,054h,032h	; b068  .............eT2
+	defb 000h,0cdh,0cch,0cch,0cch,0cch,0bbh,0aah,0a9h,087h,065h,043h,000h,000h,0cch,0bbh	; b078  ..........eC....
+	defb 0aah,099h,088h,076h,054h,032h,000h,0dch,0cch,0cch,0cch,0cch,0cch,0cch,0cbh,0a9h	; b088  ...vT2..........
+	defb 087h,065h,043h,021h,000h,0dbh,0bbh,084h,000h,0dbh,0bbh,0bbh,0bbh,084h,000h,0dch	; b098  .eC!............
+	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0a8  ................
+	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0b8  ................
+	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch	; b0c8  ................
+	defb 0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cch,0cbh,0a9h	; b0d8  ................
+	defb 087h,065h,043h,021h,000h,0f0h,06dh,023h,00dh,026h,00dh,024h,00dh,029h,00dh,024h	; b0e8  .eC!..m#.&.$.).$
+	defb 00dh,032h,00dh,036h,00dh,042h,0ffh,0f0h,02ch,057h,00ch,055h,00ch,059h,00ch,062h	; b0f8  .2.6.B..,W.U.Y.b
+	defb 00ch,066h,00dh,069h,00dh,062h,00dh,059h,00dh,054h,00dh,050h,00dh,049h,00dh,047h	; b108  .f.i.b.Y.T.P.I.G
+	defb 0ffh,0f0h,06ch,061h,00ch,063h,00ch,046h,00ch,049h,00ch,061h,00ch,063h,00ch,046h	; b118  ..la.c.F.I.a.c.F
+	defb 00ch,049h,00ch,061h,00ch,063h,00ch,046h,00ch,049h,00ch,059h,00ch,052h,00ch,046h	; b128  .I.a.c.F.I.Y.R.F
+	defb 00ch,040h,00dh,023h,00dh,025h,00dh,029h,00dh,031h,00dh,02bh,00dh,032h,00dh,035h	; b138  .@.#.%.).1.+.2.5
+	defb 0ffh,0f0h,06dh,00fh,002h,00dh,00fh,009h,00dh,047h,00dh,039h,00dh,052h,00dh,059h	; b148  ..m......G.9.R.Y
+	defb 00dh,062h,00dh,066h,0ffh,0f0h,06dh,045h,00ch,042h,00dh,00fh,01dh,00dh,00fh,01ah	; b158  .b.f..mE.B......
+	defb 00dh,039h,00dh,036h,0ffh,0f0h,06ch,00fh,01dh,00ch,00fh,01ah,00ch,00fh,01dh,00ch	; b168  .9.6..l.........
+	defb 00fh,01ah,00ch,00fh,01dh,006h,00fh,009h,00ch,00fh,008h,00ch,00fh,006h,00ch,00fh	; b178  ................
+	defb 004h,00ch,00fh,003h,00ah,00fh,001h,0ffh,0f0h,07dh,065h,00dh,069h,00dh,072h,00ah	; b188  .........}e.i.r.
+	defb 076h,00ah,076h,00ah,076h,00ah,076h,00ah,076h,0ffh,0f0h,06ch,068h,00ch,065h,00ch	; b198  v.v.v.v.v..lh.e.
+	defb 062h,00ch,068h,00ch,072h,00ah,032h,00ah,033h,00ah,032h,00ah,033h,00ah,032h,00dh	; b1a8  b.h.r.2.3.2.3.2.
+	defb 033h,00dh,032h,00dh,033h,00dh,032h,00ch,036h,00ch,039h,00ch,042h,00ch,046h,00ch	; b1b8  3.2.3.2.6.9.B.F.
+	defb 049h,00ch,052h,00ch,056h,00ch,059h,00ch,062h,00ch,066h,006h,069h,0ffh,0f0h,02ch	; b1c8  I.R.V.Y.b.f.i..,
+	defb 075h,00ch,057h,00ch,078h,00ch,057h,00dh,045h,00dh,052h,00dh,05ah,00dh,062h,00dh	; b1d8  u.W.x.W.E.R.Z.b.
+	defb 05ah,00dh,052h,00dh,045h,00dh,039h,0ffh,0f0h,06ch,038h,00dh,024h,00ch,038h,00dh	; b1e8  Z.R.E.9..l8.$.8.
+	defb 024h,00ch,038h,00dh,024h,00ch,038h,00dh,024h,00ch,038h,00dh,030h,00dh,021h,00dh	; b1f8  $.8.$.8.$.8.0.!.
+	defb 030h,00dh,024h,00dh,030h,00dh,022h,00dh,030h,00dh,021h,00dh,030h,00dh,024h,00dh	; b208  0.$.0.".0.!.0.$.
+	defb 030h,00dh,022h,00dh,030h,00dh,021h,00dh,030h,00dh,024h,00dh,030h,00dh,022h,00dh	; b218  0.".0.!.0.$.0.".
+	defb 030h,00dh,021h,00dh,030h,00dh,024h,00dh,030h,00dh,022h,00dh,030h,00dh,021h,00dh	; b228  0.!.0.$.0.".0.!.
+	defb 030h,00dh,030h,00dh,030h,00dh,032h,00dh,023h,00dh,035h,00dh,026h,0ffh,0f0h,02dh	; b238  0.0.0.2.#.5.&..-
+	defb 067h,00dh,057h,006h,070h,0ffh,0f0h,04dh,068h,00dh,058h,00dh,071h,00dh,075h,0ffh	; b248  g.W.p..Mh.X.q.u.
+	defb 026h,022h,028h,022h,035h,026h,035h,029h,035h,026h,026h,02bh,028h,02bh,035h,026h	; b258  &"("5&5)5&&+(+5&
+	defb 035h,033h,035h,02bh,026h,027h,028h,027h,035h,02bh,035h,032h,035h,02bh,026h,029h	; b268  535+&'('5+525+&)
+	defb 028h,029h,035h,031h,0ffh,026h,027h,028h,027h,048h,052h,048h,052h,048h,052h,026h	; b278  ()51.&'('HRHRHR&
+	defb 027h,028h,027h,048h,052h,048h,052h,048h,052h,004h,028h,026h,028h,027h,026h,037h	; b288  '('HRHRHR.(&('&7
+	defb 035h,037h,0ffh,026h,022h,028h,022h,035h,026h,035h,029h,035h,026h,0ffh,026h,024h	; b298  57.&"("5&5)5&.&$
+	defb 028h,024h,035h,028h,035h,02bh,035h,028h,0ffh,028h,02ah,028h,02ah,0ffh,028h,030h	; b2a8  ($5(5+5(.(*(*.(0
+	defb 028h,030h,0ffh,026h,022h,028h,022h,035h,026h,035h,027h,035h,028h,026h,029h,028h	; b2b8  (0.&"("5&5'5(&)(
+	defb 029h,035h,027h,035h,026h,035h,024h,0ffh,028h,022h,008h,028h,022h,0ffh,048h,052h	; b2c8  )5'5&5$.(".(".HR
+	defb 002h,048h,052h,048h,053h,048h,059h,048h,056h,002h,048h,056h,048h,054h,048h,053h	; b2d8  .HRHSHYHV.HVHTHS
+	defb 048h,054h,008h,048h,047h,046h,04bh,048h,052h,048h,052h,008h,048h,04bh,048h,04bh	; b2e8  HT.HGFKHRHR.HKHK
+	defb 048h,050h,048h,051h,0ffh,048h,042h,048h,03bh,048h,042h,048h,057h,048h,057h,048h	; b2f8  HPHQ.HBH.HBHWHWH
+	defb 057h,048h,042h,048h,03bh,048h,042h,048h,057h,048h,057h,048h,057h,048h,04bh,008h	; b308  WHBH.HBHWHWHWHK.
+	defb 054h,04bh,048h,04bh,008h,054h,04bh,0ffh,088h,052h,088h,054h,088h,056h,088h,054h	; b318  TKHK.TK..R.T.V.T
+	defb 088h,052h,088h,049h,0ffh,088h,039h,088h,03bh,088h,041h,088h,042h,088h,044h,088h	; b328  .R.I..9...A.B.D.
+	defb 046h,088h,047h,088h,046h,088h,042h,088h,039h,088h,037h,088h,036h,0ffh,046h,054h	; b338  F.G.F.B.9.7.6.FT
+	defb 048h,058h,046h,05bh,048h,058h,046h,054h,048h,04bh,048h,054h,048h,058h,048h,05bh	; b348  HXF[HXFTHKHTHXH[
+	defb 0ffh,088h,055h,088h,052h,088h,04ah,0ffh,088h,047h,088h,050h,088h,047h,088h,044h	; b358  ..U.R.J..G.P.G.D
+	defb 088h,047h,088h,050h,0ffh,088h,042h,008h,088h,042h,085h,046h,085h,047h,085h,048h	; b368  .G.P..B..B.F.G.H
+	defb 088h,049h,008h,088h,049h,085h,047h,085h,046h,085h,044h,0ffh,048h,056h,002h,048h	; b378  .I..I.G.F.D.HV.H
+	defb 058h,048h,059h,048h,061h,048h,05bh,002h,048h,059h,048h,057h,048h,056h,048h,057h	; b388  XHYHaH[.HYHWHVHW
+	defb 008h,048h,04bh,046h,052h,048h,057h,048h,056h,008h,048h,054h,048h,052h,048h,053h	; b398  .HKFRHWHV.HTHRHS
+	defb 048h,054h,0ffh,048h,047h,008h,048h,047h,048h,05bh,048h,05bh,048h,05bh,048h,047h	; b3a8  HT.HG.HGH[H[H[HG
+	defb 008h,048h,047h,048h,05bh,048h,05bh,048h,05bh,048h,053h,008h,054h,053h,048h,053h	; b3b8  .HGH[H[H[HS.TSHS
+	defb 008h,054h,053h,0ffh,048h,056h,048h,057h,048h,059h,048h,057h,048h,056h,048h,052h	; b3c8  .TS.HVHWHYHWHVHR
+	defb 0ffh,048h,052h,048h,054h,048h,056h,048h,056h,048h,057h,048h,059h,0ffh,046h,058h	; b3d8  .HRHTHVHVHWHY.FX
+	defb 048h,05bh,046h,064h,048h,05bh,046h,058h,048h,054h,048h,058h,048h,05bh,048h,064h	; b3e8  H[FdH[FXHTHXH[Hd
+	defb 0ffh,048h,05ah,048h,055h,048h,052h,0ffh,048h,060h,048h,057h,048h,054h,0ffh,048h	; b3f8  .HZHUHR.H`HWHT.H
+	defb 042h,055h,046h,055h,047h,055h,048h,048h,049h,008h,048h,049h,055h,047h,055h,046h	; b408  BUFUGUHHI.HIUGUF
+	defb 055h,044h,0ffh,048h,056h,008h,048h,056h,055h,052h,055h,04bh,055h,050h,048h,051h	; b418  UD.HV.HVURUKUPHQ
+	defb 008h,048h,051h,055h,052h,055h,054h,055h,057h,0ffh,036h,022h,048h,032h,006h,028h	; b428  .HQURUTUW.6"H2.(
+	defb 022h,048h,032h,006h,036h,029h,028h,028h,036h,027h,048h,042h,006h,028h,027h,048h	; b438  "H2.6)((6'HB.('H
+	defb 042h,006h,036h,027h,028h,028h,036h,029h,048h,034h,006h,028h,029h,048h,034h,006h	; b448  B.6'((6)H4.()H4.
+	defb 036h,029h,028h,031h,028h,022h,008h,028h,029h,036h,029h,054h,029h,005h,0fdh,001h	; b458  6)(1(".()6)T)...
+	defb 058h,0b2h,036h,034h,028h,029h,036h,02bh,028h,031h,0fdh,001h,058h,0b2h,035h,034h	; b468  X.64()6+(1..X.54
+	defb 036h,032h,028h,031h,0fdh,001h,07dh,0b2h,028h,031h,0fdh,002h,09bh,0b2h,0fdh,001h	; b478  62(1..}.(1......
+	defb 07dh,0b2h,028h,036h,0fdh,001h,0a6h,0b2h,028h,029h,006h,028h,029h,028h,029h,028h	; b488  }.(6....().()()(
+	defb 029h,028h,02bh,028h,02bh,028h,02bh,028h,031h,028h,031h,028h,031h,0fdh,001h,058h	; b498  )(+(+(+(1(1(1..X
+	defb 0b2h,036h,034h,028h,029h,036h,02bh,028h,031h,0fdh,001h,058h,0b2h,035h,034h,036h	; b4a8  .64()6+(1..X.546
+	defb 032h,028h,031h,0fdh,001h,07dh,0b2h,028h,031h,0fdh,002h,09bh,0b2h,0fdh,001h,07dh	; b4b8  2(1..}.(1......}
+	defb 0b2h,028h,036h,0fdh,001h,0a6h,0b2h,026h,029h,028h,029h,035h,031h,035h,034h,035h	; b4c8  .(6....&)()51545
+	defb 031h,0fdh,006h,0b1h,0b2h,0fdh,006h,0b6h,0b2h,0fdh,004h,0bbh,0b2h,0feh,032h,0b4h	; b4d8  1.............2.
+	defb 046h,042h,048h,046h,006h,048h,042h,048h,046h,008h,004h,046h,03bh,048h,037h,006h	; b4e8  FBHF.HBHF..F.H7.
+	defb 048h,03bh,048h,037h,008h,004h,046h,041h,048h,049h,006h,048h,041h,048h,049h,008h	; b4f8  H.H7..FAHI.HAHI.
+	defb 004h,048h,039h,008h,048h,03bh,046h,040h,054h,041h,005h,0fdh,001h,0d6h,0b2h,048h	; b508  .H9.H.F@TA.....H
+	defb 049h,008h,003h,048h,049h,046h,04bh,048h,051h,0fdh,001h,0d6h,0b2h,046h,049h,048h	; b518  I..HIFKHQ....FIH
+	defb 04bh,046h,051h,048h,054h,005h,046h,054h,048h,053h,0fdh,001h,0fdh,0b2h,0fdh,002h	; b528  KFQHT.FTHS......
+	defb 020h,0b3h,0fdh,001h,02dh,0b3h,0fdh,001h,0fdh,0b2h,0fdh,001h,046h,0b3h,048h,059h	; b538   ...-.......F.HY
+	defb 006h,088h,057h,088h,057h,088h,057h,088h,056h,088h,056h,088h,056h,088h,054h,088h	; b548  ..W.W.W.V.V.V.T.
+	defb 054h,088h,054h,0fdh,001h,0d6h,0b2h,048h,049h,008h,003h,048h,049h,046h,04bh,048h	; b558  T.T....HI..HIFKH
+	defb 051h,0fdh,001h,0d6h,0b2h,046h,049h,048h,04bh,046h,051h,048h,054h,005h,046h,054h	; b568  Q....FIHKFQHT.FT
+	defb 048h,053h,0fdh,001h,0fdh,0b2h,0fdh,002h,020h,0b3h,0fdh,001h,02dh,0b3h,0fdh,001h	; b578  HS...... ...-...
+	defb 0fdh,0b2h,0fdh,001h,046h,0b3h,063h,059h,048h,059h,048h,054h,048h,051h,048h,059h	; b588  ....F.cYHYHTHQHY
+	defb 048h,054h,048h,051h,0fdh,004h,059h,0b3h,0fdh,002h,060h,0b3h,046h,059h,006h,002h	; b598  HTHQ..Y...`.FY..
+	defb 001h,001h,001h,0fdh,002h,06dh,0b3h,0feh,0e8h,0b4h,00ah,0fbh,001h,001h,001h,001h	; b5a8  .....m..........
+	defb 046h,046h,048h,052h,006h,048h,046h,048h,052h,006h,046h,041h,048h,040h,046h,042h	; b5b8  FFHR.HFHR.FAH@FB
+	defb 048h,04bh,006h,048h,042h,048h,04bh,006h,046h,03bh,048h,040h,046h,044h,048h,051h	; b5c8  HK.HBHK.F.H@FDHQ
+	defb 006h,048h,044h,048h,051h,006h,046h,041h,048h,044h,048h,042h,008h,048h,047h,046h	; b5d8  .HDHQ.FAHDHB.HGF
+	defb 048h,055h,049h,09ah,04bh,09ah,049h,09ah,04bh,096h,049h,00ah,0fdh,001h,084h,0b3h	; b5e8  HUI.K.I.K.I.....
+	defb 048h,051h,008h,003h,048h,051h,046h,052h,048h,054h,0fdh,001h,084h,0b3h,046h,051h	; b5f8  HQ..HQFRHT....FQ
+	defb 048h,052h,046h,054h,048h,059h,005h,046h,059h,048h,058h,0fdh,001h,0abh,0b3h,0fdh	; b608  HRFTHY.FYHX.....
+	defb 003h,0cch,0b3h,0fdh,001h,0d9h,0b3h,0fdh,001h,0abh,0b3h,0fdh,001h,0e6h,0b3h,048h	; b618  ...............H
+	defb 061h,006h,048h,05bh,048h,05bh,048h,05bh,048h,059h,048h,059h,048h,059h,048h,057h	; b628  a.H[H[H[HYHYHYHW
+	defb 048h,057h,048h,057h,0fdh,001h,084h,0b3h,048h,051h,008h,003h,048h,051h,046h,052h	; b638  HWHW....HQ..HQFR
+	defb 048h,054h,0fdh,001h,084h,0b3h,046h,051h,048h,052h,046h,054h,048h,059h,005h,046h	; b648  HT....FQHRFTHY.F
+	defb 059h,048h,058h,0fdh,001h,0abh,0b3h,0fdh,003h,0cch,0b3h,0fdh,001h,0d9h,0b3h,0fdh	; b658  YHX.............
+	defb 001h,0abh,0b3h,0fdh,001h,0e6h,0b3h,071h,061h,0fdh,004h,0f9h,0b3h,0fdh,004h,000h	; b668  .......qa.......
+	defb 0b4h,046h,062h,0fdh,001h,007h,0b4h,048h,042h,008h,0fdh,001h,007h,0b4h,0fdh,002h	; b678  .Fb....HB.......
+	defb 01bh,0b4h,0feh,0b3h,0b5h,006h,026h,022h,026h,032h,028h,022h,028h,022h,028h,030h	; b688  ......&"&2("("(0
+	defb 028h,030h,026h,020h,028h,030h,028h,020h,026h,02ah,026h,029h,0fbh,001h,001h,001h	; b698  (0& (0( &*&)....
+	defb 002h,02dh,053h,02dh,050h,02dh,059h,02dh,056h,02dh,055h,02dh,052h,02dh,05ah,02dh	; b6a8  .-S-P-Y-V-U-R-Z-
+	defb 057h,02dh,053h,02dh,050h,02dh,059h,02dh,056h,02dh,055h,02dh,052h,02dh,05ah,02dh	; b6b8  W-S-P-Y-V-U-R-Z-
+	defb 057h,0fbh,000h,026h,029h,026h,022h,0ffh,006h,048h,049h,008h,048h,059h,008h,055h	; b6c8  W..&)&"..HI.HY.U
+	defb 052h,048h,054h,048h,057h,008h,048h,057h,048h,056h,046h,055h,048h,056h,005h,048h	; b6d8  RHTHW.HWHVFUHV.H
+	defb 049h,008h,048h,049h,008h,0ffh,00ah,0fbh,001h,001h,001h,001h,048h,050h,048h,051h	; b6e8  I.HI........HPHQ
+	defb 048h,052h,008h,048h,062h,008h,055h,056h,048h,057h,048h,060h,008h,048h,05ah,048h	; b6f8  HR.Hb.UVHWH`.HZH
+	defb 059h,046h,058h,048h,059h,006h,09ah,049h,09ah,051h,09ah,054h,09ah,059h,008h,048h	; b708  YFXHY..I.Q.T.Y.H
+	defb 052h,008h,0ffh,026h,022h,028h,022h,028h,032h,028h,031h,028h,032h,026h,027h,028h	; b718  R..&"("(2(1(2&'(
+	defb 027h,028h,037h,028h,036h,028h,037h,026h,029h,028h,029h,036h,029h,028h,029h,028h	; b728  '(7(6(7&)()6)()(
+	defb 029h,006h,036h,022h,008h,0ffh,048h,052h,008h,048h,052h,046h,052h,048h,052h,048h	; b738  ).6"..HR.HRFRHRH
+	defb 052h,008h,048h,052h,046h,052h,048h,052h,048h,054h,008h,048h,045h,046h,046h,048h	; b748  R.HRFRHRHT.HEFFH
+	defb 045h,048h,046h,006h,046h,039h,008h,0ffh,00ah,0fbh,001h,001h,001h,001h,048h,056h	; b758  EHF.F9........HV
+	defb 008h,048h,056h,046h,055h,048h,056h,048h,057h,008h,048h,057h,046h,056h,048h,057h	; b768  .HVFUHVHW.HWFVHW
+	defb 048h,059h,008h,048h,048h,046h,049h,048h,048h,048h,049h,006h,046h,042h,008h,0ffh	; b778  HY.HHFIHHHI.FB..
+	defb 0fdh,004h,0d0h,0b2h,028h,029h,008h,028h,029h,028h,029h,028h,030h,028h,031h,028h	; b788  ....().()()(0(1(
+	defb 032h,006h,026h,022h,008h,0ffh,048h,059h,008h,048h,059h,048h,059h,008h,048h,059h	; b798  2.&"..HY.HYHY.HY
+	defb 046h,059h,048h,058h,046h,057h,048h,056h,005h,048h,039h,048h,040h,048h,041h,048h	; b7a8  FYHXFWHV.H9H@HAH
+	defb 042h,006h,048h,059h,006h,0ffh,00ah,0fbh,001h,001h,001h,001h,048h,050h,008h,048h	; b7b8  B.HY........HP.H
+	defb 049h,048h,050h,008h,048h,052h,048h,049h,008h,048h,050h,048h,052h,008h,048h,050h	; b7c8  IHP.HRHI.HPHR.HP
+	defb 048h,039h,008h,048h,039h,048h,055h,048h,054h,048h,053h,048h,052h,006h,048h,062h	; b7d8  H9.H9HUHTHSHR.Hb
+	defb 006h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b7e8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h	; b7f8  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b808  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b818  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b828  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b838  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b848  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b858  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b868  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b878  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b888  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b898  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8a8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8b8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8c8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8d8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b8e8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h	; b8f8  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b908  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b918  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b928  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b938  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b948  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b958  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b968  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b978  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b988  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b998  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9a8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9b8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9c8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9d8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b9e8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h	; b9f8  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba08  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba18  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba28  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba38  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba48  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba58  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; ba68  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; ba78  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; ba88  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; ba98  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; baa8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bab8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bac8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bad8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bae8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h	; baf8  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb08  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb18  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb28  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb38  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb48  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb58  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; bb68  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bb78  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bb88  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bb98  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bba8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbb8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbc8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbd8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbe8  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; bbf8  ........

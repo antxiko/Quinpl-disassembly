@@ -40,7 +40,7 @@ arranque:		; Sin Cy (la segunda llamada de la BIOS) no hace nada; si hay menos d
 	ret nc			;c02e
 	di			;c02f   ; sin interrupciones y H.TIMI, H.KEYI con `ret`
 	ld a,0c9h		;c030
-	ld (0fd9fh),a		;c032
+	ld (0fd9fh),a		;c032   ; 0xFD9F H.TIMI
 	ld (0fd9ah),a		;c035
 	ld hl,(0fc4ah)		;c038   ; HIMEM - 0xD800: hace falta RAM hasta 0xD800
 	ld de,0d800h		;c03b

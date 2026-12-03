@@ -15,3 +15,4 @@ D 0xC0A5 0xC0C2 texto_error El mensaje de error de lectura, cifrado
 L 0xC0C2 escribe_texto Escribe los bytes de HL con CHPUT (0x00A2) hasta 0xFF
 D 0xC0CE 0xC200 relleno_arranque Ceros hasta el final del sector
 # --- AUTO (tools/anota_disco.py) ---
+C 0xc032 0xFD9F H.TIMI

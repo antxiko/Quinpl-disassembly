@@ -35,3 +35,4 @@ C 0x8101 DTA = 0x81A2
 C 0x8109 guarda el DISKVE de antes
 C 0x810D el suyo: 0x83A3 (que salta a b:8131)
 # --- AUTO (tools/anota_disco.py) ---
+C 0x8026 0xFD9F H.TIMI

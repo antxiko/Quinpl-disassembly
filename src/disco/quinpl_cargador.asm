@@ -30,7 +30,7 @@ cargador:		; La proteccion (b:80F4), la pagina 0 a la BIOS, la pila en HIMEM, y 
 carga_juego:		; (en 0xC800) Lee 32 sectores desde el 0x10 a 0x8000, busca la RAM de la pagina 1 y los copia alli; lee 8 desde el 0x30 a 0x8000, pone la RAM en la pagina 1 y salta al INIT del juego (0x4010)
 	di			;8023
 	ld a,0c9h		;8024
-	ld (0fd9fh),a		;8026
+	ld (0fd9fh),a		;8026   ; 0xFD9F H.TIMI
 	ld (0fd9ah),a		;8029
 	and a			;802c
 	ld a,000h		;802d   ; PHYDIO: 32 sectores desde el 0x10 (las cuatro paginas de juego) a 0x8000

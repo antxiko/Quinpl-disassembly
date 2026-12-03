@@ -23,3 +23,10 @@ C 0x9B81 Y + la curva
 C 0x9B88 y las lineas dentro de la casilla
 C 0x9C6E el tiro IX le da? (como b03:B83E)
 C 0x9C75 si: aturdido
+L 0x8586 despacha_enemigo Salta a la rutina del enemigo de tipo A (tabla 0x8537); despacha_objeto (0x8594) entra por 0x8589 con la suya
+C 0x8586 la tabla de los enemigos
+L 0x8589 despacha_tabla La palabra A de la tabla HL y alli (lo comparten los dos despachadores; en el cartucho cada uno lleva la suya)
+C 0x858E la palabra de la tabla
+C 0x8592 y alli
+L 0x8594 despacha_objeto Salta a la rutina del objeto de tipo A (tabla 0x8599) [b03:A117, la rutina cambia en el disco: comparte la cola con despacha_enemigo]
+C 0x8594 la tabla de los objetos (17 palabras)

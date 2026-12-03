@@ -33,6 +33,20 @@ class TestDisco(unittest.TestCase):
         for s in (0x210, 0x280, 0x2F0, 0x360):
             self.assertIn(bytes([0x11, s & 0xFF, s >> 8]), juego)
 
+    def test_notas_del_cartucho_casan(self):
+        # tools/notas_disco.py emparejaba por el esqueleto (sin operandos) y un `call / jp c / jr` cualquiera se
+        # llevaba las notas de otra rutina: ahora cada nota pasa solo si sus operandos casan con la traduccion
+        def linea(m, a):
+            for ln in open(os.path.join(RAIZ, "src", "disco", "quinpl_%s.asm" % m), encoding="utf-8"):
+                if ";%04x" % a in ln:
+                    return ln
+            return ""
+        self.assertNotIn("sigue_en_vista", linea("juego", 0x4247))     # es call disk_load
+        self.assertNotIn("contador", linea("juego", 0x497E))           # es ld (0xBC1D),a: la tecla S
+        self.assertIn("call mandos", linea("juego", 0x5469))           # mandos en 0x5560, no en 0x4458
+        self.assertIn("call despacha_objeto", linea("partida", 0x8581))
+        self.assertIn("ld hl,08599h", linea("partida", 0x8594))       # despacha_objeto es el de la tabla 0x8599
+
 
 if __name__ == "__main__":
     unittest.main()
