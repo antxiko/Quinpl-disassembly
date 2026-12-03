@@ -38,6 +38,7 @@ C 0x8FE0 la pieza 0x1A (como b15:7965)
 C 0x8FE6 8 puntos mas arriba
 C 0x9896 cada 8 cuadros (como b02:81D8)
 C 0x98A0 un paso mas
+C 0x9353 la 0x0C del cartucho, pero en la fase 0x33 el modulo de musica cargado es el 8 (b:71E7), que solo trae las canciones 1-5: el motor lee fuera de su tabla. Medido en openMSX (FS-A1GT): con PSG silencio; con MSX-MUSIC 9,5 s de algo que no es ninguna cancion y silencio. En el disco el final de la segunda vuelta se queda sin su musica
 L 0x876a jefe_vencido El jefe vencido: las cosas de 0xDCA0 a cero (0x878A) y en su sitio la explosion (una cosa 0x1E, b15:7F5A) [b15:70EF]
 C 0x876a +0x0A Y
 C 0x876d +0x0B X

@@ -12,7 +12,7 @@ Como tools/musica.py: arranca el disco hasta el bucle del titulo (b:41B3), pone 
 PSG solo el bit 0, como en el cartucho).
 
 Uso:  musica_disco.py mide            que canciones suenan en cada modulo, su duracion y su vuelta
-      musica_disco.py psg <carpeta>   los MP3 del PSG
+      musica_disco.py coteja <carpetas>  grabaciones de openMSX (tools/lanza_musica_disco.ps1) contra el motor
 """
 import hashlib
 import json
@@ -104,9 +104,30 @@ def mide():
     json.dump(out, open(os.path.join(RAIZ, "work", "musica", "canciones_disco.json"), "w"), indent=1)
 
 
+def coteja(carpeta):
+    """Una grabacion de tools/lanza_musica_disco.ps1 (work/musica/disco_<clase>_<k>_<n>) contra nuestro motor."""
+    import coteja_musica as CM
+    clase, k, n = os.path.basename(carpeta.rstrip("/")).split("_")[1:]
+    om = CM.lee_omsx(os.path.join(carpeta, "escrituras.txt"))
+    d, gr = maquina()
+    pon_modulo(d, clase, int(k))
+    nuestros, vuelta, parado = toca(d, gr, int(n), maximo=len(om))
+    nuestros = [[(r, v) for r, v in c if r < 14 or r >= 0x100] for c in nuestros]
+    a, b = CM.estados(om), CM.estados(nuestros)
+    m = min(len(a), len(b))
+    dist = [i for i in range(m) if a[i] != b[i]]
+    print("%s: %d cuadros de openMSX, %d nuestros, %d comparados, %d distintos%s" % (
+        os.path.basename(carpeta), len(a), len(b), m, len(dist),
+        (" (el primero, %d)" % dist[0]) if dist else ""), flush=True)
+    return len(dist)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "mide":
         mide()
+    elif len(a) > 1 and a[0] == "coteja":
+        for c in a[1:]:
+            coteja(c)
     else:
         sys.exit(__doc__)

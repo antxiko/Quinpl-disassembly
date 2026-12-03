@@ -1631,7 +1631,7 @@ jefe_final_5:		; Estado 5 [b15:7CB9]
 	jp jefe_final_dibuja		;934d   ; jefe_final_dibuja: Al dibujo
 jefe_final_musica:		; Silencio, musica 0x0C, 0xBD40 = 9 [b15:7CD5]
 	call 057f4h		;9350   ; silencio: Calla todo
-	ld a,00ch		;9353
+	ld a,00ch		;9353   ; la 0x0C del cartucho, pero en la fase 0x33 el modulo de musica cargado es el 8 (b:71E7), que solo trae las canciones 1-5: el motor lee fuera de su tabla. Medido en openMSX (FS-A1GT): con PSG silencio; con MSX-MUSIC 9,5 s de algo que no es ninguna cancion y silencio. En el disco el final de la segunda vuelta se queda sin su musica
 	call 057cbh		;9355   ; pide_musica: Musica A
 	ld a,009h		;9358
 	ld (0bd40h),a		;935a
