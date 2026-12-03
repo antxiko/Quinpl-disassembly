@@ -2,7 +2,7 @@
 """Las rutinas con menos de un comentario por cada diez instrucciones, con su
 codigo, para comentarlas a mano. Herramienta de mano: no escribe nada.
 
-Uso: flojas.py <banco> [desde] [cuantas] [--todas] [--huecos]
+Uso: flojas.py <banco hex o modulo del disco> [desde] [cuantas] [--todas] [--huecos]
      --todas: tambien las que ya llegan al 10 %, para subir la densidad
 """
 import glob
@@ -15,7 +15,10 @@ RAIZ = os.path.dirname(AQUI)
 
 
 def rutinas(b):
-    ruta = glob.glob(os.path.join(RAIZ, "src", "quinpl_b%02X.asm" % b))[0]
+    if isinstance(b, str):                     # un modulo del disco
+        ruta = os.path.join(RAIZ, "src", "disco", "quinpl_%s.asm" % b)
+    else:
+        ruta = glob.glob(os.path.join(RAIZ, "src", "quinpl_b%02X.asm" % b))[0]
     out, nombre, cuerpo = [], "(cabecera)", []
     for ln in open(ruta, encoding="utf-8"):
         m = re.match(r"^([A-Za-z_][A-Za-z_0-9]*):", ln)
@@ -35,7 +38,7 @@ def rutinas(b):
 
 
 def main(argv):
-    b = int(argv[1], 16)
+    b = argv[1] if not all(c in "0123456789abcdefABCDEF" for c in argv[1]) else int(argv[1], 16)
     desde = int(argv[2]) if len(argv) > 2 and not argv[2].startswith("-") else 0
     cuantas = int(argv[3]) if len(argv) > 3 and not argv[3].startswith("-") else 15
     todas = "--todas" in argv

@@ -44,11 +44,18 @@ def lee_entradas(m):
 
 
 def ejecutados(m):
-    """Las direcciones (en el org del modulo) de los bytes del modulo que se ejecutan en la cobertura."""
-    sec, n, org = DM.MODULOS[m][:3]
-    ini, fin = sec * SECTOR, (sec + n) * SECTOR
+    """Las direcciones (en el org del modulo) de los bytes del modulo que se ejecutan en la cobertura. Los modulos de
+    musica de una clase (psg / fm) llevan el mismo motor en las mismas direcciones: lo ejecutado en cualquiera de
+    ellos vale para todos los de su clase."""
     cob = json.load(open(os.path.join(RAIZ, "work", "cob_disco.json")))
-    return sorted(org + o - ini for o in cob["codigo"] if ini <= o < fin)
+    clase = [m] if not m.startswith("musica_") else [x for x in DM.MODULOS if x.rsplit("_", 1)[0] == m.rsplit("_", 1)[0]]
+    org = DM.MODULOS[m][2]
+    out = set()
+    for x in clase:
+        sec, n = DM.MODULOS[x][:2]
+        ini, fin = sec * SECTOR, (sec + n) * SECTOR
+        out |= {org + o - ini for o in cob["codigo"] if ini <= o < fin}
+    return sorted(out)
 
 
 def trazar(m, d):
@@ -57,8 +64,14 @@ def trazar(m, d):
     os.makedirs(WORK, exist_ok=True)
     open(os.path.join(WORK, m + ".bin"), "wb").write(datos)
     ents, nocode = lee_entradas(m)
+    t0 = Z.Tracer(datos, org, nocode=nocode)
+    ej = set(ejecutados(m))
+    t0.trace(sorted(set(ents) | ej))
+    # se traza desde los comienzos de tramo (los ejecutados a los que no se cae desde la instruccion de antes): asi
+    # las etiquetas salen donde se llega saltando, y el trazador anade los destinos que ve
+    caen = {a + t0.ilen(a) for a in ej if a in t0.starts and t0.byte(a) not in (0xC3, 0xC9, 0x18, 0xE9)}
     t = Z.Tracer(datos, org, nocode=nocode)
-    t.trace(sorted(set(ents + ejecutados(m))))
+    t.trace(sorted(set(ents) | {a for a in ej if a not in caen}))
     bl = t.blocks()
     pre = os.path.join(WORK, m)
     Z.write_z80dasm_blocks(bl, pre + ".blocks")

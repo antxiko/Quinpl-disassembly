@@ -1,1 +1,279 @@
+C 0xA445 registro C del OPLL = A (como b14:604C)
+C 0xA447 el registro
+C 0xA44D el valor
+C 0xA60D canal libre: nada (como b14:6214)
+C 0xA612 sonando: la duracion
+C 0xA617 la pista
+C 0xA723 guarda donde sigue la pista (como b14:632A)
+C 0xA72D 0xFF: si repite, otra vuelta (como b14:6334)
+C 0xA733 vueltas - 1
+C 0xA73C a 0: se calla
+C 0xA74D al principio guardado (como b14:6354)
+C 0xA759 a leer
+C 0xA77F 0xFE nn nn: nuevo principio (como b14:6386)
+C 0xA787 y sigue alli
+C 0xA792 0xFD n nn nn: la frase n veces (como b14:6399)
+C 0xA79C la frase
+C 0xA793 las veces
+C 0xA798 la frase (baja)
+C 0xA79D la frase (alta)
+L 0xa403 opll_instrumento_propio Los 8 registros del instrumento propio del OPLL (R#0-R#7) desde 0xBE10 [b14:600A]
+C 0xa403 0xBE10 instrumento propio (8 bytes)
+C 0xa40d opll_espera: La espera entre los dos `out`
+L 0xa418 opll_volumenes Los volumenes de los canales 0-6 (R#0x30-0x36) con el volumen general (0xEE0D); y los de la bateria (R#0x36-0x38) [b14:601F]
+C 0xa418 0xBE18 volumenes de los canales
+C 0xa421 opll_volumen: El nibble bajo de A es el volumen
+C 0xa42d opll_volumen: El nibble bajo de A es el volumen
+C 0xa43d opll_escribe: Registro C del OPLL = A
+C 0xa441 opll_escribe: Registro C del OPLL = A
+L 0xa451 opll_volumen El nibble bajo de A es el volumen (0 = el mas alto): se le suma 15 - 0xEE0D (tope 15) y se escribe en el registro C [b14:6058]
+C 0xa456 15 - volumen general: lo que se le suma (en el OPLL, mas es mas bajo)
+C 0xa45b el volumen de la nota
+C 0xa45e tope 15 (callado)
+C 0xa462 15
+C 0xa452 0xEE0D volumen general (15 = todo)
+C 0xa469 opll_escribe: Registro C del OPLL = A
+L 0xa46d opll_espera La espera entre los dos `out`: un `ret` [b14:6074]
+L 0xa475 opll_bateria_tonos R#0x0E = A y las frecuencias fijas de la bateria (0xA46F: R#0x16-0x18 y R#0x26-0x28) [b14:607C]
+C 0xa477 opll_escribe: Registro C del OPLL = A
+C 0xa487 opll_escribe: Registro C del OPLL = A
+C 0xa48d opll_escribe: Registro C del OPLL = A
+L 0xa4e3 fm_canales Los seis canales: leer la pista (b14:6214), tecla (0xA4FF) y tono (0xA52B) [b14:60EA]
+C 0xa4e3 0xBE20 canal FM 0
+C 0xa4ea fm_pista: Si toca
+C 0xa4ed fm_tecla_nota: Al empezar nota
+C 0xa4f0 fm_tono: Si hay vibrato
+C 0xa4fb bateria: La pista de bateria
+L 0xa4ff fm_tecla_nota Al empezar nota (+0 = 2): su frecuencia (+6, +7) a +0x22, +0x23 y la tecla puesta (0x10) [b14:6106]
+C 0xa4ff +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa509 +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa50c +0x06 frecuencia (baja)
+C 0xa50f +0x22 frecuencia escrita (baja)
+C 0xa512 +0x07 frecuencia (alta)
+C 0xa515 +0x23 frecuencia escrita (alta)
+C 0xa518 +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
+L 0xa51d fm_tecla_suelta Al acabar (+4 = 2): tecla quitada (0x80) [b14:6124]
+C 0xa51d +0x04 tecla (1 dentro, 2 fuera)
+C 0xa523 +0x04 tecla (1 dentro, 2 fuera)
+C 0xa526 +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
+L 0xa52b fm_tono Si hay vibrato (+0x13) o cambio de tecla (+0x0F): R#0x20+canal (tecla, octava, bit 8) y R#0x10+canal (frecuencia baja) [b14:6132]
+C 0xa52b +0x13 vibrato
+C 0xa531 +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
+L 0xa536 fm_tono_escribe Escribe los dos registros del canal (+0x25, +0x24) [b14:613D]
+C 0xa536 +0x22 frecuencia escrita (baja)
+C 0xa53a +0x23 frecuencia escrita (alta)
+C 0xa53f +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
+C 0xa545 +0x25 registro de tecla (0x20+n)
+C 0xa548 opll_escribe: Registro C del OPLL = A
+C 0xa54c +0x24 registro de frecuencia (0x10+n)
+C 0xa54f opll_escribe: Registro C del OPLL = A
+B 0xa553 ===== La bateria =====
+L 0xa553 bateria La pista de bateria (0xBF40): cada golpe dura lo que diga el tempo (0xA9E2) [b14:615A]
+C 0xa553 0xBF40 pista de bateria
+C 0xa557 +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa560 +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa563 0xBE0C tempo
+C 0xa569 tabla_b14: A =
+C 0xa56c +0x05 duracion
+C 0xa56f +0x03 cuenta de la tecla
+L 0xa574 bateria_paso Cuenta atras; al acabarse, el golpe siguiente de la pista; 0xFF: se acaba la frase y se pasa a la siguiente [b14:617B]
+C 0xa574 +0x03 cuenta de la tecla
+C 0xa579 +0x07 frecuencia (alta)
+C 0xa57d +0x05 duracion
+C 0xa580 +0x03 cuenta de la tecla
+C 0xa583 +0x01 pista (baja)
+C 0xa586 +0x02 pista (alta)
+C 0xa591 0xBE0C tempo
+C 0xa594 tabla_b14: A =
+C 0xa597 +0x05 duracion
+C 0xa59a +0x03 cuenta de la tecla
+L 0xa59d bateria_frase La frase siguiente de la lista (+0x0A, +0x0B): 0xFF vuelve al principio de la lista (+8, +9); 0xFE nn nn salta [b14:61A4]
+C 0xa59d +0x0A vuelta de la frase (baja)
+C 0xa5a0 +0x0B vuelta de la frase (alta)
+C 0xa5ae +0x0A vuelta de la frase (baja)
+C 0xa5b3 +0x0B vuelta de la frase (alta)
+C 0xa5b6 bateria_frase: La frase siguiente de la lista
+L 0xa5b9 bateria_vuelta Al principio de la lista [b14:61C0]
+C 0xa5b9 +0x08 principio (bajo)
+C 0xa5bc +0x0A vuelta de la frase (baja)
+C 0xa5bf +0x09 principio (alto)
+C 0xa5c2 +0x0B vuelta de la frase (alta)
+L 0xa5c7 bateria_nueva La frase: su puntero de 0xAAA5 [b14:61CE]
+C 0xa5c8 +0x0A vuelta de la frase (baja)
+C 0xa5cb +0x0B vuelta de la frase (alta)
+C 0xa5d1 tabla_palabra_b14: DE = palabra A de HL
+L 0xa5d5 bateria_golpe Los instrumentos del golpe (bits 0-4) con el modo bateria (bit 5) en R#0x0E [b14:61DC]
+C 0xa5d9 +0x06 frecuencia (baja)
+C 0xa5dd +0x01 pista (baja)
+C 0xa5e0 +0x02 pista (alta)
+L 0xa5e5 bateria_suelta Al cuadro siguiente los suelta [b14:61EC]
+C 0xa5e9 +0x06 frecuencia (baja)
+C 0xa5ef +0x06 frecuencia (baja)
+L 0xa5f5 bateria_suelta_2 Los suelta (deja el bit 5 y el bombo) [b14:61FC]
+C 0xa5f5 +0x07 frecuencia (alta)
+C 0xa5fa +0x07 frecuencia (alta)
+C 0xa5fd +0x06 frecuencia (baja)
+C 0xa602 +0x06 frecuencia (baja)
+L 0xa605 bateria_escribe R#0x0E = A [b14:620C]
+C 0xa609 opll_escribe: Registro C del OPLL = A
+L 0xa61d fm_orden Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD frase n veces, 0xFC tempo, 0xFB un byte (y tres mas si no es 0), 0xF7 instrumento propio [b14:6224]
+C 0xa620 fm_fin: 0xFF
+C 0xa625 fm_vuelta: 0xFE nn nn
+C 0xa62a fm_frase: 0xFD n nn nn
+C 0xa62f fm_tempo: 0xFC n
+C 0xa634 fm_fb: 0xFB n
+C 0xa639 fm_instrumento: 0xF7
+L 0xa643 fm_nota Nota o silencio: el nibble alto es la nota (0 = silencio) y el bajo la duracion (0x0F: la da el byte de despues) [b14:624A]
+C 0xa644 +0x1A vibrato (bajo)
+C 0xa648 +0x1B vibrato (alto)
+C 0xa64c +0x18 paso del vibrato
+C 0xa650 +0x14 velocidad del vibrato
+C 0xa653 +0x17 cuenta del vibrato
+C 0xa65c +0x28 numero de canal
+C 0xa663 0xBDD1 efecto sonando
+C 0xa667 fm_nota_tecla: Nota
+L 0xa66a fm_silencio Silencio: tecla fuera (+4 = 2) y su duracion [b14:6271]
+C 0xa66a +0x04 tecla (1 dentro, 2 fuera)
+C 0xa677 +0x05 duracion
+C 0xa67a +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa67e fm_pista_sigue: Guarda donde sigue la pista
+L 0xa681 fm_silencio_tabla Duracion de la tabla del tempo (0xA9E5) [b14:6288]
+C 0xa686 0xBE0C tempo
+C 0xa689 tabla_palabra_b14: DE = palabra A de HL
+C 0xa68f tabla_b14: A =
+C 0xa692 +0x05 duracion
+C 0xa695 +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa699 fm_pista_sigue: Guarda donde sigue la pista
+L 0xa69c fm_nota_tecla Nota: tecla dentro (+4 = 1) y su duracion [b14:62A3]
+C 0xa69c +0x04 tecla (1 dentro, 2 fuera)
+C 0xa6a9 +0x05 duracion
+C 0xa6ad +0x03 cuenta de la tecla
+C 0xa6b0 +0x2B cuenta de la nota
+C 0xa6b4 fm_nota_octava: El byte siguiente
+L 0xa6b7 fm_nota_tabla Duracion de la tabla del tempo (0xAA18) [b14:62BE]
+C 0xa6b9 0xBE0C tempo
+C 0xa6bf tabla_palabra_b14: DE = palabra A de HL
+C 0xa6c5 tabla_b14: A =
+C 0xa6c8 +0x03 cuenta de la tecla
+C 0xa6d3 0xBE0C tempo
+C 0xa6d6 tabla_palabra_b14: DE = palabra A de HL
+C 0xa6dc tabla_b14: A =
+C 0xa6df +0x05 duracion
+L 0xa6e2 fm_nota_octava El byte siguiente: octava (nibble alto) o instrumento y volumen [b14:62E9]
+C 0xa6e6 /2
+C 0xa6e8 /4
+C 0xa6ea /8
+C 0xa6f4 +0x07 frecuencia (alta)
+C 0xa6f9 +0x06 frecuencia (baja)
+L 0xa6fe fm_nota_frecuencia La frecuencia de la nota [b14:6305]
+C 0xa705 tabla_b14: A =
+C 0xa708 +0x06 frecuencia (baja)
+C 0xa710 /2
+C 0xa712 /4
+C 0xa714 /8
+C 0xa71c +0x07 frecuencia (alta)
+L 0xa764 fm_fin_calla Se calla el canal; si es un efecto, se devuelve el canal a la musica (b14:6599) [b14:636B]
+C 0xa764 +0x28 numero de canal
+C 0xa76c 0xBDD1 efecto sonando
+L 0xa7d2 fm_fb 0xFB n: si n no es 0, se salta tres bytes mas [b14:63D9]
+C 0xa7d4 0: nada mas
+C 0xa7d7 si no, tres bytes que no se usan
+L 0xa7de fm_instrumento 0xF7: instrumento propio (8 bytes) al OPLL [b14:63E5]
+C 0xa7f7 0xBE18 volumenes de los canales
+C 0xa7fa +0x28 numero de canal
+C 0xa7fd tabla_b14: A =
+C 0xa805 +0x28 numero de canal
+C 0xa808 opll_volumen: El nibble bajo de A es el volumen
+C 0xa80c fm_orden: Ordenes
+C 0xa81a el 0x10: el primero
+L 0xa81f fm_instrumento_copia Los 8 bytes a 0xBE10 y al OPLL [b14:6426]
+C 0xa81f 0xBE10 instrumento propio (8 bytes)
+C 0xa827 opll_instrumento_propio: Los 8 registros del instrumento propio del OPLL
+C 0xa82c fm_orden: Ordenes
+L 0xa82f fm_duracion Mientras suena (+0 = 3): cuenta atras de la duracion (+5); al acabar, lee la siguiente [b14:6436]
+C 0xa82f +0x05 duracion
+C 0xa834 +0x03 cuenta de la tecla
+C 0xa83a +0x04 tecla (1 dentro, 2 fuera)
+C 0xa841 +0x28 numero de canal
+C 0xa847 +0x23 frecuencia escrita (alta)
+C 0xa84c opll_escribe: Registro C del OPLL = A
+L 0xa85d fm_tecla_cuenta Cuenta [b14:6464]
+C 0xa861 +0x03 cuenta de la tecla
+C 0xa867 +0x03 cuenta de la tecla
+C 0xa86b +0x04 tecla (1 dentro, 2 fuera)
+L 0xa871 fm_empieza_musica Empieza la musica 0xBDD3 (FM): volumen general 15, canales a cero, sus registros, los instrumentos de la cancion y las seis pistas y la de bateria (0xAB31) [b14:6478]
+C 0xa873 0xEE0D volumen general (15 = todo)
+C 0xa876 0xBE20 canal FM 0
+C 0xa883 fm_canales_registros: Los registros de cada canal
+C 0xa887 0xBE0C tempo
+C 0xa88d 0xBDD3 musica sonando
+C 0xa890 tabla_palabra_b14: DE = palabra A de HL
+C 0xa893 0xBE18 volumenes de los canales
+L 0xa898 fm_instrumentos_cancion Los numeros de instrumento de la cancion + 2 (los tonos de la bateria) [b14:649F]
+C 0xa8a0 0xBDD3 musica sonando
+C 0xa8a6 tabla_palabra_b14: DE = palabra A de HL
+C 0xa8aa 0xBE10 instrumento propio (8 bytes)
+C 0xa8b2 opll_instrumento_propio: Los 8 registros del instrumento propio del OPLL
+C 0xa8b5 0xBE20 canal FM 0
+C 0xa8bc 0xBDD3 musica sonando
+L 0xa8c1 fm_cancion_x14 Cada cancion ocupa 14 bytes en su tabla: seis pistas y la bateria [b14:64C8]
+C 0xa8c5 HL + A
+C 0xa8c8 acarreo
+L 0xa8c9 fm_pistas Seis canales: su pista (+1, +2) y el principio para repetir (+8, +9) [b14:64D0]
+L 0xa8cc fm_pista_una Una pista; si empieza por 0xFF, el canal no suena [b14:64D3]
+C 0xa8cd +0x01 pista (baja)
+C 0xa8d0 +0x08 principio (bajo)
+C 0xa8d6 +0x02 pista (alta)
+C 0xa8d9 +0x09 principio (alto)
+C 0xa8e2 +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa8e7 0xBE18 volumenes de los canales
+C 0xa8ea +0x28 numero de canal
+C 0xa8f8 +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
+L 0xa8fd fm_pista_siguiente Canal siguiente (48 bytes) y al final la bateria (0xBF40) [b14:6504]
+C 0xa906 +0x08 principio (bajo)
+C 0xa909 +0x0A vuelta de la frase (baja)
+C 0xa90f +0x09 principio (alto)
+C 0xa912 +0x0B vuelta de la frase (alta)
+C 0xa91b +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa925 opll_bateria_tonos: R#0x0E = A y las frecuencias fijas de la bateria
+L 0xa92c fm_empieza_efecto Empieza el efecto 0xBDD1: su pista (0xAA49) en el canal de efectos (0xBEB0), que le quita uno a la musica [b14:6533]
+C 0xa92c 0xBEB0 canal de efectos
+C 0xa939 0xBEB0 canal de efectos
+C 0xa940 0xBDD1 efecto sonando
+L 0xa945 efecto_x2 Indice por dos [b14:654C]
+C 0xa949 HL + A
+C 0xa94c acarreo
+L 0xa94d efecto_pista Su pista y el canal en marcha [b14:6554]
+C 0xa94f +0x01 pista (baja)
+C 0xa952 +0x08 principio (bajo)
+C 0xa957 +0x02 pista (alta)
+C 0xa95a +0x09 principio (alto)
+C 0xa95d +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa961 0xBE18 volumenes de los canales
+C 0xa964 +0x28 numero de canal
+C 0xa974 +0x0F cambio de tecla (0x10 dentro, 0x80 fuera)
+C 0xa97d opll_escribe: Registro C del OPLL = A
+L 0xa9ba fm_canales_registros Los registros de cada canal: 0x10+n (frecuencia), 0x20+n (tecla), 0x30+n (instrumento y volumen) y su numero [b14:65BF]
+C 0xa9ba 0xBE20 canal FM 0
+L 0xa9cb fm_canal_registros Uno [b14:65D0, la rutina cambia en el disco]
+C 0xa400 fm: Un cuadro con MSX-MUSIC
+C 0xa9cb +0x24 registro de frecuencia (0x10+n)
+C 0xa9ce +0x25 registro de tecla (0x20+n)
+C 0xa9d1 +0x26 registro de volumen (0x30+n)
+C 0xa9d4 +0x28 numero de canal
 # --- AUTO (tools/anota_disco.py) ---
+C 0xa4ae 0xBDD2 musica pedida
+C 0xa4b4 0xBDD3 musica sonando
+C 0xa4bb 0xBDD2 musica pedida
+C 0xa4c3 0xBDD2 musica pedida
+C 0xa4c6 0xBDD3 musica sonando
+C 0xa4ca 0xBDD2 musica pedida
+C 0xa4d0 0xBDD0 efecto pedido
+C 0xa4d6 0xBDD0 efecto pedido
+C 0xa4d9 0xBDD1 efecto sonando
+C 0xa4dd 0xBDD0 efecto pedido
+C 0xa992 0xBE00 estado del motor de sonido
+C 0xa9ac 0xBDD2 musica pedida
+C 0xa9af 0xBDD3 musica sonando
+C 0xa9b2 0xBDD0 efecto pedido
+C 0xa9b5 0xBDD1 efecto sonando

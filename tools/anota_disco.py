@@ -24,7 +24,10 @@ RE_SALTO = re.compile(r"^(call|jp)\s+(?:(?:n?z|n?c|p[oe]?|m),)?(\w+)$")
 
 
 def lineas_de(m):
-    ruta = os.path.join(RAIZ, "src", "disco", m + ".mano"), os.path.join(RAIZ, "src", "disco", m + ".rom")
+    ruta = [os.path.join(RAIZ, "src", "disco", m + ".mano")]
+    if m.startswith("musica_"):                 # lo escrito a mano para todos los de su clase
+        ruta.append(os.path.join(RAIZ, "src", "disco", m.rsplit("_", 1)[0] + ".mano"))
+    ruta.append(os.path.join(RAIZ, "src", "disco", m + ".rom"))
     out = []
     for r in ruta:
         if os.path.exists(r):

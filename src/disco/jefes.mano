@@ -1,0 +1,42 @@
+# jefes: los sectores 0x50-0x5F en 0x8500 en las fases de jefe: lo de b03 que mueve el tablero y el codigo de los
+# jefes del banco 0x15 del cartucho, juntos.
+C 0x850D la segunda pieza del jefe, 0x60 mas alla
+C 0x8512 si tiene tipo, su rutina
+C 0x8540 la palabra de la tabla
+C 0x8544 y alli (como b03:A0BB)
+C 0x85A7 la palabra de la tabla
+C 0x85AB y alli (como b03:A124)
+C 0x85BD la tabla de las piezas del jefe (como b03:A16E)
+C 0x85C0 el tipo de la pieza x 2
+C 0x85C8 la palabra de la tabla
+C 0x85CC y alli (como b03:A17E)
+C 0x86AF estado 0: la salida del jugador (como b03:BB81)
+C 0x86B6 por debajo de la fila 0x17, no hace falta subir la pantalla
+C 0x8711 el nibble alto: la distancia en Y del jugador 2
+C 0x871B el bajo: en X
+C 0x8934 solo los tiros que vuelan hacia arriba (como b15:72B9)
+C 0x8944 la caja del jefe 3 (como b15:72C9)
+C 0x894B debajo
+C 0x8953 a menos de 8 puntos
+C 0x895D la caja del jefe 1 (como b15:72E2)
+C 0x8964 debajo
+C 0x896C a menos de 0x18 puntos
+C 0x8970 en X: a menos de 12 puntos (como b15:72F5)
+C 0x897F desde delante y volando le da (como b15:7304)
+C 0x8988 volando
+C 0x89A3 en X por el otro lado (como b15:7328)
+C 0x89CD estado 3: espera (como b15:7352)
+C 0x89D5 el 1 con dibujo 0; los demas 1
+C 0x89E0 cuenta (como b15:7365)
+C 0x89E5 y vuelve a andar
+C 0x89ED el 2, con pausa al azar
+C 0x8B73 un hueco libre en las cosas (como b15:74F8)
+C 0x8B79 siguiente (16 bytes)
+C 0x8F18 de lado un punto (como b15:7893): en los bordes 0x10 y 0xE0 da la vuelta
+C 0x8F23 X + B
+C 0x8F5D dentro de la caja del jefe en Y (como b15:78E2)
+C 0x8F65 y en X
+C 0x8FE0 la pieza 0x1A (como b15:7965)
+C 0x8FE6 8 puntos mas arriba
+C 0x9896 cada 8 cuadros (como b02:81D8)
+C 0x98A0 un paso mas

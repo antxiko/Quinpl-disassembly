@@ -1,0 +1,20 @@
+# Para los 9 modulos de musica con MSX-MUSIC (el mismo motor en las mismas direcciones; b14:6000 del cartucho).
+C 0xA445 registro C del OPLL = A (como b14:604C)
+C 0xA447 el registro
+C 0xA44D el valor
+C 0xA60D canal libre: nada (como b14:6214)
+C 0xA612 sonando: la duracion
+C 0xA617 la pista
+C 0xA723 guarda donde sigue la pista (como b14:632A)
+C 0xA72D 0xFF: si repite, otra vuelta (como b14:6334)
+C 0xA733 vueltas - 1
+C 0xA73C a 0: se calla
+C 0xA74D al principio guardado (como b14:6354)
+C 0xA759 a leer
+C 0xA77F 0xFE nn nn: nuevo principio (como b14:6386)
+C 0xA787 y sigue alli
+C 0xA792 0xFD n nn nn: la frase n veces (como b14:6399)
+C 0xA79C la frase
+C 0xA793 las veces
+C 0xA798 la frase (baja)
+C 0xA79D la frase (alta)

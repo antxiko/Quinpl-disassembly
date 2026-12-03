@@ -1,0 +1,17 @@
+# El sector 0 del disquete: el MSX lo lee en 0xC000 y llama a 0xC01E con Cy = 1 (MSX-DOS).
+D 0xC000 0xC01E cabecera_dos La cabecera del sector de arranque: salto, "SNYJX103", datos del formato (512 bytes por sector, 2 por grupo, 2 FAT de 3 sectores, 112 entradas) y "QUINPL -BIT2-"
+L 0xC01E arranque_entrada La entrada de la BIOS del disco: `jr` al codigo
+L 0xC02E arranque Sin Cy (la segunda llamada de la BIOS) no hace nada; si hay menos de 0xD800 de HIMEM, mensaje; si no, lee el sector 1 en 0x8000 y salta alli
+C 0xC02F sin interrupciones y H.TIMI, H.KEYI con `ret`
+C 0xC038 HIMEM - 0xD800: hace falta RAM hasta 0xD800
+C 0xC043 la pagina 1 al slot del disco (DRVINF 0xFB22)
+C 0xC04B PHYDIO (0x4010): unidad 0, 1 sector, medio 0xF9, sector 1, a 0x8000, leer
+C 0xC05B error de lectura: el mensaje de b:C096
+C 0xC05D al cargador
+L 0xC060 poca_memoria El mensaje de poca memoria (b:C06F) y se queda parado
+C 0xC061 SCREEN 0 (INITXT, 0x00C6) con 0x0108 en HL
+D 0xC06F 0xC096 texto_memoria El mensaje de poca memoria, cifrado (cada byte cambiado; lo escribe b:C0C2 con CHPUT), 0xFF al final
+L 0xC096 error_lectura El mensaje de error de disco (b:C0A5) y se queda parado
+D 0xC0A5 0xC0C2 texto_error El mensaje de error de lectura, cifrado
+L 0xC0C2 escribe_texto Escribe los bytes de HL con CHPUT (0x00A2) hasta 0xFF
+D 0xC0CE 0xC200 relleno_arranque Ceros hasta el final del sector

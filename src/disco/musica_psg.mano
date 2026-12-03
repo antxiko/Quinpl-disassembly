@@ -1,0 +1,29 @@
+# Para los 9 modulos de musica del PSG (el mismo motor en las mismas direcciones; b14:664E del cartucho, movido).
+C 0xA7C5 el canal B: volumen - el fundido (como b14:6A13)
+C 0xA7CC lo escrito
+C 0xA7D2 sin bajar de 0
+C 0xA80D el canal C (como b14:6A5B)
+C 0xA811 0xFF: reescribir
+C 0xA818 vibrato del C
+C 0xA827 sin vibrato, nada (como b14:6A75)
+C 0xA82C la frecuencia del canal C
+C 0xA834 menos el vibrato
+C 0xA879 el canal C: volumen - el fundido (como b14:6AC7)
+C 0xA880 lo escrito
+C 0xA886 sin bajar de 0
+C 0xAA1B la duracion de la tabla del tempo (como b14:6C66)
+C 0xAA1F el tempo x 2
+C 0xAA26 la tabla de ese tempo
+C 0xAC77 los dos bytes de volumen del efecto (como b14:6EC2)
+C 0xAC81 su envolvente
+C 0xAC9D fin del efecto: si repite (+0x10), otra vuelta (como b14:6EE8)
+C 0xACA3 vueltas - 1
+C 0xACAC a 0: acaba
+C 0xACBD al principio guardado (como b14:6F08)
+C 0xACC9 a leer
+C 0xACE7 0xFE en el efecto: nuevo principio (como b14:6F32)
+C 0xACEF y sigue alli
+C 0xACFA 0xFD en el efecto: dos bytes de volumen (como b14:6F45)
+C 0xAD04 y otro
+C 0xACFB primer byte de volumen
+C 0xAD00 segundo

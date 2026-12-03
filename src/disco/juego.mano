@@ -1,0 +1,63 @@
+# juego: los sectores 0x10-0x2F en la RAM de la pagina 1 (0x4000-0x7FFF). Los bancos 0 y 1 del cartucho, con lo de
+# los bancos 2 y 3 que se queda fijo, movido y cambiado para el disco (ver ROM CONTRA DISQUETE en la web).
+C 0x40C8 los cuatro juegos de letras desde el disco: b:8000 (A = 0x0A), b:8005 (8), b:800A (9) y el siguiente (7)
+C 0x410B H.KEYI = jp 53B6: la interrupcion (b0:5521 en el cartucho)
+C 0x41F4 la flecha en 2P (0xA3) o en DISK LOAD (0xB3)
+C 0x41FB DISK LOAD
+C 0x4484 la musica de la fase especial (como b0:4561)
+C 0x49BC 0xBC1D: el sonido de la letra ya se pidio
+C 0x49C3 sonido 5
+C 0x49CA uno si y uno no
+C 0x54AB cuatro pasos del recuento (como b0:4831)
+C 0x54B2 la ventana de pausa
+L 0x5CDD rellena_vram Rellena BC bytes de la VRAM desde HL (17 bits: H y L con R#14) con A
+C 0x5CE5 bits 14-15 de la direccion en R#14
+L 0x5CFF rellena_vram_bucle Un byte al puerto 0x98, BC veces
+L 0x5E22 disk_load DISK LOAD: el letrero de meter el disco de partida, espera el boton, lee (b:8213) y, si vale, el de cargada; si no, el de error
+C 0x5E2E los dos letreros (b:5F2B)
+L 0x5E3C disk_load_espera Espera el boton A y lee el disco de partida (b:8213); Cy = 0 si no vale
+C 0x5E4A los letreros de partida cargada (b:5F53, 5F5C, 5F69)
+L 0x5E6C disk_load_confirma Boton A: otra vez al principio; boton B: sale con la partida (Cy = 1)
+L 0x5E81 disk_load_otra Borra y vuelve a empezar
+L 0x5E86 disk_error El letrero de error (b:5F73) y espera el boton
+L 0x5E9D disk_error_espera Espera el boton y prueba a guardar otra vez (b:824B)
+L 0x5EAC disk_save DISK SAVE: el letrero de meter el disco de partida (b:5F2B) y espera el boton
+L 0x5EC0 disk_save_espera Boton A: escribe la partida (b:81B2); si no puede, error; si puede, el letrero de guardada (b:5F4A)
+L 0x5EF0 disk_save_confirma Boton A: otra vez; boton B: sale (Cy = 1)
+L 0x6048 final_imagen El final con MSX2+ (0xBC0A): la imagen de 0x3D0 (0x440 en la segunda vuelta, 0xBC13) con la musica 5 hasta que acaba
+L 0x607B introduccion La introduccion con MSX2+ (0xBC0A): las imagenes de los sectores 0x210, 0x280, 0x2F0 y 0x360, cada una hasta que acaba su tiempo o se pulsa (b:60C8: Cy)
+L 0x60BF pinta_imagen La imagen de DE (b:809F), b:71E7 y ENASCR
+L 0x7214 carga_musica El modulo de musica (12 sectores) de la tabla HL + A a 0xA400 (b:8116), silencio y 0xBC02 = 0
+C 0x7218 a 0xA400, 12 sectores
+C 0x73E9 donde sigue el dibujo
+C 0x73ED filas de la repeticion
+C 0x73F7 fila siguiente en el mapa...
+C 0x7403 ...y en la pantalla
+D 0x5F2B 0x6048 disk_letreros Los letreros de cargar y guardar en el disco y los textos que se escriben letra a letra (letras del juego, 0xFF salta de linea, 0xFF 0xFF acaba)
+C 0x5CDD sin interrupciones
+C 0x5CE0 C = el puerto de control
+C 0x5CE6 bits 14-15 de la direccion
+C 0x5CFF guarda BC
+C 0x5D01 un byte al puerto 0x98
+C 0x5D05 BC veces
+C 0x5E3C el boton A (0xBD50)
+C 0x5E42 lee la partida del disco
+C 0x5E47 cargada: los tres letreros
+C 0x5E6C boton A: volver a empezar
+C 0x5E72 boton B: con la partida
+C 0x5E86 los dos letreros de error
+C 0x5E9D espera el boton A
+C 0x5EA6 prueba otra vez (b:824B)
+C 0x5EAC los dos letreros de meter el disco
+C 0x5EC0 espera el boton A
+C 0x5EC6 escribe la partida en el disco
+C 0x5ECB guardada: los letreros
+C 0x5EF0 boton A: otra vez
+C 0x5EF6 boton B: salir
+C 0x607B solo con MSX2+
+C 0x6086 silencio
+C 0x6089 la primera imagen
+C 0x6091 su espera (1): Cy si se pulsa y se acaba la introduccion
+C 0x7BAF el puntero
+C 0x7BB0 IY = el objeto
+C 0x7BB3 el jugador 1 o el 2 (por la direccion del objeto)

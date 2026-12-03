@@ -1,0 +1,51 @@
+# juego_8000: los sectores 0x30-0x37 en 0x8000 (el cargador). Lo que no tenia el cartucho: leer sectores del disco,
+# pintar las imagenes de SCREEN 12 y mirar si el MSX es un MSX2+ y si tiene MSX-MUSIC. Desde 0x8500 lo tapa el modulo
+# de la partida o el de los jefes.
+L 0x803F por_16 DE = A * 16 (A en los bits altos de D y E)
+C 0x804D los 4 bits bajos fuera
+L 0x805C hmmc_empieza La orden HMMC de 0xBDA0 (R#36-R#46) con el primer byte de HL en R#44 (0xBDA8)
+C 0x8068 R#17 = 0x24 con auto-incremento: de R#36 en adelante
+C 0x8070 los 11 registros
+L 0x807C hmmc_bytes Manda bytes por R#44 mientras el VDP los pida (S#2: TR, bit 7); acaba con CE (bit 0) a 0
+C 0x807C R#15 = 2
+C 0x8086 CE a 0: acabada
+C 0x808A TR: el VDP quiere otro
+C 0x808E el byte
+L 0x8096 hmmc_fin R#15 = 0 y `ei`
+L 0x809F imagen Una imagen de SCREEN 12 desde el sector DE: pantalla apagada, SCREEN 8 + YJK (R#25 = 8), 8 sectores a 0x9C00, la orden HMMC de 256 x 212 (b:81A7) y luego de 8 en 8 sectores hasta que el VDP acaba
+C 0x80B2 SCREEN 8 por la SUB-ROM (CHGMDP con A = 8)
+C 0x80C2 R#25 = 8: YJK
+L 0x80F4 imagen_sigue 8 sectores mas
+L 0x80FD imagen_lee Lee y manda 4 KB (b:8179); con Cy (el VDP aun quiere mas) otra vez
+L 0x8116 lee_sectores Lee B sectores desde DE a HL con PHYDIO: interrupciones fuera, H.KEYI con `ret`, silencio, la pagina 1 al disco (DRVINF) y despues otra vez a la RAM (0xBC0B)
+C 0x8118 0xBC02 = 1 mientras se lee
+C 0x8136 medio 0xF9, unidad 0
+C 0x8141 la pagina 1 a la RAM del juego (su slot en 0xBC0B)
+D 0x8153 0x8158 relleno_8153 Cinco `ret` sin llamar
+L 0x8158 hmmc_empieza_2 Como b:805C: la orden de 0xBDA0 y su primer byte
+L 0x8179 hmmc_4k Manda DE bytes de HL; Cy = 1 si el VDP aun quiere mas al acabarlos
+L 0x817E hmmc_4k_bucle Espera a que el VDP pida (TR) o acabe (CE)
+L 0x827A es_msx2_mas El numero del VDP en S#1 (bits 1-5): 2 es el V9958 de los MSX2+ -> 0xBC0A = 1 (si no, 0)
+C 0x827F R#15 = 1
+C 0x8287 S#1
+C 0x8291 bits 1-5: 0 V9938, 2 V9958
+L 0x82A2 vuelve_a_screen5 Despues de una imagen: SCREEN 5 (CHGMDP con A = 5), R#25 = 0 (sin YJK) y sigue en b:60F4
+L 0x835A busca_sram_slot Prueba la SRAM del FM-PAC en el slot A (como b02:9866 del cartucho): la abre con 0x5FFE/0x5FFF y escribe en 0x5400
+C 0x803F D = 0
+C 0x8041 x 16 con el acarreo en D
+C 0x80F4 8 sectores
+C 0x80F7 sector + 8
+C 0x80FE a 0x9C00
+C 0x8102 lee
+C 0x8105 4 KB al VDP
+C 0x810E el VDP quiere mas: otra lectura
+C 0x8159 el primer byte de la imagen a R#44 (0xBDA8)
+C 0x8164 R#17 = 0x24: desde R#36
+C 0x816C los 11 registros de la orden
+C 0x817F R#15 = 2
+C 0x8187 S#2
+C 0x8189 R#15 = 0
+C 0x8190 CE a 0: acabo (Cy = 0)
+C 0x8194 TR: quiere otro byte
+C 0x82A4 SCREEN 5 por la SUB-ROM
+C 0x82AF R#25 = 0: sin YJK

@@ -94,7 +94,7 @@ def disco_trazado(m):
     return datos, org, {a: t.ilen(a) for a in t.starts}
 
 
-MODULOS_DISCO = ("juego", "juego_8000", "partida", "jefes", "musica_psg_0", "cargador")
+MODULOS_DISCO = ("juego", "juego_8000", "partida", "jefes", "musica_psg_0", "musica_fm_0", "cargador")
 
 
 def empareja():

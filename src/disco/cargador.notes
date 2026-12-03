@@ -1,2 +1,37 @@
+L 0x8000 cargador La proteccion (b:80F4), la pagina 0 a la BIOS, la pila en HIMEM, y copia 0x8023-0x8222 a 0xC800 y salta
+C 0x8003 la pagina 0 a la BIOS (EXPTBL)
+C 0x800B la pila en HIMEM
+C 0x800F 0xF6C6 = 0xC200
+C 0x8015 el trozo de 0x8023 a 0xC800 (512 bytes) y alli
+L 0x8023 carga_juego (en 0xC800) Lee 32 sectores desde el 0x10 a 0x8000, busca la RAM de la pagina 1 y los copia alli; lee 8 desde el 0x30 a 0x8000, pone la RAM en la pagina 1 y salta al INIT del juego (0x4010)
+C 0x802D PHYDIO: 32 sectores desde el 0x10 (las cuatro paginas de juego) a 0x8000
+C 0x803C la RAM de la pagina 1 (b:806E, en 0xC84B)
+C 0x803F 16 KB a 0x4000
+C 0x804A la pagina 1 al disco otra vez
+C 0x8053 PHYDIO: 8 sectores desde el 0x30 a 0x8000 (juego_8000)
+C 0x8062 la pagina 1 a la RAM (el slot de 0xC84A)
+C 0x806A el INIT del juego, ya en RAM
+L 0x806E busca_ram (en 0xC84B) El slot de la pagina 1 donde 0x5400 guarda lo que se escribe (0x54 y 0x4F): 0xC84A; si no lo hay, mensaje
+C 0x8085 slot siguiente: 0x00-0x03 y los expandidos 0x80-0x8F
+L 0x8097 sin_ram (en 0xC874) El mensaje de b:C883 y parado
+L 0x80B7 ram_hallada (en 0xC894) Guarda el slot en 0xC84A
+L 0x80BC error_carga (en 0xC899) El mensaje de error de b:C8A8 y parado
+L 0x80E8 escribe_texto_c8 (en 0xC8C5) Escribe los bytes de HL con CHPUT hasta 0xFF
+L 0x80F4 proteccion Lee el sector 0x0E por el BDOS con su propio gestor de errores; si el gestor marca un error que no es el esperado, otra vez
+C 0x80F7 0x83A2 = 0: un error que no vale, repetir
+L 0x8101 lee_0e DTA en 0x81A2, el gestor de errores de disco (DISKVE 0xF323) a 0x83A3 (que salta a b:8131) y BDOS 0x2F: un sector, el 0x0E
+C 0x8128 el gestor de antes
+L 0x8131 gestor_errores El gestor de errores de disco del BDOS para la proteccion: solo los errores 4 (datos) y 8 (sector no hallado) siguen; mira lo que llego al DTA (b:816C) y lo que haya en 0xD000-0xFFFF con 0xE5. Con este volcado el sector 0x0E se lee sin error y el gestor no corre (cobertura: no se ejecuta)
+C 0x8132 error 4 o 8: el de la proteccion
+L 0x815A proteccion_busca Uno de los 0xE5: lo que hay alli tambien
+L 0x816C proteccion_cuenta Cuenta los bytes del sector (512) hasta un 10
+C 0x8070 guarda el slot
+C 0x8071 el slot A en la pagina 1
+C 0x8076 0x5400: escribe 0x54 y mira si se queda
+C 0x8086 slot siguiente
+C 0x8087 pasado el 0x8F, no hay
+C 0x808C secundario de 0 a 3
+C 0x8101 DTA = 0x81A2
+C 0x8109 guarda el DISKVE de antes
+C 0x810D el suyo: 0x83A3 (que salta a b:8131)
 # --- AUTO (tools/anota_disco.py) ---
-C 0x8026 0xFD9F H.TIMI

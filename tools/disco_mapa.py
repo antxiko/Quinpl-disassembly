@@ -16,7 +16,25 @@ SECTORES = 1440
 SECTOR = 512
 
 # Los tramos que no lee el juego, explicados a mano: (desde, hasta (sin incluir), que son).
-RESTO = []
+RESTO = [
+    (0x000, 0x001, "el sector de arranque: lo lee la BIOS del disco en 0xC000 (y DISK LOAD lee el 0 del disco que haya"
+                   " para ver si es uno de partida: b:8213)"),
+    (0x002, 0x007, "restos de la FAT del formateo (ceros): el juego no usa el sistema de ficheros"),
+    (0x007, 0x00E, "el directorio del formateo con sus entradas BORRADAS (MSXDOS.SYS, COMMAND.COM, AUTOEXEC.BAT...):"
+                   " nadie lo lee"),
+    (0x00F, 0x010, "el texto 'HPR-0006' y relleno 0xE5: sin lectores en la cobertura"),
+    (0x038, 0x040, "sin lectores en la cobertura (el cargador lee solo 0x30-0x37)"),
+    (0x060, 0x070, "relleno: 8 KB de 0x40"),
+    (0x0CC, 0x0D0, "el final del banco 0x16 del cartucho (0x7800-0x7FFF), copiado igual; el disco lee de 0xC0 solo 12"
+                   " sectores"),
+    (0x19C, 0x1A8, "la musica del titulo con MSX-MUSIC (el modulo musica_fm_0): la lee la turbo R GT en openMSX"
+                   " (tools/lanza_disco.ps1, work/omsx_disco/lecturas.txt: 19C A400)"),
+    (0x208, 0x210, "sin lectores en la cobertura (datos con estructura, ceros y 0xFF)"),
+    (0x4B0, 0x570, "restos de imagenes YJK (trozos de las de la introduccion y otras): sin lectores en la cobertura"),
+    (0x570, 0x580, "ceros"),
+    (0x580, 0x590, "dibujos de 1 bit (como de sprites): sin lectores en la cobertura"),
+    (0x590, 0x5A0, "relleno (0x40 y 0xFF)"),
+]
 
 
 def carga():

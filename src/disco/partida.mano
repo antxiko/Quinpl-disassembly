@@ -1,0 +1,25 @@
+# partida: los sectores 0x40-0x4F en 0x8500 en las fases normales: el tablero del cartucho (b03 y parte de b02).
+C 0x8940 estado 1: espera a que vuelva a la vista (como b03:A514)
+C 0x8944 sigue fuera
+C 0x8948 a nacer
+C 0x89F9 estado 1: espera (como b03:A5CD)
+C 0x89FD sigue fuera
+C 0x8A01 a nacer
+C 0x8BF9 estado 1: espera (como b03:A7CD)
+C 0x8BFD sigue fuera
+C 0x8C01 a nacer
+C 0x90F6 estado 1: espera (como b03:ACCA)
+C 0x90FA sigue fuera
+C 0x90FE a nacer
+C 0x921B dibujo base + el paso (como b03:A2B2)
+C 0x921E el contador de cuadros
+C 0x9225 dibujo de arriba
+C 0x9550 la casilla de al lado: pared?
+C 0x9555 y los tiros clavados (como b03:AB77)
+C 0x9599 la casilla: pared?
+C 0x959E y los tiros clavados
+C 0x9B7D la curva (como b03:AA4A)
+C 0x9B81 Y + la curva
+C 0x9B88 y las lineas dentro de la casilla
+C 0x9C6E el tiro IX le da? (como b03:B83E)
+C 0x9C75 si: aturdido

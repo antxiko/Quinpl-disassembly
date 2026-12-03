@@ -1,89 +1,455 @@
+C 0x8940 estado 1: espera a que vuelva a la vista (como b03:A514)
+C 0x8944 sigue fuera
+C 0x8948 a nacer
+C 0x89F9 estado 1: espera (como b03:A5CD)
+C 0x89FD sigue fuera
+C 0x8A01 a nacer
+C 0x8BF9 estado 1: espera (como b03:A7CD)
+C 0x8BFD sigue fuera
+C 0x8C01 a nacer
+C 0x90F6 estado 1: espera (como b03:ACCA)
+C 0x90FA sigue fuera
+C 0x90FE a nacer
+C 0x921B dibujo base + el paso (como b03:A2B2)
+C 0x921E el contador de cuadros
+C 0x9225 dibujo de arriba
+C 0x9550 la casilla de al lado: pared?
+C 0x9555 y los tiros clavados (como b03:AB77)
+C 0x9599 la casilla: pared?
+C 0x959E y los tiros clavados
+C 0x9B7D la curva (como b03:AA4A)
+C 0x9B81 Y + la curva
+C 0x9B88 y las lineas dentro de la casilla
+C 0x9C6E el tiro IX le da? (como b03:B83E)
+C 0x9C75 si: aturdido
 L 0x8e85 y_menos_1 Y - 1 [b02:8076]
 L 0x8515 cosas Las cuatro cosas de 0xDCA0 (16 bytes), con la misma tabla [b03:A08C]
+C 0x8522 fichas de 16 bytes
+C 0x8525 la siguiente
+C 0x852a objetos: Los 16 objetos de 0xCF00
 L 0x852d enemigo_uno Un enemigo [b03:A0A4]
+C 0x852d despacha_enemigo: Salta a la rutina del tipo A
 L 0x8569 objetos Los 16 objetos de 0xCF00: su rutina de b03:A125 segun el tipo; luego la cosa que aparece al azar [b03:A0FA]
+C 0x8569 0xCF00 objetos (16 x 16 bytes)
+C 0x8576 fichas de 16 bytes
+C 0x8579 la siguiente
+C 0x857e aparece_cosa: Fuera de jefe, contrarreloj, traje 2 y segunda vuelta
+C 0x8581 despacha_objeto: Salta a la rutina del objeto de tipo A
 L 0x85bb aparece_cosa Fuera de jefe, contrarreloj, traje 2 y segunda vuelta: cada 0x32-0x51 segundos (0xBD43, al azar) sale una cosa 0x1D en 0xDCA0 [b03:A18F]
 C 0x85d0 0xBD42 cuenta los cuadros del segundo (60)
+C 0x85bb 0xBD34 fase especial
+C 0x85c0 0xBC19 fase de bonificacion (contrarreloj)
+C 0x85c5 0xBC25 traje de los jugadores (0-2)
+C 0x85cb 0xBC13 segunda vuelta
+C 0x85d4 0xBD42 cuadros del segundo (cosas)
+C 0x85db 0xBD42 cuadros del segundo (cosas)
+C 0x85de 0xBD44 segundos desde la ultima cosa o marca
+C 0x85e2 0xBD44 segundos desde la ultima cosa o marca
+C 0x85e5 0xBD43 segundos para la cosa siguiente (al azar)
+C 0x85e9 0xBD43 segundos para la cosa siguiente (al azar)
+C 0x85ed al azar (el registro R)
+C 0x85f3 0xBD43 segundos para la cosa siguiente (al azar)
+C 0x8602 fichas de 16 bytes
+C 0x8605 la siguiente
 L 0x8622 enemigo_a_jefe Copia el enemigo IY (32 bytes) al hueco del jefe de su numero (+0x0F) en 0xDCE0 y lo borra de aqui [b03:A1F6]
+C 0x8622 +0x0F numero
+C 0x8637 HL = la ficha
+C 0x8640 +0x00 Y del sprite
+C 0x8644 +0x10 Y del segundo sprite
 L 0x8650 borra_hueco_jefe Borra el hueco del jefe del numero de IY [b03:A224]
 C 0x8650 el hueco: numero (+0x0F) * 32 desde 0xDCE0
 C 0x8659 bits 0-2 x 32 en E
 C 0x865d bit 3 en D (256 mas)
+C 0x8652 +0x0F numero
+C 0x866e +0x00 Y del sprite
+C 0x8672 +0x10 Y del segundo sprite
 L 0x8679 borra_ficha Borra los 16 bytes de IY [b03:A24D]
+C 0x867b HL = la ficha
 B 0x8684 ===== Los enemigos que andan =====
 L 0x8684 andador Enemigo que anda por el suelo y cae (tipos 0x10, 0x12, 0x13): estado 0 nace, 1 espera, 2 anda, 3 cae [b03:A258]
 C 0x868a 0x8ECE lo pone en su sitio; espera 3 cuadros y otros 0x10-0x2F al azar (+0x1D)
+C 0x8684 +0x05 estado
+C 0x8690 +0x06 cuadros
+C 0x8693 +0x09 cuadros (recarga)
+C 0x8696 al azar (el registro R)
+C 0x869c +0x1D espera al azar
+C 0x869f dibujo_de_tipo: El dibujo base del tipo
+C 0x86a2 sprite_en_sitio: El sprite
 L 0x86a5 andador_espera Estado 1: espera (0x8F16) y vuelve a nacer [b03:A279]
+C 0x86a9 sigue_en_vista: Sigue en la vista
+C 0x86ad +0x05 estado
 L 0x86b2 andador_anda Estado 2: si debajo no hay pared (casilla 0x10 mas abajo < 0x50) ni tiro que pisar, a caer [b03:A286]
-C 0x86d1 0x8F16 lo mueve; si choca con el jugador, 0x4118
+C 0x86d1 0x8F16 lo mueve; si choca con el jugador, b03:AA2F
 C 0x86d7 el 0x10 mira al jugador; los demas solo andan
+C 0x86b4 andador_cae: Estado 3
+C 0x86ba casilla_enemigo: La casilla del mapa en
+C 0x86bd pared? (las casillas de 0x50 en adelante)
+C 0x86c1 hay_andador_debajo: Hay un andador
+C 0x86c6 +0x0A Y
+C 0x86cd +0x05 estado
+C 0x86d4 sale_de_pantalla: Fuera de la vista
 L 0x86de andador_dibujo Dibujo base + paso (0xBD93) y el de abajo + 4 [b03:A2B2]
+C 0x86de +0x0E dibujo base
+C 0x86e8 +0x02 dibujo
+C 0x86ed +0x12 dibujo del segundo
+C 0x86f0 sprite_en_sitio: El sprite
 L 0x86f3 mira_jugador El tipo 0x10: cada pocos cuadros mira si el jugador esta a su altura (12 puntos) y se vuelve hacia el [b03:A2C7]
+C 0x86f3 +0x05 estado
+C 0x86fa +0x06 cuadros
+C 0x86ff +0x08 persigue
+C 0x8707 +0x09 cuadros (recarga)
+C 0x870a +0x06 cuadros
+C 0x870d +0x02 dibujo
+C 0x8714 +0x00 Y del sprite de arriba
+C 0x8717 +0x0A Y
 L 0x8723 persigue Se vuelve hacia el jugador: dibujo 0xD0 a la derecha, 0xD8 a la izquierda [b03:A2F7]
+C 0x8723 +0x08 persigue
+C 0x8727 +0x01 X
+C 0x872a +0x0B X
+C 0x8730 +0x07 direccion (0 der, 0xFF izq)
+C 0x8738 +0x07 direccion (0 der, 0xFF izq)
 L 0x8740 no_persigue Anda normal; dibujos 0xC8-0xCF [b03:A314]
+C 0x8740 +0x08 persigue
+C 0x874b +0x0E dibujo base
+C 0x874f +0x02 dibujo
+C 0x875b +0x02 dibujo
+C 0x8760 +0x12 dibujo del segundo
 L 0x8765 andador_cae Estado 3: cae un punto cada +9 cuadros (cada 8 puntos una fila menos) hasta tocar suelo [b03:A339]
+C 0x8765 +0x06 cuadros
+C 0x876b +0x09 cuadros (recarga)
+C 0x876e +0x06 cuadros
+C 0x8771 +0x0A Y
+C 0x8774 +0x0D lineas en la fila
+C 0x8777 +0x0D lineas en la fila
+C 0x877e +0x0D lineas en la fila
+C 0x8782 +0x0C fila en el mapa
+C 0x8788 casilla_enemigo: La casilla del mapa en
+C 0x878b pared? (las casillas de 0x50 en adelante)
+C 0x878f hay_andador_debajo: Hay un andador
+C 0x8792 andador_suelo: Al suelo
+C 0x8795 +0x0A Y
+C 0x879a andador_suelo: Al suelo
 L 0x87a0 andador_suelo Al suelo: a andar [b03:A374]
+C 0x87a0 +0x05 estado
 L 0x87a7 tiros_contra_enemigo Algun tiro de 0xDC40 toca al enemigo (0x9CA5)? se vuelve tipo 0x17 (rebota) y sonido 6 [b03:A37B]
+C 0x87ae 0xDC40 objetos del tablero
+C 0x87b4 tiro_toca: El tiro IX
+C 0x87c2 +0x06 salto (0 no, 1 sube, 2 baja)
+C 0x87cc pide_sonido: Efecto A
 L 0x87d2 golpe_al_enemigo Algun tiro le da (0x8826)? Cy: el enemigo queda tipo 0x11 (aturdido; el tipo de antes en +0x1E), 50 puntos; Z: el tiro se pierde [b03:A3A6]
 C 0x87dd cada tiro
 C 0x87e4 Cy: le da (aturde)
 C 0x87e6 Z: rebota y se pierde
 C 0x87e8 el siguiente
+C 0x87d9 0xDC40 objetos del tablero
+C 0x87df tiro_da: Le da el tiro IX
 L 0x87ef pasa_a_aturdido El enemigo pasa a 0x11 y el tiro desaparece [b03:A3C3]
+C 0x87ef +0x04 tipo
+C 0x87f6 +0x1E tipo de antes
+C 0x87f9 +0x04 tipo
+C 0x87fd +0x05 estado
+C 0x8805 +0x00 Y del sprite de arriba
+C 0x880b pide_sonido: Efecto A
+C 0x8810 suma_unidades: Suma A
 L 0x8816 tiro_perdido El tiro desaparece sin mas [b03:A3EA]
+C 0x881a +0x00 Y del sprite de arriba
+C 0x8820 pide_sonido: Efecto A
 L 0x8826 tiro_da Le da el tiro IX (clavado no: volando, paso 1) al enemigo IY? Cy = le da por delante (aturde); Z = le da de frente y rebota; NZ = no [b03:A3FA]
 C 0x8833 el enemigo va a la izquierda (0xFF) o a la derecha (0, 1): el golpe en X
 C 0x883e a menos de 8 puntos en Y
 C 0x884d enemigo a la derecha: el tiro tiene que venir de la izquierda (+7 = 0)
+C 0x8826 +0x04 tipo (0x10 + objeto)
+C 0x882c +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8841 +0x0A Y
+C 0x8845 a menos de 8 puntos por un lado...
+C 0x8849 ...o por el otro
+C 0x8853 +0x0B X
+C 0x8856 +0x0B X
+C 0x885a a menos de 8 puntos por un lado...
+C 0x885e ...o por el otro
+C 0x8862 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 L 0x886c enemigo_izq Yendo a la izquierda: el tiro tiene que ir a la derecha (+7 = 1) [b03:A440]
+C 0x886c +0x0B X
+C 0x886f +0x0B X
+C 0x887b +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 L 0x8884 no_le_da A = 0xFF, NZ [b03:A458]
+C 0x8886 Cy = 0
 L 0x888a enemigo_vertical Los que van arriba o abajo: el tiro tiene que ir hacia ellos (2 arriba, 3 abajo) [b03:A45E]
+C 0x888a +0x0B X
+C 0x888d +0x0B X
+C 0x8891 a menos de 8 puntos por un lado...
+C 0x8895 ...o por el otro
+C 0x8899 +0x07 direccion (0 der, 0xFF izq)
+C 0x88a0 +0x0A Y
+C 0x88a3 +0x0A Y
+C 0x88a7 a menos de 8 puntos por un lado...
+C 0x88ab ...o por el otro
+C 0x88af +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 L 0x88b8 enemigo_abajo Yendo abajo [b03:A48C]
+C 0x88b8 +0x0A Y
+C 0x88bb +0x0A Y
+C 0x88c7 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 L 0x88d0 hay_andador_debajo Hay un andador (0x10, 0x12, 0x13) andando justo debajo (8-15 puntos) de IY? Cy = 0 si lo hay (se puede pisar) [b03:A4A4]
+C 0x88d2 0xCC00 objetos (16 x 32 bytes)
+C 0x88d8 +0x04 tipo
+C 0x88e7 +0x05 estado
+C 0x88ee +0x0A Y
+C 0x88f1 +0x0A Y
+C 0x88fd +0x0B X
+C 0x8900 +0x0B X
+C 0x890e Cy = 0
 L 0x8910 siguiente_andador El siguiente de los 16 [b03:A4E4]
+C 0x8910 fichas de 32 bytes
+C 0x8913 la siguiente
+C 0x8919 Cy = 1
 B 0x891b ===== Los que vuelan =====
 L 0x891b volador_arriba Enemigo que sube y baja en vertical (tipos 0x0E, 0x0F): estado 0 nace (espera al azar 0x30-0x4F), 1 espera, 2 vuela [b03:A4EF]
+C 0x891b +0x05 estado
+C 0x8921 entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x8925 al azar (el registro R)
+C 0x892b +0x08 persigue
+C 0x892e +0x07 direccion (0 der, 0xFF izq)
+C 0x8932 +0x06 cuadros
+C 0x8936 +0x09 cuadros (recarga)
+C 0x893a dibujo_de_tipo: El dibujo base del tipo
+C 0x893d sprite_en_sitio: El sprite
 L 0x894d volador_vuela Sube (+7 = 0) con la curva de 0x8E76 hasta la Y 0x18 o una pared; luego baja [b03:A521]
+C 0x894d +0x06 cuadros
+C 0x8950 +0x07 direccion (0 der, 0xFF izq)
+C 0x8956 +0x0A Y
+C 0x895b volador_vuelve: Da la vuelta
+C 0x895e curva_paso: HL = el punto de la curva +9
+C 0x8962 +0x0A Y
+C 0x8966 +0x0A Y
+C 0x8969 +0x0D lineas en la fila
+C 0x896f +0x0D lineas en la fila
 L 0x8974 volador_fila Cambio de fila en el mapa [b03:A548]
+C 0x8976 +0x0D lineas en la fila
+C 0x8979 +0x0C fila en el mapa
 L 0x897c volador_choca Choca arriba (casilla 1, 8)? [b03:A550]
+C 0x897f casilla_enemigo: La casilla del mapa en
 L 0x8986 volador_baja Baja con la misma curva hasta la Y 0xD8 o una pared [b03:A55A]
-L 0x89b1 volador_mueve Lo mueve y mira si toca al jugador (0x8F16); si no, sigue (0x8DAA) [b03:A585]
+C 0x8986 +0x0A Y
+C 0x898b volador_vuelve: Da la vuelta
+C 0x898e curva_paso: HL = el punto de la curva +9
+C 0x8992 +0x0A Y
+C 0x8995 +0x0A Y
+C 0x8999 +0x0D lineas en la fila
+C 0x899c +0x0D lineas en la fila
+C 0x89a3 +0x0D lineas en la fila
+C 0x89a6 +0x0C fila en el mapa
+C 0x89ac casilla_enemigo: La casilla del mapa en
+L 0x89b1 volador_mueve Lo mueve y mira si toca al jugador (0x8F16); si no, sigue (b03:A97E) [b03:A585]
+C 0x89b1 sigue_en_vista: Sigue en la vista
+C 0x89b4 rodador_dibujo: Dibujo
+C 0x89b7 +0x05 estado
 L 0x89bc volador_vuelve Da la vuelta (arriba <-> abajo; +9 = la curva de cada sentido) [b03:A590]
+C 0x89bc +0x07 direccion (0 der, 0xFF izq)
+C 0x89c2 +0x07 direccion (0 der, 0xFF izq)
+C 0x89c6 +0x09 cuadros (recarga)
 L 0x89cc volador_sube_otra A subir otra vez [b03:A5A0]
+C 0x89cc +0x07 direccion (0 der, 0xFF izq)
+C 0x89d0 +0x09 cuadros (recarga)
 L 0x89d6 volador_lado Enemigo que vuela de lado (tipo 0x14): nace con espera al azar, +9 = 0xFA [b03:A5AA]
+C 0x89d6 +0x05 estado
+C 0x89dc entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x89e0 al azar (el registro R)
+C 0x89e4 +0x08 persigue
+C 0x89e7 +0x07 direccion (0 der, 0xFF izq)
+C 0x89eb +0x06 cuadros
+C 0x89ef +0x09 cuadros (recarga)
+C 0x89f3 dibujo_de_tipo: El dibujo base del tipo
+C 0x89f6 sprite_en_sitio: El sprite
 L 0x8a06 volador_lado_vuela Vuela en ocho direcciones (+7 = 0-7) con la curva de 0x8E76; contra una pared cambia [b03:A5DA]
 C 0x8a0c 0 arriba; 1-3 hacia la derecha; 4 abajo; 5-7 hacia la izquierda
+C 0x8a06 +0x06 cuadros
+C 0x8a09 curva_paso: HL = el punto de la curva +9
+C 0x8a16 vuela_abajo: Abajo
 L 0x8a1b vuela_derecha A la derecha si la casilla de delante (y la de debajo, a media casilla) no es pared [b03:A5EF]
+C 0x8a1f casilla_enemigo: La casilla del mapa en
+C 0x8a27 +0x0D lineas en la fila
+C 0x8a35 pared? (las casillas de 0x50 en adelante)
+C 0x8a38 vuela_gira: ...o al chocar
+C 0x8a3c +0x0B X
+C 0x8a40 +0x0B X
+C 0x8a43 +0x07 direccion (0 der, 0xFF izq)
+C 0x8a4e vuela_cuenta: Al acabarse los cuadros de esta direccion
 L 0x8a51 vuela_izquierda A la izquierda [b03:A625]
+C 0x8a55 casilla_enemigo: La casilla del mapa en
+C 0x8a5d +0x0D lineas en la fila
+C 0x8a6b pared? (las casillas de 0x50 en adelante)
+C 0x8a6e vuela_gira: ...o al chocar
+C 0x8a72 +0x0B X
+C 0x8a76 +0x0B X
+C 0x8a79 +0x07 direccion (0 der, 0xFF izq)
 L 0x8a86 vuela_arriba Arriba [b03:A65A]
+C 0x8a8a casilla_enemigo: La casilla del mapa en
+C 0x8a8f +0x0B X
+C 0x8a9d pared? (las casillas de 0x50 en adelante)
+C 0x8aa3 +0x0A Y
+C 0x8aa7 +0x0A Y
+C 0x8aaa +0x0D lineas en la fila
+C 0x8aae +0x0D lineas en la fila
+C 0x8ab5 +0x0D lineas en la fila
+C 0x8ab8 +0x0C fila en el mapa
 L 0x8abd vuela_abajo Abajo [b03:A691]
+C 0x8ac1 casilla_enemigo: La casilla del mapa en
+C 0x8ac6 +0x0B X
+C 0x8ad4 pared? (las casillas de 0x50 en adelante)
+C 0x8ada +0x0A Y
+C 0x8ade +0x0A Y
+C 0x8ae1 +0x0D lineas en la fila
+C 0x8ae5 +0x0D lineas en la fila
+C 0x8aee +0x0D lineas en la fila
+C 0x8af1 +0x0C fila en el mapa
 L 0x8af4 vuela_cuenta Al acabarse los cuadros de esta direccion (+8)... [b03:A6C8]
+C 0x8af4 +0x08 persigue
 L 0x8af9 vuela_gira ...o al chocar: nuevos cuadros al azar y gira un octavo a un lado u otro [b03:A6CD]
+C 0x8af9 al azar (el registro R)
+C 0x8afd +0x08 persigue
+C 0x8b04 +0x07 direccion (0 der, 0xFF izq)
+C 0x8b0a +0x07 direccion (0 der, 0xFF izq)
 L 0x8b0f gira_al_reves Un octavo al otro lado [b03:A6E3]
+C 0x8b0f +0x07 direccion (0 der, 0xFF izq)
+C 0x8b15 +0x07 direccion (0 der, 0xFF izq)
 L 0x8b23 vuela_dibujo Dibujo base + el paso de 0x8B43 (0xBD93) [b03:A6F7]
+C 0x8b28 nibble alto
+C 0x8b2b abajo
+C 0x8b2f HL + A
+C 0x8b32 acarreo
+C 0x8b35 +0x0E dibujo base
+C 0x8b38 +0x02 dibujo
+C 0x8b3d +0x12 dibujo del segundo
+C 0x8b40 sprite_en_sitio: El sprite
 L 0x8b4b dibujo_de_tipo El dibujo base del tipo (0x8B91); los tipos 0x12, 0x0B y 0x09 con color (+3) tienen otro (0xC0, 0xE0, 0x80) [b03:A71F]
+C 0x8b4b +0x04 tipo
+C 0x8b52 HL + A
+C 0x8b55 acarreo
+C 0x8b58 +0x0E dibujo base
 L 0x8b69 dibujo_12 Tipo 0x12 de color: 0xC0 [b03:A73D]
+C 0x8b69 +0x03 color
+C 0x8b6f +0x0E dibujo base
 L 0x8b75 dibujo_0b Tipo 0x0B de color distinto de 1: 0xE0 [b03:A749]
+C 0x8b75 +0x03 color
+C 0x8b7f +0x0E dibujo base
 L 0x8b85 dibujo_09 Tipo 0x09 de color: 0x80 [b03:A759]
+C 0x8b85 +0x03 color
+C 0x8b8b +0x0E dibujo base
 L 0x8ba8 rodador Enemigos que van y vienen por un tramo (tipos 0x00-0x0D salvo los voladores): nacen con direccion y esperas al azar [b03:A77C]
 C 0x8bd3 la curva: +9 = 0xFB (0xFD los tipos 3 y 0x0B, 0 el 6)
+C 0x8ba8 +0x05 estado
+C 0x8bac rodador_espera: Estado 1
+C 0x8baf entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x8bb3 +0x04 tipo
+C 0x8bba al azar (el registro R)
+C 0x8bc0 +0x08 persigue
+C 0x8bc7 +0x07 direccion (0 der, 0xFF izq)
+C 0x8bca al azar (el registro R)
+C 0x8bd0 +0x1D espera al azar
+C 0x8bd7 +0x04 tipo
 L 0x8bea rodador_lento Curva 0xFD [b03:A7BE]
 L 0x8bf0 rodador_nace Curva, dibujo y sprite [b03:A7C4]
+C 0x8bf0 +0x09 cuadros (recarga)
+C 0x8bf3 dibujo_de_tipo: El dibujo base del tipo
+C 0x8bf6 sprite_en_sitio: El sprite
 L 0x8c06 rodador_anda Estado 2: a la izquierda (+7 = 0) o a la derecha (0xFF); estado 3: cae (0x8D49) [b03:A7DA]
 C 0x8c15 al borde de la pantalla o contra una pared, da la vuelta
 C 0x8c28 los 3 y 0x0B no miran el suelo; los demas, si no hay suelo debajo, caen (estado 3)
 C 0x8c5b los 1, 7, 9, 0x0A, 0x0C y 0x0D no se tiran: al borde del suelo dan la vuelta
 C 0x8c5e estos no se tiran por el borde
+C 0x8c08 rodador_cae: Estado 3
+C 0x8c0b +0x06 cuadros
+C 0x8c0e +0x07 direccion (0 der, 0xFF izq)
+C 0x8c12 rodador_der: A la derecha, igual
+C 0x8c1a rodador_vuelta: Da la vuelta
+C 0x8c20 casilla_enemigo: La casilla del mapa en
+C 0x8c23 pared? (las casillas de 0x50 en adelante)
+C 0x8c25 rodador_vuelta: Da la vuelta
+C 0x8c38 +0x04 tipo
+C 0x8c47 casilla_enemigo: La casilla del mapa en
+C 0x8c4b pared? (las casillas de 0x50 en adelante)
+C 0x8c50 pared? (las casillas de 0x50 en adelante)
+C 0x8c54 +0x05 estado
+C 0x8c58 rodador_toca: Mueve y mira si toca al jugador
+C 0x8c79 pared? (las casillas de 0x50 en adelante)
+C 0x8c7b rodador_vuelta: Da la vuelta
 L 0x8c7e rodador_izq X - la curva (0x8E76) [b03:A852]
+C 0x8c7e curva_paso: HL = el punto de la curva +9
+C 0x8c82 +0x0B X
+C 0x8c86 +0x0B X
+C 0x8c89 rodador_cuenta: Salvo el 6, al acabarse los cuadros
 L 0x8c8c rodador_der A la derecha, igual [b03:A860]
 C 0x8cd5 estos no se tiran por el borde
+C 0x8c8c +0x0B X
+C 0x8c91 rodador_vuelta: Da la vuelta
+C 0x8c97 casilla_enemigo: La casilla del mapa en
+C 0x8c9a pared? (las casillas de 0x50 en adelante)
+C 0x8c9c rodador_vuelta: Da la vuelta
+C 0x8c9f +0x04 tipo
+C 0x8caf +0x04 tipo
+C 0x8cbe casilla_enemigo: La casilla del mapa en
+C 0x8cc2 pared? (las casillas de 0x50 en adelante)
+C 0x8cc7 pared? (las casillas de 0x50 en adelante)
+C 0x8ccb +0x05 estado
+C 0x8ccf rodador_toca: Mueve y mira si toca al jugador
+C 0x8cd2 +0x04 tipo
+C 0x8cf0 pared? (las casillas de 0x50 en adelante)
 L 0x8cf4 rodador_der_mueve X + la curva [b03:A8C8]
+C 0x8cf4 curva_paso: HL = el punto de la curva +9
+C 0x8cf8 +0x0B X
+C 0x8cfb +0x0B X
 L 0x8cfe rodador_cuenta Salvo el 6, al acabarse los cuadros (+8) elige direccion al azar otra vez [b03:A8D2]
+C 0x8cfe +0x04 tipo
+C 0x8d03 rodador_toca: Mueve y mira si toca al jugador
+C 0x8d06 +0x08 persigue
+C 0x8d09 rodador_toca: Mueve y mira si toca al jugador
+C 0x8d0c al azar (el registro R)
+C 0x8d12 +0x08 persigue
+C 0x8d19 +0x07 direccion (0 der, 0xFF izq)
+C 0x8d1c rodador_toca: Mueve y mira si toca al jugador
 L 0x8d1f rodador_vuelta Da la vuelta; el 6, a la tercera (+0x17), queda aturdido (0x11) [b03:A8F3]
+C 0x8d1f +0x07 direccion (0 der, 0xFF izq)
+C 0x8d23 +0x07 direccion (0 der, 0xFF izq)
+C 0x8d26 +0x04 tipo
+C 0x8d2b rodador_toca: Mueve y mira si toca al jugador
+C 0x8d37 rodador_toca: Mueve y mira si toca al jugador
+C 0x8d3a +0x04 tipo
+C 0x8d3d +0x1E tipo de antes
+C 0x8d40 +0x04 tipo
+C 0x8d44 +0x05 estado
 L 0x8d49 rodador_cae Estado 3: cae; al tocar suelo con la casilla entera, el 6 y los 0x0A y 0x0C siguen andando, los demas se quedan aturdidos (0x11) y el tiro que los tiro se va [b03:A91D]
+C 0x8d49 +0x0A Y
+C 0x8d4c +0x0D lineas en la fila
+C 0x8d4f +0x0D lineas en la fila
+C 0x8d56 +0x0D lineas en la fila
+C 0x8d5a +0x0C fila en el mapa
+C 0x8d5d 0xBC43 lineas de scroll dentro de la casilla
+C 0x8d61 +0x0A Y
+C 0x8d6c casilla_enemigo: La casilla del mapa en
+C 0x8d6f pared? (las casillas de 0x50 en adelante)
+C 0x8d73 +0x04 tipo
+C 0x8d82 +0x04 tipo
+C 0x8d86 +0x05 estado
+C 0x8d8a +0x1E tipo de antes
+C 0x8d92 +0x00 Y del sprite de arriba
+C 0x8d98 pide_sonido: Efecto A
 L 0x8d9c rodador_6_suelo El 6 al suelo: cuenta de vueltas a 0 [b03:A970]
 L 0x8daa rodador_dibujo Dibujo: base + direccion * 16 + el paso (0xBD93); el 6 aparte (0x921B) [b03:A97E]
+C 0x8daa +0x04 tipo
+C 0x8daf dibujo_paso: Dibujo base + el paso
+C 0x8db2 +0x07 direccion (0 der, 0xFF izq)
+C 0x8db7 x2
+C 0x8db8 x4
+C 0x8db9 x8
+C 0x8dbb +0x0E dibujo base
+C 0x8dc7 +0x02 dibujo
+C 0x8dcc +0x12 dibujo del segundo
 L 0x8dcf sprite_en_sitio El sprite (y el de abajo) en la Y, X del enemigo [b03:A9A3]
+C 0x8dcf +0x0A Y
+C 0x8dd2 +0x00 Y del sprite
+C 0x8dd5 +0x10 Y del segundo sprite
+C 0x8dd8 +0x0B X
+C 0x8ddb +0x01 X del sprite
 L 0x8de1 a_su_hueco Copia Y, X, dibujo, color y tipo (los dos sprites) al hueco de sprites de 0xDCE0 de su numero (+0x0F) [b03:A9B5]
 C 0x8e0c y segun el tipo, los golpes: 0x0F, 0x0B, 0x0A, 0x0C, 0x12, 0x13 y 0x15 rebotan los tiros (0x87A7); 9, 0x0D y 5 se aturden (0x87D2); 0x16 y 0x11 nada
 C 0x8de4 el numero del hueco
@@ -92,162 +458,751 @@ C 0x8dee bit 3: 256 mas
 C 0x8df3 su sitio en 0xDCE0
 C 0x8dfb los 5 primeros bytes del sprite de arriba
 C 0x8e00 y los 5 del de abajo, 16 mas alla
+C 0x8de1 +0x0F numero
+C 0x8dfa HL = la ficha
 L 0x8e47 golpe_10 El 0x10 de frente (dibujo 0xD0-0xDF) se aturde; de espaldas rebota [b03:AA1B]
+C 0x8e47 +0x02 dibujo
 L 0x8e51 golpe_rebota Rebota los tiros [b03:AA25]
+C 0x8e51 tiros_contra_enemigo: Algun tiro de 0xDC40 toca al enemigo
 L 0x8e56 golpe_aturde Se aturde con los tiros [b03:AA2A]
+C 0x8e56 golpe_al_enemigo: Algun tiro le da
 L 0x8e5b sale_de_pantalla Fuera de la vista: el 6 se guarda entero en su hueco (0x8622); los demas sueltan el hueco y vuelven a esperar (estado 0) [b03:AA2F]
+C 0x8e5b +0x04 tipo
+C 0x8e60 enemigo_a_jefe: Copia el enemigo IY
+C 0x8e63 borra_hueco_jefe: Borra el hueco del jefe del numero de IY
+C 0x8e68 +0x00 Y del sprite
+C 0x8e6b +0x10 Y del segundo sprite
+C 0x8e6f +0x05 estado
+C 0x8e72 +0x0F numero
 L 0x8e76 curva_paso HL = el punto de la curva +9 (0x8EC6, 8 pasos por curva) en el paso +6 [b03:AA4A]
+C 0x8e78 +0x09 cuadros (recarga)
+C 0x8e7d x2
+C 0x8e7e x4
+C 0x8e7f x8
+C 0x8e8b +0x06 cuadros
+C 0x8e90 HL + A
+C 0x8e93 acarreo
 L 0x8ece entra_en_vista El enemigo esta en las 25 filas que se ven (0xBC7B)? Si hay hueco de sprite (0x8F2D), se pone en su sitio (estado 2); si no, espera (estado 1); Cy = 1 fuera de la vista [b03:AAA2]
+C 0x8ece +0x0C fila en el mapa
+C 0x8ed4 0xBC7B scroll: fila de casillas de arriba
+C 0x8ee1 hueco_sprite: Busca hueco entre los 9 de 0xDCE0
+C 0x8ee6 +0x05 estado
+C 0x8eec colores_enemigo: Los colores de los dos sprites del enemigo
+C 0x8eef +0x05 estado
+C 0x8ef3 0xBC7B scroll: fila de casillas de arriba
+C 0x8ef7 +0x0C fila en el mapa
+C 0x8efd x2
+C 0x8efe x4
+C 0x8eff x8
+C 0x8f05 0xBC43 lineas de scroll dentro de la casilla
+C 0x8f0a +0x0D lineas en la fila
+C 0x8f0f +0x0A Y
+C 0x8f12 Cy = 0
 L 0x8f16 sigue_en_vista Sigue en la vista (las filas 0xBC7B a +0x1B, con 2 de margen)? Cy = 1 si no [b03:AAEA]
+C 0x8f16 +0x0C fila en el mapa
+C 0x8f1c 0xBC7B scroll: fila de casillas de arriba
+C 0x8f29 Cy = 0
 L 0x8f2d hueco_sprite Busca hueco entre los 9 de 0xDCE0 (32 bytes): numero en +0x0F; Cy = 1 si no hay [b03:AB01]
+C 0x8f3a +0x04 tipo
+C 0x8f47 +0x0F numero
+C 0x8f4b Cy = 1
 L 0x8f4d hueco_libre Este [b03:AB21]
+C 0x8f4f +0x0F numero
+C 0x8f52 Cy = 0
 L 0x8f54 casilla_enemigo La casilla del mapa en (Y + B, X + C) del enemigo IY (por su fila +0x0C y lineas +0x0D); Cy si no es pared; los tipos 5 y 0x15 miran ademas los objetos (0x8FA3) [b03:AB28]
+C 0x8f54 +0x04 tipo
 L 0x8f5f casilla_mapa 0xCB00 - fila * 32 + X / 8 [b03:AB33]
+C 0x8f5f +0x0D lineas en la fila
+C 0x8f6c +0x0C fila en el mapa
+C 0x8f71 +0x0B X
+C 0x8f8b el mapa: la fila de abajo del todo
+C 0x8f9a pared? (las casillas de 0x50 en adelante)
 L 0x8f9d casilla_con_tiros Tipos 5 y 0x15: un tiro clavado en (Y + B, X + C) hace de pared (A = 0xFF); si no, la casilla [b03:AB71]
+C 0x8f9d tiro_en: Algun tiro de 0xDC40
 L 0x8fa3 tiro_en Algun tiro de 0xDC40 (clavado: paso >= 2, salvo el tipo 0x0F) ocupa ese punto? A = 0xFF y NC; Cy si no [b03:AB77]
+C 0x8fa7 0xDC40 objetos del tablero
+C 0x8fb7 +0x05 paso de la animacion
 L 0x8fbe tiro_siguiente El siguiente [b03:AB92]
+C 0x8fbe fichas de 16 bytes
+C 0x8fc1 la siguiente
+C 0x8fc9 Cy = 1
 L 0x8fcb tiro_horizontal Clavado de lado: 3 puntos en Y y 8 en X [b03:AB9F]
+C 0x8fce +0x07 paso del salto
+C 0x8fd5 +0x0A Y
+C 0x8fda +0x0A Y de los pies
+C 0x8fe8 +0x0B X
+C 0x8fed +0x0B X
+C 0x8ff3 a menos de 8 puntos por un lado...
+C 0x8ff7 ...o por el otro
 L 0x8ffb tiro_ocupa Si: A = 0xFF, Cy = 0 [b03:ABCF]
+C 0x9001 Cy = 0
 L 0x9003 tiro_no_ocupa No [b03:ABD7]
 L 0x9006 tiro_vertical Clavado arriba o abajo: 3 puntos en X y 8 en Y [b03:ABDA]
+C 0x9006 +0x0B X
+C 0x900b +0x0B X
+C 0x9019 +0x0A Y
+C 0x901e +0x0A Y de los pies
+C 0x9024 a menos de 8 puntos por un lado...
+C 0x9028 ...o por el otro
 L 0x9031 colores_tipo Con el tipo en A [b03:AC05]
 C 0x9049 color del sprite de arriba
 C 0x904e y del de abajo
 C 0x9055 la tabla de colores del primer hueco (0xF8E0), 32 bytes por hueco
+C 0x9036 x2: palabras
+C 0x9037 HL + A
+C 0x903c +0x03 color
+C 0x9044 HL + A
+C 0x9047 acarreo
+C 0x9052 +0x0F numero
+C 0x9069 rellena_vram: DE bytes de la VRAM HL con A
+C 0x9074 rellena_vram: DE bytes de la VRAM HL con A
 L 0x90d4 rebotador Enemigo que rebota en diagonal por las paredes (tipo 4): nace con una de las cuatro diagonales al azar [b03:ACA8]
+C 0x90d4 +0x05 estado
+C 0x90d8 rebotador_espera: Espera y vuelve a nacer
+C 0x90db entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x90df al azar (el registro R)
+C 0x90e4 +0x07 direccion (0 der, 0xFF izq)
+C 0x90e7 +0x06 cuadros
+C 0x90eb +0x09 cuadros (recarga)
+C 0x90ef +0x0E dibujo base
+C 0x90f3 sprite_en_sitio: El sprite
 L 0x9103 rebotador_x Direccion 2-3: a la derecha; 0-1: a la izquierda; contra pared cambia de lado [b03:ACD7]
+C 0x9103 +0x06 cuadros
+C 0x9106 +0x07 direccion (0 der, 0xFF izq)
+C 0x910d +0x0B X
+C 0x9114 curva_paso: HL = el punto de la curva +9
+C 0x9118 +0x0B X
+C 0x911b +0x0B X
+C 0x9121 casilla_enemigo: La casilla del mapa en
+C 0x9124 pared? (las casillas de 0x50 en adelante)
 L 0x9128 rebota_der Rebota contra la pared de la derecha [b03:ACFC]
+C 0x9128 +0x07 direccion (0 der, 0xFF izq)
+C 0x9130 +0x07 direccion (0 der, 0xFF izq)
 L 0x9139 rebote_pared Las paredes 0x50 y 0x60 (las que se rompen) dan igual [b03:AD0D]
+C 0x913c pared? (las casillas de 0x50 en adelante)
 L 0x914a rebotador_izq A la izquierda [b03:AD1E]
+C 0x914a +0x0B X
+C 0x9151 curva_paso: HL = el punto de la curva +9
+C 0x9155 +0x0B X
+C 0x9159 +0x0B X
+C 0x915f casilla_enemigo: La casilla del mapa en
+C 0x9162 pared? (las casillas de 0x50 en adelante)
 L 0x9166 rebota_izq Rebota contra la de la izquierda [b03:AD3A]
+C 0x9166 +0x07 direccion (0 der, 0xFF izq)
+C 0x916c +0x07 direccion (0 der, 0xFF izq)
+C 0x9172 +0x07 direccion (0 der, 0xFF izq)
 L 0x9178 rebotador_y Direcciones 0 y 3: arriba; 1 y 2: abajo [b03:AD4C]
+C 0x9178 +0x07 direccion (0 der, 0xFF izq)
+C 0x9183 +0x0A Y
+C 0x918a curva_paso: HL = el punto de la curva +9
+C 0x918e +0x0A Y
+C 0x9192 +0x0A Y
+C 0x9195 +0x0D lineas en la fila
+C 0x919b +0x0D lineas en la fila
 L 0x91a8 rebotador_techo Choca arriba? [b03:AD7C]
+C 0x91ab casilla_enemigo: La casilla del mapa en
+C 0x91ae pared? (las casillas de 0x50 en adelante)
+C 0x91b0 rebotador_toca: Mueve y mira si toca al jugador
 L 0x91b3 rebota_techo Rebota contra el techo [b03:AD87]
+C 0x91b3 +0x07 direccion (0 der, 0xFF izq)
+C 0x91b9 +0x07 direccion (0 der, 0xFF izq)
 L 0x9172 rebota_techo_2 Direccion 2 [b03:AD93]
 L 0x91c3 rebote_suelo_pared Las paredes que se rompen dan igual [b03:AD97]
+C 0x91c6 pared? (las casillas de 0x50 en adelante)
 L 0x91d4 rebotador_baja Abajo [b03:ADA8]
+C 0x91d4 +0x0A Y
+C 0x91db curva_paso: HL = el punto de la curva +9
+C 0x91df +0x0A Y
+C 0x91e2 +0x0A Y
+C 0x91e6 +0x0D lineas en la fila
+C 0x91e9 +0x0D lineas en la fila
+C 0x91f2 +0x0D lineas en la fila
+C 0x91f5 +0x0C fila en el mapa
+C 0x91fb casilla_enemigo: La casilla del mapa en
+C 0x91fe pared? (las casillas de 0x50 en adelante)
 L 0x9202 rebota_suelo Rebota contra el suelo [b03:ADD6]
+C 0x9202 +0x07 direccion (0 der, 0xFF izq)
+C 0x9209 +0x07 direccion (0 der, 0xFF izq)
 L 0x920f rebota_suelo_2 Direccion 3 [b03:ADE3]
+C 0x920f +0x07 direccion (0 der, 0xFF izq)
 B 0x9230 ===== Los que van pegados a las paredes =====
 L 0x9230 trepador Enemigo que va pegado a las paredes dandoles la vuelta (tipos 5 y 0x15): el 5 por fuera (+3 = 0), el 0x15 por dentro (+3 = 1) [b03:AE04]
+C 0x9230 +0x05 estado
+C 0x9234 trepador_espera: Estado 1
+C 0x9237 entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x923c +0x05 estado
 L 0x9242 trepador_en_vista En la vista: estado 2 (si no, 3) [b03:AE16]
+C 0x9242 +0x05 estado
+C 0x9246 +0x04 tipo
+C 0x9249 +0x1E tipo de antes
+C 0x924c +0x04 tipo
+C 0x9253 +0x03 color
 L 0x9259 trepador_dentro El 0x15: +3 = 1 [b03:AE2D]
+C 0x9259 +0x03 color
 L 0x925d trepador_nace Esperas al azar, curva 0xFC, dibujo 0x80 [b03:AE31]
+C 0x925d al azar (el registro R)
+C 0x9263 +0x1D espera al azar
+C 0x9266 +0x06 cuadros
+C 0x926a +0x09 cuadros (recarga)
+C 0x926e +0x0E dibujo base
+C 0x9272 +0x05 estado
+C 0x9278 sprite_en_sitio: El sprite
 L 0x927c trepador_espera Estado 1: espera [b03:AE50]
+C 0x927e trepador_mueve: Direccion 1
+C 0x9281 sigue_en_vista: Sigue en la vista
+C 0x9285 +0x05 estado
 L 0x928a trepador_mueve Direccion 1: a la derecha por encima de la pared; si se le acaba, gira hacia abajo (3) o hacia arriba (2) [b03:AE5E]
+C 0x928a +0x06 cuadros
+C 0x928d +0x07 direccion (0 der, 0xFF izq)
+C 0x9292 trepador_izq: Direccion 0
+C 0x9295 curva_paso: HL = el punto de la curva +9
+C 0x9299 +0x0B X
+C 0x929c +0x0B X
+C 0x929f +0x03 color
+C 0x92a8 casilla_enemigo: La casilla del mapa en
+C 0x92b0 +0x0D lineas en la fila
+C 0x92be pared? (las casillas de 0x50 en adelante)
+C 0x92c5 tiro_en: Algun tiro de 0xDC40
 L 0x92ca trepador_gira_abajo Gira: direccion 3 [b03:AE9E]
+C 0x92ce +0x07 direccion (0 der, 0xFF izq)
+C 0x92d2 trepador_sigue: Despues de moverse
 L 0x92d5 trepador_dentro_der El 0x15 a la derecha, por debajo [b03:AEA9]
+C 0x92d8 casilla_enemigo: La casilla del mapa en
+C 0x92e0 +0x0D lineas en la fila
+C 0x92ee pared? (las casillas de 0x50 en adelante)
+C 0x92f5 tiro_en: Algun tiro de 0xDC40
 L 0x92fa trepador_gira_arriba Gira: direccion 2 [b03:AECE]
+C 0x92fe +0x07 direccion (0 der, 0xFF izq)
+C 0x9302 trepador_sigue: Despues de moverse
 L 0x9305 trepador_esquina En una esquina (+0x17 = 2): mira la casilla de al lado y los tiros clavados para seguir la pared [b03:AED9]
+C 0x930f casilla_enemigo: La casilla del mapa en
+C 0x9312 trepador_sigue: Despues de moverse
+C 0x9315 +0x0B X
+C 0x9322 pared? (las casillas de 0x50 en adelante)
+C 0x9324 trepador_sigue: Despues de moverse
+C 0x932a tiro_en: Algun tiro de 0xDC40
+C 0x932d trepador_sigue: Despues de moverse
+C 0x9337 pared? (las casillas de 0x50 en adelante)
+C 0x933e tiro_en: Algun tiro de 0xDC40
+C 0x9341 trepador_sigue: Despues de moverse
 L 0x9344 trepador_esquina_gira Gira hacia arriba [b03:AF18]
+C 0x9344 +0x07 direccion (0 der, 0xFF izq)
+C 0x934c trepador_sigue: Despues de moverse
 L 0x934f trepador_esquina_2 La otra esquina [b03:AF23]
+C 0x9352 casilla_enemigo: La casilla del mapa en
+C 0x9355 trepador_sigue: Despues de moverse
+C 0x9358 +0x0B X
+C 0x9365 pared? (las casillas de 0x50 en adelante)
+C 0x9367 trepador_sigue: Despues de moverse
+C 0x936d tiro_en: Algun tiro de 0xDC40
+C 0x9370 trepador_sigue: Despues de moverse
 L 0x9379 trepador_esquina_3 Sigue mirando la esquina [b03:AF4D]
+C 0x937a pared? (las casillas de 0x50 en adelante)
+C 0x9381 tiro_en: Algun tiro de 0xDC40
+C 0x9384 trepador_sigue: Despues de moverse
 L 0x9387 trepador_esquina_hecha Gira [b03:AF5B]
+C 0x9387 +0x07 direccion (0 der, 0xFF izq)
+C 0x938f trepador_sigue: Despues de moverse
 L 0x9392 trepador_izq Direccion 0: a la izquierda (el 5 por debajo de la pared, el 0x15 por encima); al acabarse la pared gira arriba o abajo [b03:AF66]
+C 0x9393 trepador_arriba: Direccion 2
+C 0x9396 curva_paso: HL = el punto de la curva +9
+C 0x939a +0x0B X
+C 0x939e +0x0B X
+C 0x93a1 +0x03 color
+C 0x93aa casilla_enemigo: La casilla del mapa en
+C 0x93b2 +0x0D lineas en la fila
 L 0x93be trepador_izq_mira Mira la casilla y los tiros del borde [b03:AF92]
+C 0x93c0 pared? (las casillas de 0x50 en adelante)
+C 0x93c7 tiro_en: Algun tiro de 0xDC40
 L 0x93cc trepador_izq_gira Gira hacia arriba (2) [b03:AFA0]
+C 0x93d0 +0x07 direccion (0 der, 0xFF izq)
+C 0x93d4 trepador_sigue: Despues de moverse
 L 0x93d7 trepador_izq_dentro El 0x15 [b03:AFAB]
+C 0x93da casilla_enemigo: La casilla del mapa en
+C 0x93e2 +0x0D lineas en la fila
 L 0x93ee trepador_izq_dentro_mira Mira el borde [b03:AFC2]
+C 0x93f0 pared? (las casillas de 0x50 en adelante)
+C 0x93f7 tiro_en: Algun tiro de 0xDC40
 L 0x93fc trepador_izq_dentro_gira Gira hacia abajo (3) [b03:AFD0]
+C 0x9400 +0x07 direccion (0 der, 0xFF izq)
+C 0x9404 trepador_sigue: Despues de moverse
 L 0x9407 trepador_izq_esquina En la esquina (+0x17): sigue la pared al otro lado [b03:AFDB]
+C 0x9411 casilla_enemigo: La casilla del mapa en
+C 0x9414 trepador_sigue: Despues de moverse
+C 0x9417 +0x0B X
 L 0x9424 trepador_izq_esq_mira Casilla y tiros [b03:AFF8]
+C 0x9426 pared? (las casillas de 0x50 en adelante)
+C 0x9428 trepador_sigue: Despues de moverse
+C 0x942e tiro_en: Algun tiro de 0xDC40
+C 0x9431 trepador_sigue: Despues de moverse
 L 0x943a trepador_izq_esq_2 El otro lado de la esquina [b03:B00E]
+C 0x943b pared? (las casillas de 0x50 en adelante)
+C 0x9442 tiro_en: Algun tiro de 0xDC40
+C 0x9445 trepador_sigue: Despues de moverse
 L 0x9448 trepador_izq_esq_gira Gira hacia arriba [b03:B01C]
+C 0x9448 +0x07 direccion (0 der, 0xFF izq)
+C 0x9450 trepador_sigue: Despues de moverse
 L 0x9453 trepador_izq_esq_3 La esquina del 0x15 [b03:B027]
+C 0x9456 casilla_enemigo: La casilla del mapa en
+C 0x9459 trepador_sigue: Despues de moverse
+C 0x945c +0x0B X
 L 0x9469 trepador_izq_esq_3_mira Casilla y tiros [b03:B03D]
+C 0x946b pared? (las casillas de 0x50 en adelante)
+C 0x946d trepador_sigue: Despues de moverse
+C 0x9473 tiro_en: Algun tiro de 0xDC40
+C 0x9476 trepador_sigue: Despues de moverse
 L 0x947f trepador_izq_esq_4 El otro lado [b03:B053]
+C 0x9480 pared? (las casillas de 0x50 en adelante)
+C 0x9487 tiro_en: Algun tiro de 0xDC40
+C 0x948a trepador_sigue: Despues de moverse
 L 0x948d trepador_izq_esq_gira_2 Gira hacia abajo [b03:B061]
+C 0x948d +0x07 direccion (0 der, 0xFF izq)
+C 0x9495 trepador_sigue: Despues de moverse
 L 0x9498 trepador_arriba Direccion 2: sube por la pared; al acabarse gira a un lado [b03:B06C]
+C 0x949a trepador_abajo: Direccion 3
+C 0x949d curva_paso: HL = el punto de la curva +9
+C 0x94a1 +0x0A Y
+C 0x94a5 +0x0A Y
+C 0x94a8 +0x0D lineas en la fila
+C 0x94ae +0x0D lineas en la fila
 L 0x94bb trepador_arriba_mira El 5 o el 0x15 [b03:B08F]
+C 0x94bb +0x03 color
+C 0x94c4 casilla_enemigo: La casilla del mapa en
+C 0x94c9 +0x0B X
 L 0x94d5 trepador_arriba_borde Casilla y tiros del borde [b03:B0A9]
+C 0x94d7 pared? (las casillas de 0x50 en adelante)
+C 0x94de tiro_en: Algun tiro de 0xDC40
 L 0x94e3 trepador_arriba_gira Gira a la derecha (1) [b03:B0B7]
+C 0x94e7 +0x07 direccion (0 der, 0xFF izq)
+C 0x94eb trepador_sigue: Despues de moverse
 L 0x94ee trepador_arriba_dentro El 0x15 [b03:B0C2]
+C 0x94f1 casilla_enemigo: La casilla del mapa en
+C 0x94f6 +0x0B X
 L 0x9502 trepador_arriba_dentro_borde Casilla y tiros [b03:B0D6]
+C 0x9504 pared? (las casillas de 0x50 en adelante)
+C 0x950b tiro_en: Algun tiro de 0xDC40
 L 0x9510 trepador_arriba_dentro_gira Gira a la izquierda (0) [b03:B0E4]
+C 0x9514 +0x07 direccion (0 der, 0xFF izq)
+C 0x9518 trepador_sigue: Despues de moverse
 L 0x951b trepador_arriba_esquina En la esquina [b03:B0EF]
+C 0x9524 casilla_enemigo: La casilla del mapa en
+C 0x9527 trepador_sigue: Despues de moverse
+C 0x952d +0x0D lineas en la fila
 L 0x9539 trepador_arriba_esq_mira Casilla y tiros [b03:B10D]
+C 0x953b pared? (las casillas de 0x50 en adelante)
+C 0x953d trepador_sigue: Despues de moverse
+C 0x9543 tiro_en: Algun tiro de 0xDC40
+C 0x9546 trepador_sigue: Despues de moverse
+C 0x9549 +0x0D lineas en la fila
 L 0x955e trepador_arriba_esq_gira Gira a la derecha [b03:B132]
+C 0x955e +0x07 direccion (0 der, 0xFF izq)
+C 0x9566 trepador_sigue: Despues de moverse
 L 0x9569 trepador_arriba_esq_3 La esquina del 0x15 [b03:B13D]
+C 0x956c casilla_enemigo: La casilla del mapa en
+C 0x956f trepador_sigue: Despues de moverse
+C 0x9575 +0x0D lineas en la fila
 L 0x9581 trepador_arriba_esq_3_mira Casilla y tiros [b03:B155]
+C 0x9583 pared? (las casillas de 0x50 en adelante)
+C 0x9585 trepador_sigue: Despues de moverse
+C 0x958b tiro_en: Algun tiro de 0xDC40
+C 0x958e trepador_sigue: Despues de moverse
+C 0x9591 +0x0D lineas en la fila
 L 0x95a7 trepador_arriba_esq_gira_2 Gira a la izquierda [b03:B17B]
+C 0x95a7 +0x07 direccion (0 der, 0xFF izq)
+C 0x95af trepador_sigue: Despues de moverse
 L 0x95b2 trepador_abajo Direccion 3: baja por la pared; al acabarse gira a un lado [b03:B186]
+C 0x95b2 curva_paso: HL = el punto de la curva +9
+C 0x95b6 +0x0A Y
+C 0x95b9 +0x0A Y
+C 0x95bd +0x0D lineas en la fila
+C 0x95c0 +0x0D lineas en la fila
+C 0x95c9 +0x0D lineas en la fila
+C 0x95cc +0x0C fila en el mapa
+C 0x95cf +0x03 color
+C 0x95d8 casilla_enemigo: La casilla del mapa en
+C 0x95dd +0x0B X
+C 0x95eb pared? (las casillas de 0x50 en adelante)
+C 0x95f2 tiro_en: Algun tiro de 0xDC40
+C 0x95fb +0x07 direccion (0 der, 0xFF izq)
+C 0x95ff trepador_sigue: Despues de moverse
 L 0x9602 trepador_abajo_dentro El 0x15: gira a la derecha [b03:B1D6]
+C 0x9605 casilla_enemigo: La casilla del mapa en
+C 0x960a +0x0B X
+C 0x9618 pared? (las casillas de 0x50 en adelante)
+C 0x961f tiro_en: Algun tiro de 0xDC40
+C 0x9628 +0x07 direccion (0 der, 0xFF izq)
+C 0x962c trepador_sigue: Despues de moverse
 L 0x962f trepador_abajo_esquina En la esquina [b03:B203]
+C 0x9638 casilla_enemigo: La casilla del mapa en
+C 0x963b trepador_sigue: Despues de moverse
+C 0x9641 +0x0D lineas en la fila
+C 0x964c pared? (las casillas de 0x50 en adelante)
+C 0x9653 tiro_en: Algun tiro de 0xDC40
+C 0x9662 pared? (las casillas de 0x50 en adelante)
+C 0x9669 tiro_en: Algun tiro de 0xDC40
+C 0x966c trepador_sigue: Despues de moverse
+C 0x966f +0x07 direccion (0 der, 0xFF izq)
+C 0x967c casilla_enemigo: La casilla del mapa en
+C 0x967f trepador_sigue: Despues de moverse
+C 0x9685 +0x0D lineas en la fila
+C 0x9690 pared? (las casillas de 0x50 en adelante)
+C 0x9697 tiro_en: Algun tiro de 0xDC40
+C 0x96a6 pared? (las casillas de 0x50 en adelante)
+C 0x96ad tiro_en: Algun tiro de 0xDC40
+C 0x96b2 +0x07 direccion (0 der, 0xFF izq)
 L 0x96ba trepador_sigue Despues de moverse: si sale de la vista, deja el hueco y espera (estado 3); si no, su dibujo [b03:B28E]
+C 0x96ba +0x05 estado
+C 0x96c1 +0x05 estado
+C 0x96c5 sigue_en_vista: Sigue en la vista
+C 0x96ca +0x04 tipo
+C 0x96cd +0x1E tipo de antes
+C 0x96d0 +0x05 estado
+C 0x96d4 borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 L 0x96d8 trepador_vuelve Estado 3: al volver a la vista, a nacer [b03:B2AC]
+C 0x96d8 entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x96dc +0x05 estado
 L 0x96e1 trepador_dibujo Dibujo: base + el de su direccion (0x9710 el 5, 0x9714 el 0x15) + el paso [b03:B2B5]
+C 0x96e1 +0x04 tipo
+C 0x96f0 +0x07 direccion (0 der, 0xFF izq)
+C 0x96f3 HL + A
+C 0x96f6 acarreo
+C 0x96f9 +0x0E dibujo base
+C 0x9705 +0x02 dibujo
+C 0x970a +0x12 dibujo del segundo
+C 0x970d sprite_en_sitio: El sprite
 B 0x9718 ===== Aturdidos y marcas =====
 L 0x9718 aturdido Tipo 0x11, el enemigo aturdido: cuatro pasos de 12 cuadros (dibujos 0x74-0x80) y luego decide que sale [b03:B2EC]
+C 0x9718 +0x05 estado
+C 0x971e +0x05 estado
+C 0x9721 +0x06 cuadros
+C 0x9725 +0x09 cuadros (recarga)
+C 0x9729 +0x02 dibujo
+C 0x972d +0x12 dibujo del segundo
+C 0x9731 colores_enemigo: Los colores de los dos sprites del enemigo
 L 0x9734 aturdido_paso Cada 12 cuadros, el dibujo siguiente [b03:B308]
+C 0x9738 +0x06 cuadros
+C 0x973d +0x09 cuadros (recarga)
+C 0x9740 +0x06 cuadros
+C 0x9743 +0x02 dibujo
+C 0x9748 +0x02 dibujo
+C 0x974b +0x12 dibujo del segundo
+C 0x974e +0x05 estado
+C 0x9751 +0x05 estado
 L 0x9758 aturdido_sprite Un sprite solo, en su sitio [b03:B32C]
+C 0x9758 +0x0A Y
+C 0x975b +0x00 Y del sprite
+C 0x975e +0x0B X
+C 0x9761 +0x01 X del sprite
+C 0x9764 +0x10 Y del segundo sprite
+C 0x9768 a_su_hueco: Copia Y, X, dibujo, color y tipo
 L 0x976b aturdido_fin Al cuarto paso: el 0 y el 6 vuelven a su hueco (0x8622); los demas, a veces, sueltan una marca [b03:B33F]
 C 0x977b una marca (1 de 8) si es la primera vuelta, no es la fase 0x32 y hace mas de 10 segundos de la ultima (0xBD44)
+C 0x976f +0x1E tipo de antes
+C 0x9773 enemigo_a_jefe: Copia el enemigo IY
+C 0x9778 enemigo_a_jefe: Copia el enemigo IY
+C 0x9781 0xBC10 fase (0-0x33)
+C 0x9788 0xBD44 segundos desde la ultima cosa o marca
+C 0x978f al azar (el registro R)
 L 0x9797 se_deshace Si no: tipo 0x16 (desaparece y revive mas tarde, b03:B578) y suelta el hueco [b03:B36B]
+C 0x9797 +0x04 tipo
+C 0x979b +0x05 estado
+C 0x979f borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 L 0x97a3 marca La marca: una de las cuatro (0xBD93 & 3), dibujo 0x60 + 4n, 2 x 60 cuadros de vida; la proxima cosa 10 segundos mas tarde [b03:B377]
 C 0x97ce colores: los del tipo 3 o los del 0x17
+C 0x97a4 0xBD44 segundos desde la ultima cosa o marca
+C 0x97a7 0xBD43 segundos para la cosa siguiente (al azar)
+C 0x97ac 0xBD43 segundos para la cosa siguiente (al azar)
+C 0x97af +0x05 estado
+C 0x97b8 +0x0E dibujo base
+C 0x97bf +0x02 dibujo
+C 0x97c2 +0x06 cuadros
+C 0x97c6 +0x09 cuadros (recarga)
+C 0x97ca +0x10 Y del segundo sprite
+C 0x97db colores_tipo: Con el tipo en A
 L 0x97de marca_vida Cada 60 cuadros, uno menos de vida; al acabarse, humo [b03:B3B2]
+C 0x97de +0x06 cuadros
+C 0x97e3 +0x06 cuadros
+C 0x97e7 +0x09 cuadros (recarga)
 L 0x97ec marca_coger La coge el jugador (o el 2)? 0x980C [b03:B3C0]
+C 0x97ec coge_marca: El jugador IX a menos de 8 puntos
+C 0x97f1 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x97f7 guarda IX
+C 0x97f9 0xDC20 jugador 2
+C 0x97fd coge_marca: El jugador IX a menos de 8 puntos
 L 0x9804 marca_vista Si sale de la vista, se pierde [b03:B3D8]
-L 0x980c coge_marca El jugador IX a menos de 8 puntos: 200 puntos y la marca a 1 (0xBC26 + n); con las cuatro, a la fase de bonificacion [b03:B3E0]
+C 0x9804 sigue_en_vista: Sigue en la vista
+C 0x9809 aturdido_sprite: Un sprite solo, en su sitio
+L 0x980c coge_marca El jugador IX a menos de 8 puntos: 200 puntos y la marca a 1 (0xE026 + n); con las cuatro, a la fase de bonificacion [b03:B3E0]
 C 0x9847 las cuatro: 0xBC19 = 0x0B, fase superada (0xBD6C = 2), la paleta se apaga, y las marcas a 0
+C 0x980c +0x00 Y del sprite de arriba
+C 0x980f +0x0A Y
+C 0x9813 a menos de 8 puntos por un lado...
+C 0x9817 ...o por el otro
+C 0x981b +0x01 X
+C 0x981e +0x0B X
+C 0x9822 a menos de 8 puntos por un lado...
+C 0x9826 ...o por el otro
+C 0x982c suma_centenas: Suma A
+C 0x982f +0x0E dibujo base
+C 0x9832 0xE026 marca 0 cogida
+C 0x9839 0xE026 marca 0 cogida
+C 0x9849 0xBC19 fase de bonificacion (contrarreloj)
+C 0x984e 0xBD6C fase superada
+C 0x9853 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+C 0x9857 0xE026 marca 0 cogida
+C 0x985a 0xBC27 marca 1 cogida
+C 0x985d 0xBC28 marca 2 cogida
+C 0x9860 0xBC29 marca 3 cogida
 L 0x987b cosa_altura A la altura del jugador 1 [b03:B44F]
+C 0x987b +0x00 Y del sprite de arriba
+C 0x9888 +0x0A Y
+C 0x988b +0x01 X
 L 0x9890 cosa_j2 En 2P, a veces la del jugador 2 [b03:B464]
+C 0x9890 al azar (el registro R)
+C 0x9896 +0x20 jugador 2: Y
+C 0x98a3 +0x0A Y
 L 0x98a9 cosa_lado Si el jugador esta a la izquierda, sale por la derecha (+7 = 0) y al reves [b03:B47D]
+C 0x98ad +0x07 direccion (0 der, 0xFF izq)
+C 0x98b3 +0x07 direccion (0 der, 0xFF izq)
 L 0x993e ola_paso Paso de la ola; a los 24, cambia de sentido (+0x0C) [b03:B512]
+C 0x993e +0x08 persigue
+C 0x9942 +0x08 persigue
+C 0x9949 +0x0C fila en el mapa
+C 0x994d +0x0C fila en el mapa
+C 0x9950 +0x08 persigue
 L 0x997e marca_hecha Listo [b03:B552]
 L 0x9997 color_hueco El color A en las 16 lineas del sprite del hueco IY (tabla 0xF8xx) [b03:B56B]
+C 0x999a HL = la ficha
+C 0x99a1 rellena_vram: DE bytes de la VRAM HL con A
 B 0x99a4 ===== Los que reviven =====
 L 0x99a4 revive Tipo 0x16: el enemigo deshecho. Espera 7 x 60 cuadros (el 6 no), vuelve a salir parpadeando 64 cuadros (sonido 8) y es otra vez su tipo (+0x1E) [b03:B578]
+C 0x99a4 +0x05 estado
+C 0x99aa +0x06 cuadros
+C 0x99ae +0x09 cuadros (recarga)
+C 0x99b2 +0x08 persigue
+C 0x99b6 +0x05 estado
+C 0x99b9 +0x1E tipo de antes
+C 0x99bf +0x05 estado
 L 0x99c3 revive_espera Estado 1: la espera [b03:B597]
+C 0x99c7 +0x06 cuadros
+C 0x99cb +0x08 persigue
+C 0x99ce +0x06 cuadros
+C 0x99d1 +0x09 cuadros (recarga)
+C 0x99d4 +0x09 cuadros (recarga)
+C 0x99da +0x05 estado
+C 0x99dd +0x05 estado
 L 0x99e0 revive_sale Estado 2: al entrar en la vista sale (estado 3) [b03:B5B4]
+C 0x99e4 entra_en_vista: El enemigo esta en las 25 filas que se ven
+C 0x99e9 +0x05 estado
 L 0x9a01 revive_parpadea Estado 3: parpadea (0xBD90); si sale de la vista, espera otra vez [b03:B5D5]
+C 0x9a05 sigue_en_vista: Sigue en la vista
+C 0x9a0a +0x05 estado
+C 0x9a0e borra_hueco_jefe: Borra el hueco del jefe del numero de IY
+C 0x9a11 +0x06 cuadros
+C 0x9a16 0xBD90 contador de cuadros 0
+C 0x9a1c +0x0E dibujo base
+C 0x9a1f +0x02 dibujo
+C 0x9a22 +0x12 dibujo del segundo
+C 0x9a25 sprite_en_sitio: El sprite
 L 0x9a28 revive_hecho Se acabo el parpadeo [b03:B5FC]
+C 0x9a28 +0x05 estado
+C 0x9a2b borra_hueco_jefe: Borra el hueco del jefe del numero de IY
+C 0x9a2e +0x05 estado
 B 0x9a43 ===== Choques con los jugadores =====
 B 0x9a43 ===== Los que disparan =====
 L 0x9a43 dispara Los tipos 7, 0x0C, 0x0D, 0x13, 5 (y el 0x10 cuando persigue) disparan si tienen delante a un jugador (0x9A78) [b03:B613]
 C 0x9a46 los que disparan: 7, 0x0C, 0x0D, 0x10 (si persigue), 0x13 y 5
+C 0x9a43 +0x04 tipo
 L 0x9a5f dispara_10 El 0x10 solo cuando persigue [b03:B62F]
+C 0x9a5f +0x08 persigue
 L 0x9a64 dispara_jugadores Al jugador 1 y, en 2P, al 2 [b03:B634]
+C 0x9a64 tiene_delante: El jugador IX a menos de 24 puntos en Y y por delante en X
+C 0x9a67 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x9a6c guarda IX
+C 0x9a6e 0xDC20 jugador 2
+C 0x9a72 tiene_delante: El jugador IX a menos de 24 puntos en Y y por delante en X
 L 0x9a78 tiene_delante El jugador IX a menos de 24 puntos en Y y por delante en X: cada 0x60-0x9F cuadros al azar (+0x1D), una bala (0x9AE2) [b03:B648]
+C 0x9a78 +0x04 tipo
 L 0x9a7f delante_x De lado: por delante segun su direccion [b03:B64F]
+C 0x9a7f +0x0A Y
+C 0x9a82 +0x0A Y de los pies
+C 0x9a8e +0x07 direccion (0 der, 0xFF izq)
+C 0x9a92 +0x0B X
+C 0x9a95 +0x0B X
 L 0x9aa2 a_disparar Cuenta atras y dispara [b03:B672]
+C 0x9aa2 +0x1D espera al azar
+C 0x9aa6 al azar (el registro R)
+C 0x9aac +0x1D espera al azar
+C 0x9aaf bala: Una bala
 L 0x9ab3 dispara_5 El 5 subiendo o bajando por la pared: mira en vertical [b03:B683]
+C 0x9ab3 +0x07 direccion (0 der, 0xFF izq)
+C 0x9aba +0x0B X
+C 0x9abd +0x0B X
 L 0x9acb delante_y Por delante en Y [b03:B69B]
+C 0x9acb +0x07 direccion (0 der, 0xFF izq)
+C 0x9ad0 +0x0A Y
+C 0x9ad3 +0x0A Y de los pies
 L 0x9ae2 bala Una bala (tipo 0x17) en un hueco libre de 0xDCA0, desde el enemigo y en su direccion (la izquierda 0xFF pasa a 1) [b03:B6B2]
+C 0x9af9 Cy = 1
 L 0x9afb bala_nueva Hueco libre: dibujo 0x70 [b03:B6CB]
+C 0x9aff +0x0A Y
+C 0x9b02 +0x0A Y de los pies
+C 0x9b05 +0x0B X
+C 0x9b08 +0x0B X
+C 0x9b0b +0x0C fila en el mapa
+C 0x9b0e +0x0C postura base
+C 0x9b11 +0x0D lineas en la fila
+C 0x9b14 +0x0D mira a la izquierda
+C 0x9b17 +0x02 dibujo
+C 0x9b1b +0x07 direccion (0 der, 0xFF izq)
+C 0x9b22 +0x07 paso del salto
 L 0x9b27 bala_derecha Direccion 1 [b03:B6F7]
+C 0x9b27 +0x07 paso del salto
 L 0x890c bala_hecha Cy = 0 [b03:B6FB]
 B 0x9b2f ===== Las balas =====
 L 0x9b2f bala_vuela Tipo 0x17: color 7; avanza un punto por cuadro de lado, o con la curva arriba y abajo; contra una pared o fuera de la vista se acaba [b03:B6FF]
+C 0x9b2f +0x05 estado
+C 0x9b35 +0x05 estado
+C 0x9b38 +0x06 cuadros
+C 0x9b3c +0x09 cuadros (recarga)
+C 0x9b42 color_hueco: El color A en las 16 lineas del sprite del hueco IY
+C 0x9b45 +0x07 direccion (0 der, 0xFF izq)
+C 0x9b4b +0x0B X
 L 0x9b50 bala_derecha_mueve A la derecha [b03:B720]
+C 0x9b54 +0x0B X
 L 0x9b59 bala_arriba Arriba [b03:B729]
+C 0x9b5d curva_paso: HL = el punto de la curva +9
+C 0x9b61 +0x0A Y
+C 0x9b65 +0x0A Y
+C 0x9b68 +0x0D lineas en la fila
+C 0x9b6e +0x0D lineas en la fila
+C 0x9b75 +0x0D lineas en la fila
+C 0x9b78 +0x0C fila en el mapa
 L 0x91db bala_abajo Abajo [b03:B74D]
 L 0x9b9a bala_choca Pared o fuera: se va; si no, sprite y mira a los jugadores [b03:B76A]
+C 0x9b9a +0x0B X
+C 0x9b9f borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+C 0x9ba5 casilla_enemigo: La casilla del mapa en
+C 0x9ba8 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+C 0x9bab sigue_en_vista: Sigue en la vista
+C 0x9bae borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+C 0x9bb1 +0x0A Y
+C 0x9bb4 +0x00 Y del sprite
+C 0x9bb7 +0x0B X
+C 0x9bba +0x01 X del sprite
+C 0x9bbd bala_contra_jugadores: Le da a algun jugador?
 L 0x9bc1 bala_contra_jugadores Le da a algun jugador? (0x9BDA) [b03:B791]
+C 0x9bc3 0xDC00 objetos-sprite (32 x 16 bytes)
+C 0x9bc7 bala_da: A menos de 8 puntos del jugador IX
+C 0x9bca 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x9bd0 0xDC20 jugador 2
+C 0x9bd4 bala_da: A menos de 8 puntos del jugador IX
 L 0x9bda bala_da A menos de 8 puntos del jugador IX: muere [b03:B7AA]
+C 0x9bda +0x00 Y del sprite de arriba
+C 0x9bdd +0x0A Y
+C 0x9be1 a menos de 8 puntos por un lado...
+C 0x9be5 ...o por el otro
+C 0x9be9 +0x01 X
+C 0x9bec +0x0B X
+C 0x9bf0 a menos de 8 puntos por un lado...
+C 0x9bf4 ...o por el otro
 L 0x9bf8 bala_mata El jugador muere (0xBD6B = 1), sonido 1 [b03:B7C8]
+C 0x9bfa 0xBD6B vida perdida o tiempo acabado
+C 0x9bff pide_sonido: Efecto A
 L 0x9c05 enemigo_toca El enemigo toca a algun jugador (0x9C24) y dispara (0x9A43) [b03:B7D5]
+C 0x9c07 0xDC00 objetos-sprite (32 x 16 bytes)
+C 0x9c0b toca_jugador: A menos de 8 puntos
+C 0x9c0e dispara: Los tipos 7, 0x0C, 0x0D, 0x13, 5
+C 0x9c11 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x9c17 0xDC20 jugador 2
+C 0x9c1b toca_jugador: A menos de 8 puntos
+C 0x9c1e dispara: Los tipos 7, 0x0C, 0x0D, 0x13, 5
 L 0x9c24 toca_jugador A menos de 8 puntos (12 los andadores 0x10, 0x12, 0x13) del jugador IX: muere, sonido 1 [b03:B7F4]
+C 0x9c24 +0x04 tipo
 L 0x9c3d caja_mira Mira Y y X [b03:B80D]
+C 0x9c3d +0x00 Y del sprite de arriba
+C 0x9c40 +0x0A Y
+C 0x9c4a +0x01 X
+C 0x9c4d +0x0B X
 L 0x9c7e aturde Pasa a 0x11 guardando el tipo (salvo si ya era 0x16) [b03:B84E]
+C 0x9c7e +0x04 tipo
+C 0x9c85 +0x1E tipo de antes
+C 0x9c88 +0x04 tipo
+C 0x9c8c +0x05 estado
+C 0x9c94 +0x00 Y del sprite de arriba
+C 0x9c9a pide_sonido: Efecto A
+C 0x9c9f suma_unidades: Suma A
 L 0x9ca5 tiro_toca El tiro IX (volando) a menos de 8 puntos del enemigo IY? Cy [b03:B875]
+C 0x9cab +0x05 paso de la animacion
+C 0x9cb2 +0x07 paso del salto
+C 0x9cb7 +0x0A Y de los pies
+C 0x9cba +0x0A Y
+C 0x9cbe a menos de 8 puntos por un lado...
+C 0x9cc2 ...o por el otro
+C 0x9cc6 +0x0B X
+C 0x9cc9 +0x0B X
+C 0x9ccd a menos de 8 puntos por un lado...
+C 0x9cd1 ...o por el otro
 B 0x9cd9 ===== Puertas =====
 L 0x9cd9 puerta Objetos 0, 1 y 0x0F: la puerta. Al nacer se dibuja en el mapa (0x9E2E pequena, 0x9E43 grande en las fases de antes del jefe: (fase + 2) mod 10 = 0) [b03:B8A9]
 C 0x9ce7 en la segunda vuelta el 1 no sale; en la primera el 0x0F tampoco
+C 0x9cd9 +0x05 estado
+C 0x9ce0 +0x05 estado
+C 0x9ce3 +0x0F grande
+C 0x9ced 0xBC13 segunda vuelta
+C 0x9cf1 +0x04 tipo
+C 0x9cf8 borra_ficha: Borra los 16 bytes de IY
 L 0x9cfd puerta_vuelta_1 Primera vuelta: el 0x0F no [b03:B8CD]
+C 0x9cff borra_ficha: Borra los 16 bytes de IY
 L 0x9d02 puerta_grande Fases 8, 18, 28...: grande (+0x0F = 0xFF) [b03:B8D2]
+C 0x9d02 0xBC10 fase (0-0x33)
+C 0x9d0d +0x0F grande
 L 0x9d11 puerta_dibuja En el mapa (0x9E07) y, si se ve, en la pantalla (0x7103) [b03:B8E1]
+C 0x9d11 casilla_de_objeto: La casilla de pantalla del objeto
+C 0x9d14 +0x04 tipo
+C 0x9d1b +0x06 sitio en el mapa (bajo)
+C 0x9d1e +0x07 sitio en el mapa (alto)
+C 0x9d21 +0x0F grande
 L 0x9d2c puerta_grande_dibujo La grande, dos filas mas arriba [b03:B8FC]
+C 0x9d33 dibujo_en_mapa: Pone el dibujo DE
+C 0x9d36 objeto_cerca: Esta cerca de la vista
+C 0x9d3a +0x0A casilla de pantalla (baja)
+C 0x9d3d +0x0B casilla de pantalla (alta)
+C 0x9d40 +0x0F grande
 L 0x9d4b puerta_grande_pantalla En pantalla, igual [b03:B91B]
 C 0x9d4b dos filas mas arriba en la pantalla
 C 0x9d4f sin salirse de los 0x400
 C 0x9d53 la grande
+C 0x9d5a b02 dibujo_letras: Un dibujo de letras en la casilla HL
 L 0x9d5d puerta_estado Estado 1: espera a que la abran (0x9F7F) [b03:B92D]
 C 0x9d73 los demas tipos: 0xA096
+C 0x9d5d +0x05 estado
+C 0x9d64 objeto_entra: El objeto entra en la vista
+C 0x9d68 +0x04 tipo
 L 0x9d76 puerta_abierta La puerta (1 o 0x0F): si alguien rompio sus casillas, se vuelven a dibujar enteras (0x9E38 / 0x9E35 la grande, 0x9E3F / 0x9E3C la pequena) [b03:B946]
+C 0x9d76 +0x04 tipo
+C 0x9d7f objeto_enterrado: Enterrado
+C 0x9d82 +0x06 sitio en el mapa (bajo)
+C 0x9d85 +0x07 sitio en el mapa (alto)
+C 0x9d88 +0x0F grande
+C 0x9d8c puerta_pequena: La pequena
+C 0x9d97 pared? (las casillas de 0x50 en adelante)
 L 0x9dae puerta_rehace_arriba Rehace la mitad de arriba de la grande, en el mapa y en la pantalla [b03:B97E]
+C 0x9db1 dibujo_en_mapa: Pone el dibujo DE
+C 0x9db4 +0x0A casilla de pantalla (baja)
+C 0x9db7 +0x0B casilla de pantalla (alta)
+C 0x9dc9 b02 dibujo_letras: Un dibujo de letras en la casilla HL
 L 0x9dcc puerta_mira_abajo La mitad de abajo [b03:B99C]
+C 0x9dcc +0x06 sitio en el mapa (bajo)
+C 0x9dcf +0x07 sitio en el mapa (alto)
+C 0x9dd6 pared? (las casillas de 0x50 en adelante)
+C 0x9dd8 puerta_entrar: La 0x0F siempre
+C 0x9dec puerta_entrar: La 0x0F siempre
 L 0x9def puerta_rehace_abajo Rehace la mitad de abajo [b03:B9BF]
+C 0x9df2 dibujo_en_mapa: Pone el dibujo DE
+C 0x9df8 +0x0A casilla de pantalla (baja)
+C 0x9dfb +0x0B casilla de pantalla (alta)
+C 0x9e02 b02 dibujo_letras: Un dibujo de letras en la casilla HL
 L 0x9e07 dibujo_en_mapa Pone el dibujo DE (2 de ancho; alto y Y de letras en la cabecera) en el mapa HL, con su Y de letras 0x1000 mas alla [b03:B9D7]
 C 0x9e07 cabecera: la Y de las letras
 C 0x9e0a el alto
@@ -259,463 +1214,320 @@ L 0x9e4e puerta_pequena La pequena: si la rompieron, se rehace (0x9E2E) [b03:BA1
 C 0x9e4e su casilla: si es pared, alguien la tapo
 C 0x9e53 la pequena entera (0x9E31)?
 C 0x9e57 compara las tres casillas
-L 0x9e7f puerta_entrar La 0x0F siempre; la 1 solo con +3 = 0: si sus casillas estan libres, los jugadores pueden entrar [b03:BA4F]
-L 0x9eb8 puerta_j2 El jugador 2 [b03:BA8E]
-L 0x9ee7 entra_puerta En el suelo, a menos de 8 puntos de la puerta y con la palanca arriba: fase superada (0xBD6C = 1) [b03:BAB6]
-C 0x9f16 en la fase de bonificacion o por la grande: se acaba la bonificacion y la paleta se apaga
-L 0x9f2b puerta_grande_marca 0xBD38 = 1 si es la grande (sin animacion de fase superada) [b03:BAFA]
-L 0x9f3a fase_hecha La casilla de la puerta en 0xBD36 (para la animacion) y 0xBD6C = 1 [b03:BB09]
-L 0x9f49 puerta_sale_vista Si sale de la vista: estado 1 (espera) [b03:BB18]
-L 0x9f52 objeto_en_vista El objeto esta en las 24 filas que se ven? Cy = 1 si no [b03:BB21]
-L 0x9f67 objeto_cerca Esta cerca de la vista (2 filas de margen arriba, 0x1F abajo)? Cy = 1 si no [b03:BB36]
-L 0x9f7a cerca_abajo Hasta 0x1F filas por debajo [b03:BB49]
-L 0x9f7f objeto_entra El objeto entra en la vista (fila 0xBC7B + 2 a + 0x17)? estado + 1 y su Y en pantalla; Cy = 1 si no [b03:BB4E]
-L 0x9f8d entra_abajo Hasta 0x15 filas mas abajo [b03:BB5C]
-L 0x9f8f entra_mira Dentro? [b03:BB5E]
-B 0x9fb2 ===== La salida del jugador =====
-L 0x9fb2 salida Objeto 2: donde sale el jugador. Sube la pantalla hasta que se vea su fila y pone alli al jugador (y al 2 al lado, segun +3); luego se borra [b03:BB81]
-L 0x9fc0 salida_sube Sube la pantalla fila a fila (0x4C1A, 0x7445) mientras quede tablero por arriba [b03:BB8F]
-L 0x9fe1 salida_pon El jugador: Y de su fila en pantalla y su X [b03:BBB0]
-C 0xa000 en 2P el jugador 2 a la distancia de +3 (nibble alto en Y, bajo en X); en la fase de jefe 6, la 0x0F
-L 0xa014 salida_pon_j2 El jugador 2 [b03:BBE3]
-C 0xa02a en las fases de jefe (salvo la 6) solo juega uno: el otro fuera (Y 0xDC)
-L 0xa048 salida_fuera_j2 El 2 fuera [b03:BC17]
-B 0xa057 ===== Los objetos que se cogen =====
-L 0xa057 objeto_cogible Objetos 3-8 y 0x0C-0x0E: los que se cogen (iconos). Al nacer, su casilla de pantalla (0xA06A) [b03:BC26]
-L 0xa06d fila_mod_32 Fila mod 32 [b03:BC3C]
-L 0xa075 casilla_fila La casilla [b03:BC44]
-L 0xa096 objeto_visible Si no esta enterrado (+3 = 0), su icono (tipo - 3, 0x785D) en la pantalla; guarda las casillas que tapa [b03:BC65]
-L 0xa0b1 guarda_casillas Las tres casillas que tapa (+0x0C, +0x0D, +0x0E) [b03:BC80]
-L 0xa0c9 objeto_enterrado Enterrado (+3 = 1): sale cuando se rompe la pared que lo tapa [b03:BC98]
-L 0xa0f4 objeto_listo Desenterrado: si alguien pisa sus casillas, se redibuja; los jugadores lo cogen (0xA126) [b03:BCC3]
-L 0xa126 coge_icono El jugador IX a menos de 8 puntos lo coge: sonido 3 y segun el tipo [b03:BCF5]
-C 0xa14b 0x0C reloj, 0x0D puntos, 0x0E vida; 3-7 los cinco que se lanzan, 8 el traje
-C 0xa15d uno mas (hasta 9) en 0xBC20 + tipo - 3, su cifra en el marcador y 100 puntos
-L 0xa16d cuenta_objeto Cuantos lleva (C) [b03:BD3C]
-L 0xa171 casilla_cifra La cifra en el marcador: casilla 0x0420 + 4 * (tipo - 2) [b03:BD40]
-L 0xa19b borra_icono Quita el icono: vuelve a pintar las cuatro casillas del mapa que tapaba [b03:BD6A]
-C 0xa1d1 el traje (8) sigue en b03:BDAB
-L 0xa1eb traje_2 Del 1 al 2 [b03:BDD5]
-L 0xa1ff objeto_reloj Reloj: 50 segundos mas (BCD, hasta 99) [b03:BE04]
-L 0xa21e vida_pon En 0xBC11 y la cara en la casilla 0x0472 + vidas [b03:BE23]
-L 0xa231 objeto_puntos 1.000 puntos [b03:BE36]
-B 0xa239 ===== Los que sueltan enemigos =====
-L 0xa239 nido Objeto 9: suelta enemigos. Al entrar en la vista, cada 8 cuadros (+0x0A la recarga) intenta sacar uno (0xA277) [b03:BE3E]
-L 0xa24b nido_espera Estado 1: espera a entrar en la vista [b03:BE50]
-L 0xa256 nido_suelta Estado 2: cuenta y suelta [b03:BE5B]
-L 0xa277 nido_saca Si hay hueco de sprite y de enemigo (0xCC00), uno nuevo: tipo 0x16 que revive como 6, en la columna y fila del nido, hacia la izquierda si +3 [b03:BE7C]
-C 0xa282 un hueco de sprite libre entre los 9?
-C 0xa288 el siguiente
-C 0xa28c no hay
-L 0xa28e nido_busca Busca enemigo libre [b03:BE93]
-L 0x8917 nido_lleno Cy = 1: no cabe [b03:BEA3]
-L 0xa2a2 nido_nuevo El nuevo [b03:BEA7]
-B 0xa2cc ===== Los pinchos =====
-L 0xa2cc pinchos Objeto 0x0A: una franja que mata al jugador que se pone encima (de 8 a 24 puntos por debajo y tan ancha como el nibble alto de +3 x 16) [b03:BED1]
-L 0xa2e0 pinchos_mira Mira a los dos jugadores [b03:BEE5]
-L 0xa301 pinchos_toca El jugador IX dentro: muere, sonido 1 [b03:BF06]
-B 0xa339 ===== La entrada escondida a la fase de bonificacion =====
-L 0xa339 entrada_bonus Objeto 0x0B: tapado por una pared; al romperla, el que lo toca va a la fase de bonificacion numero (ultima cifra del reloj, 10 si es 0; en la segunda vuelta al azar). Despues de usarla una vez (0xBD3F), desaparece [b03:BF3E]
-L 0x974e entrada_nace Estado 1 [b03:BF51]
-L 0xa352 entrada_espera Espera a entrar en la vista [b03:BF57]
-L 0xa38d entrada_reloj Primera vuelta: la ultima cifra del reloj [b03:BF94]
-L 0xa396 a_bonus 0xBC19 = numero, fundido y fase superada [b03:BF9D]
-L 0xa3ad toca_entrada El jugador IX a menos de 8 puntos? Cy = 0 [b03:BFB4]
-L 0x982f jefe_c_paso Paso de la curva [b15:774F]
-# --- AUTO (tools/anota_disco.py) ---
-C 0x8500 0xCC00 objetos (16 x 32 bytes)
-C 0x852a objetos: Los 16 objetos de 0xCF00
-C 0x8569 0xCF00 objetos (16 x 16 bytes)
-C 0x857e aparece_cosa: Fuera de jefe, contrarreloj, traje 2 y segunda vuelta
-C 0x85bb 0xBD34 fase especial
-C 0x85c0 0xBC19 fase de bonificacion (contrarreloj)
-C 0x85c5 0xBC25 traje de los jugadores (0-2)
-C 0x85cb 0xBC13 segunda vuelta
-C 0x85d4 0xBD42 cuadros del segundo (cosas)
-C 0x85db 0xBD42 cuadros del segundo (cosas)
-C 0x85de 0xBD44 segundos desde la ultima cosa o marca
-C 0x85e2 0xBD44 segundos desde la ultima cosa o marca
-C 0x85e5 0xBD43 segundos para la cosa siguiente (al azar)
-C 0x85e9 0xBD43 segundos para la cosa siguiente (al azar)
-C 0x85f3 0xBD43 segundos para la cosa siguiente (al azar)
-C 0x860f 0xBD44 segundos desde la ultima cosa o marca
-C 0x869f dibujo_de_tipo: El dibujo base del tipo
-C 0x86a2 sprite_en_sitio: El sprite
-C 0x86a9 sigue_en_vista: Sigue en la vista
-C 0x86b4 andador_cae: Estado 3
-C 0x86ba casilla_enemigo: La casilla del mapa en
-C 0x86c1 hay_andador_debajo: Hay un andador
-C 0x86d4 sale_de_pantalla: Fuera de la vista
-C 0x86f0 sprite_en_sitio: El sprite
-C 0x8788 casilla_enemigo: La casilla del mapa en
-C 0x878f hay_andador_debajo: Hay un andador
-C 0x8792 rodador_suelo: A andar
-C 0x879a rodador_suelo: A andar
-C 0x87ae 0xDC40 objetos del tablero
-C 0x87b4 tiro_toca: El tiro IX
-C 0x87cc pide_sonido: Efecto A (juego)
-C 0x87d9 0xDC40 objetos del tablero
-C 0x87df tiro_da: Le da el tiro IX
-C 0x880b pide_sonido: Efecto A (juego)
-C 0x8810 suma_unidades: Suma A (juego)
-C 0x8820 pide_sonido: Efecto A (juego)
-C 0x88d2 0xCC00 objetos (16 x 32 bytes)
-C 0x8921 entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x893a dibujo_de_tipo: El dibujo base del tipo
-C 0x893d sprite_en_sitio: El sprite
-C 0x8944 sigue_en_vista: Sigue en la vista
-C 0x895b volador_vuelve: Da la vuelta
-C 0x895e curva_paso: HL = el punto de la curva +9
-C 0x897f casilla_enemigo: La casilla del mapa en
-C 0x898b volador_vuelve: Da la vuelta
-C 0x898e curva_paso: HL = el punto de la curva +9
-C 0x89ac casilla_enemigo: La casilla del mapa en
-C 0x89b1 sigue_en_vista: Sigue en la vista
-C 0x89b4 rodador_dibujo: Dibujo
-C 0x89dc entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x89f3 dibujo_de_tipo: El dibujo base del tipo
-C 0x89f6 sprite_en_sitio: El sprite
-C 0x89fd sigue_en_vista: Sigue en la vista
-C 0x8a09 curva_paso: HL = el punto de la curva +9
-C 0x8a16 vuela_abajo: Abajo
-C 0x8a1f casilla_enemigo: La casilla del mapa en
-C 0x8a38 vuela_gira: ...o al chocar
-C 0x8a4e vuela_cuenta: Al acabarse los cuadros de esta direccion
-C 0x8a55 casilla_enemigo: La casilla del mapa en
-C 0x8a6e vuela_gira: ...o al chocar
-C 0x8a8a casilla_enemigo: La casilla del mapa en
-C 0x8ac1 casilla_enemigo: La casilla del mapa en
-C 0x8b18 sigue_en_vista: Sigue en la vista
-C 0x8b1b vuela_dibujo: Dibujo base + el paso de 0x8B43
-C 0x8b40 sprite_en_sitio: El sprite
-C 0x8baf entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x8bf3 dibujo_de_tipo: El dibujo base del tipo
-C 0x8bf6 sprite_en_sitio: El sprite
-C 0x8bfd sigue_en_vista: Sigue en la vista
-C 0x8c08 rodador_cae: Estado 3
-C 0x8c12 rodador_der: A la derecha, igual
-C 0x8c1a rodador_vuelta: Da la vuelta
-C 0x8c20 casilla_enemigo: La casilla del mapa en
-C 0x8c25 rodador_vuelta: Da la vuelta
-C 0x8c47 casilla_enemigo: La casilla del mapa en
-C 0x8c7b rodador_vuelta: Da la vuelta
-C 0x8c7e curva_paso: HL = el punto de la curva +9
-C 0x8c89 rodador_cuenta: Salvo el 6, al acabarse los cuadros
-C 0x8c91 rodador_vuelta: Da la vuelta
-C 0x8c97 casilla_enemigo: La casilla del mapa en
-C 0x8c9c rodador_vuelta: Da la vuelta
-C 0x8cbe casilla_enemigo: La casilla del mapa en
-C 0x8cf4 curva_paso: HL = el punto de la curva +9
-C 0x8d5d 0xBC43 lineas de scroll dentro de la casilla
-C 0x8d6c casilla_enemigo: La casilla del mapa en
-C 0x8d98 pide_sonido: Efecto A (juego)
-C 0x8da4 sigue_en_vista: Sigue en la vista
-C 0x8da7 sale_de_pantalla: Fuera de la vista
-C 0x8e44 enemigo_toca: El enemigo toca a algun jugador
-C 0x8e51 tiros_aturden: Algun tiro
-C 0x8e56 golpe_al_enemigo: Algun tiro le da
-C 0x8e60 enemigo_a_jefe: Copia el enemigo IY
-C 0x8e63 borra_hueco_jefe: Borra el hueco del jefe del numero de IY
-C 0x8ed4 0xBC7B scroll: fila de casillas de arriba
-C 0x8ee1 hueco_sprite: Busca hueco entre los 9 de 0xDCE0
-C 0x8ef3 0xBC7B scroll: fila de casillas de arriba
-C 0x8f05 0xBC43 lineas de scroll dentro de la casilla
-C 0x8f1c 0xBC7B scroll: fila de casillas de arriba
-C 0x8f9d tiro_en: Algun tiro de 0xDC40
-C 0x8fa7 0xDC40 objetos del tablero
-C 0x90db entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x90f3 sprite_en_sitio: El sprite
-C 0x90fa sigue_en_vista: Sigue en la vista
-C 0x9114 curva_paso: HL = el punto de la curva +9
-C 0x9121 casilla_enemigo: La casilla del mapa en
-C 0x9151 curva_paso: HL = el punto de la curva +9
-C 0x915f casilla_enemigo: La casilla del mapa en
-C 0x918a curva_paso: HL = el punto de la curva +9
-C 0x91ab casilla_enemigo: La casilla del mapa en
-C 0x91db curva_paso: HL = el punto de la curva +9
-C 0x91fb casilla_enemigo: La casilla del mapa en
-C 0x9215 sigue_en_vista: Sigue en la vista
-C 0x9218 sale_de_pantalla: Fuera de la vista
-C 0x922d sprite_en_sitio: El sprite
-C 0x9234 trepador_espera: Estado 1
-C 0x9237 entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x9278 sprite_en_sitio: El sprite
-C 0x927e trepador_mueve: Direccion 1
-C 0x9281 sigue_en_vista: Sigue en la vista
-C 0x9292 trepador_izq: Direccion 0
-C 0x9295 curva_paso: HL = el punto de la curva +9
-C 0x92a8 casilla_enemigo: La casilla del mapa en
-C 0x92c5 tiro_en: Algun tiro de 0xDC40
-C 0x92d2 trepador_sigue: Despues de moverse
-C 0x92d8 casilla_enemigo: La casilla del mapa en
-C 0x92f5 tiro_en: Algun tiro de 0xDC40
-C 0x9302 trepador_sigue: Despues de moverse
-C 0x930f casilla_enemigo: La casilla del mapa en
-C 0x9312 trepador_sigue: Despues de moverse
-C 0x9324 trepador_sigue: Despues de moverse
-C 0x932a tiro_en: Algun tiro de 0xDC40
-C 0x932d trepador_sigue: Despues de moverse
-C 0x933e tiro_en: Algun tiro de 0xDC40
-C 0x9341 trepador_sigue: Despues de moverse
-C 0x934c trepador_sigue: Despues de moverse
-C 0x9352 casilla_enemigo: La casilla del mapa en
-C 0x9355 trepador_sigue: Despues de moverse
-C 0x9367 trepador_sigue: Despues de moverse
-C 0x936d tiro_en: Algun tiro de 0xDC40
-C 0x9370 trepador_sigue: Despues de moverse
-C 0x9381 tiro_en: Algun tiro de 0xDC40
-C 0x9384 trepador_sigue: Despues de moverse
-C 0x938f trepador_sigue: Despues de moverse
-C 0x9393 trepador_arriba: Direccion 2
-C 0x9396 curva_paso: HL = el punto de la curva +9
-C 0x93aa casilla_enemigo: La casilla del mapa en
-C 0x93c7 tiro_en: Algun tiro de 0xDC40
-C 0x93d4 trepador_sigue: Despues de moverse
-C 0x93da casilla_enemigo: La casilla del mapa en
-C 0x93f7 tiro_en: Algun tiro de 0xDC40
-C 0x9404 trepador_sigue: Despues de moverse
-C 0x9411 casilla_enemigo: La casilla del mapa en
-C 0x9414 trepador_sigue: Despues de moverse
-C 0x9428 trepador_sigue: Despues de moverse
-C 0x942e tiro_en: Algun tiro de 0xDC40
-C 0x9431 trepador_sigue: Despues de moverse
-C 0x9442 tiro_en: Algun tiro de 0xDC40
-C 0x9445 trepador_sigue: Despues de moverse
-C 0x9450 trepador_sigue: Despues de moverse
-C 0x9456 casilla_enemigo: La casilla del mapa en
-C 0x9459 trepador_sigue: Despues de moverse
-C 0x946d trepador_sigue: Despues de moverse
-C 0x9473 tiro_en: Algun tiro de 0xDC40
-C 0x9476 trepador_sigue: Despues de moverse
-C 0x9487 tiro_en: Algun tiro de 0xDC40
-C 0x948a trepador_sigue: Despues de moverse
-C 0x9495 trepador_sigue: Despues de moverse
-C 0x949a trepador_abajo: Direccion 3
-C 0x949d curva_paso: HL = el punto de la curva +9
-C 0x94c4 casilla_enemigo: La casilla del mapa en
-C 0x94de tiro_en: Algun tiro de 0xDC40
-C 0x94eb trepador_sigue: Despues de moverse
-C 0x94f1 casilla_enemigo: La casilla del mapa en
-C 0x950b tiro_en: Algun tiro de 0xDC40
-C 0x9518 trepador_sigue: Despues de moverse
-C 0x9524 casilla_enemigo: La casilla del mapa en
-C 0x9527 trepador_sigue: Despues de moverse
-C 0x953d trepador_sigue: Despues de moverse
-C 0x9543 tiro_en: Algun tiro de 0xDC40
-C 0x9546 trepador_sigue: Despues de moverse
-C 0x9558 tiro_en: Algun tiro de 0xDC40
-C 0x955b trepador_sigue: Despues de moverse
-C 0x9566 trepador_sigue: Despues de moverse
-C 0x956c casilla_enemigo: La casilla del mapa en
-C 0x956f trepador_sigue: Despues de moverse
-C 0x9585 trepador_sigue: Despues de moverse
-C 0x958b tiro_en: Algun tiro de 0xDC40
-C 0x958e trepador_sigue: Despues de moverse
-C 0x95a1 tiro_en: Algun tiro de 0xDC40
-C 0x95a4 trepador_sigue: Despues de moverse
-C 0x95af trepador_sigue: Despues de moverse
-C 0x95b2 curva_paso: HL = el punto de la curva +9
-C 0x95d8 casilla_enemigo: La casilla del mapa en
-C 0x95f2 tiro_en: Algun tiro de 0xDC40
-C 0x95ff trepador_sigue: Despues de moverse
-C 0x9605 casilla_enemigo: La casilla del mapa en
-C 0x961f tiro_en: Algun tiro de 0xDC40
-C 0x962c trepador_sigue: Despues de moverse
-C 0x9638 casilla_enemigo: La casilla del mapa en
-C 0x963b trepador_sigue: Despues de moverse
-C 0x9653 tiro_en: Algun tiro de 0xDC40
-C 0x9669 tiro_en: Algun tiro de 0xDC40
-C 0x966c trepador_sigue: Despues de moverse
-C 0x967c casilla_enemigo: La casilla del mapa en
-C 0x967f trepador_sigue: Despues de moverse
-C 0x9697 tiro_en: Algun tiro de 0xDC40
-C 0x96ad tiro_en: Algun tiro de 0xDC40
-C 0x96c5 sigue_en_vista: Sigue en la vista
-C 0x96d4 borra_hueco_jefe: Borra el hueco del jefe del numero de IY
-C 0x96d8 entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x970d sprite_en_sitio: El sprite
-C 0x9768 a_su_hueco: Copia Y, X, dibujo, color y tipo
-C 0x9773 enemigo_a_jefe: Copia el enemigo IY
-C 0x9778 enemigo_a_jefe: Copia el enemigo IY
-C 0x9781 0xBC10 fase (0-0x33)
-C 0x9788 0xBD44 segundos desde la ultima cosa o marca
-C 0x979f borra_hueco_jefe: Borra el hueco del jefe del numero de IY
-C 0x97a4 0xBD44 segundos desde la ultima cosa o marca
-C 0x97a7 0xBD43 segundos para la cosa siguiente (al azar)
-C 0x97ac 0xBD43 segundos para la cosa siguiente (al azar)
-C 0x97db colores_tipo: Con el tipo en A
-C 0x97ec coge_marca: El jugador IX a menos de 8 puntos
-C 0x97f1 0xBC09 modo: 0 = 1P, 1 = 2P
-C 0x97f9 0xDC20 jugador 2
-C 0x97fd coge_marca: El jugador IX a menos de 8 puntos
-C 0x9804 sigue_en_vista: Sigue en la vista
-C 0x9809 aturdido_sprite: Un sprite solo, en su sitio
-C 0x982c suma_centenas: Suma A (juego)
-C 0x9832 0xBC26 marca 0 cogida
-C 0x9839 0xBC26 marca 0 cogida
-C 0x9849 0xBC19 fase de bonificacion (contrarreloj)
-C 0x984e 0xBD6C fase superada
-C 0x9853 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
-C 0x9857 0xBC26 marca 0 cogida
-C 0x985a 0xBC27 marca 1 cogida
-C 0x985d 0xBC28 marca 2 cogida
-C 0x9860 0xBC29 marca 3 cogida
-C 0x99e4 entra_en_vista: El enemigo esta en las 25 filas que se ven
-C 0x99f6 dibujo_de_tipo: El dibujo base del tipo
-C 0x99fb pide_sonido: Efecto A (juego)
-C 0x99fe sprite_en_sitio: El sprite
-C 0x9a05 sigue_en_vista: Sigue en la vista
-C 0x9a0e borra_hueco_jefe: Borra el hueco del jefe del numero de IY
-C 0x9a16 0xBD90 contador de cuadros 0
-C 0x9a25 sprite_en_sitio: El sprite
-C 0x9a2b borra_hueco_jefe: Borra el hueco del jefe del numero de IY
-C 0x9a3f borra_hueco_jefe: Borra el hueco del jefe del numero de IY
-C 0x9a64 tiene_delante: El jugador IX a menos de 24 puntos en Y y por delante en X
-C 0x9a67 0xBC09 modo: 0 = 1P, 1 = 2P
-C 0x9a6e 0xDC20 jugador 2
-C 0x9a72 tiene_delante: El jugador IX a menos de 24 puntos en Y y por delante en X
-C 0x9aaf bala: Una bala
-C 0x9b42 color_hueco: El color A en las 16 lineas del sprite del hueco IY
-C 0x9b5d curva_paso: HL = el punto de la curva +9
-C 0x9b7d curva_paso: HL = el punto de la curva +9
-C 0x9ba5 casilla_enemigo: La casilla del mapa en
-C 0x9bab sigue_en_vista: Sigue en la vista
-C 0x9bbd bala_contra_jugadores: Le da a algun jugador?
-C 0x9bc3 0xDC00 objetos-sprite (32 x 16 bytes)
-C 0x9bc7 bala_da: A menos de 8 puntos del jugador IX
-C 0x9bca 0xBC09 modo: 0 = 1P, 1 = 2P
-C 0x9bd0 0xDC20 jugador 2
-C 0x9bd4 bala_da: A menos de 8 puntos del jugador IX
-C 0x9bfa 0xBD6B vida perdida o tiempo acabado
-C 0x9bff pide_sonido: Efecto A (juego)
-C 0x9c07 0xDC00 objetos-sprite (32 x 16 bytes)
-C 0x9c0b toca_jugador: A menos de 8 puntos
-C 0x9c0e dispara: Los tipos 7, 0x0C, 0x0D, 0x13, 5
-C 0x9c11 0xBC09 modo: 0 = 1P, 1 = 2P
-C 0x9c17 0xDC20 jugador 2
-C 0x9c1b toca_jugador: A menos de 8 puntos
-C 0x9c1e dispara: Los tipos 7, 0x0C, 0x0D, 0x13, 5
-C 0x9c59 0xBD6B vida perdida o tiempo acabado
-C 0x9c5e pide_sonido: Efecto A (juego)
-C 0x9c6a 0xDC40 objetos del tablero
-C 0x9c70 tiro_toca: El tiro IX
-C 0x9c9a pide_sonido: Efecto A (juego)
-C 0x9c9f suma_unidades: Suma A (juego)
-C 0x9ced 0xBC13 segunda vuelta
-C 0x9cf8 borra_ficha: Borra los 16 bytes de IY
-C 0x9cff borra_ficha: Borra los 16 bytes de IY
-C 0x9d02 0xBC10 fase (0-0x33)
-C 0x9d33 dibujo_en_mapa: Pone el dibujo DE
-C 0x9d36 objeto_cerca: Esta cerca de la vista
-C 0x9d5a dibujo_letras: Un dibujo de letras en la casilla HL (juego)
-C 0x9d64 objeto_entra: El objeto entra en la vista
-C 0x9d7f objeto_enterrado: Enterrado
-C 0x9d8c puerta_pequena: La pequena
-C 0x9db1 dibujo_en_mapa: Pone el dibujo DE
-C 0x9dc9 dibujo_letras: Un dibujo de letras en la casilla HL (juego)
-C 0x9dd8 puerta_entrar: La 0x0F siempre
-C 0x9dec puerta_entrar: La 0x0F siempre
-C 0x9df2 dibujo_en_mapa: Pone el dibujo DE
-C 0x9e02 dibujo_letras: Un dibujo de letras en la casilla HL (juego)
+C 0x9e4f pared? (las casillas de 0x50 en adelante)
 C 0x9e6c dibujo_en_mapa: Pone el dibujo DE
-C 0x9e7c dibujo_letras: Un dibujo de letras en la casilla HL (juego)
-C 0x9ea5 0xDC00 objetos-sprite (32 x 16 bytes)
-C 0x9ea9 entra_puerta: En el suelo, a menos de 8 puntos de la puerta y con la palan
-C 0x9eac 0xBD6C fase superada
-C 0x9eb3 0xBD35 turno en la fase especial
+C 0x9e6f +0x0A casilla de pantalla (baja)
+C 0x9e72 +0x0B casilla de pantalla (alta)
+C 0x9e7c b02 dibujo_letras: Un dibujo de letras en la casilla HL
+L 0x9e7f puerta_entrar La 0x0F siempre; la 1 solo con +3 = 0: si sus casillas estan libres, los jugadores pueden entrar [b03:BA4F]
+C 0x9e7f +0x04 tipo
+C 0x9e86 +0x03 color
+C 0x9e8b +0x06 sitio en el mapa (bajo)
+C 0x9e8e +0x07 sitio en el mapa (alto)
+C 0x9e92 pared? (las casillas de 0x50 en adelante)
+C 0x9e95 +0x0F grande
+C 0x9ea0 pared? (las casillas de 0x50 en adelante)
+L 0x9eb8 puerta_j2 El jugador 2 [b03:BA8E]
 C 0x9eb8 0xBC09 modo: 0 = 1P, 1 = 2P
 C 0x9ebe 0xBD6D palanca del jugador 2
-C 0x9ec1 0xBD68 palanca del jugador 1
+C 0x9ec1 0xE618 palanca del jugador que se mueve
 C 0x9ec4 0xDC20 jugador 2
-C 0x9ec8 entra_puerta: En el suelo, a menos de 8 puntos de la puerta y con la palan
+C 0x9ec8 entra_puerta: En el suelo, a menos de 8 puntos de la puerta y con la palanca arriba
 C 0x9ecb 0xBD6C fase superada
+C 0x9ed1 +0x0F grande
 C 0x9ed9 0xBD35 turno en la fase especial
-C 0x9ede 0xBD6C fase superada
-C 0x9ee2 borra_ficha: Borra los 16 bytes de IY
-C 0x9f0f 0xBD68 palanca del jugador 1
-C 0x9f23 0xBC19 fase de bonificacion (contrarreloj)
-C 0x9f28 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+L 0x9ee7 entra_puerta En el suelo, a menos de 8 puntos de la puerta y con la palanca arriba: fase superada (0xBD6C = 1) [b03:BAB6]
+C 0x9f16 en la fase de bonificacion o por la grande: se acaba la bonificacion y la paleta se apaga
+C 0x9ee7 +0x06 salto (0 no, 1 sube, 2 baja)
+C 0x9eec +0x09 en el aire
+C 0x9ef1 +0x00 Y del sprite de arriba
+C 0x9ef4 +0x00 Y del sprite
+C 0x9ef8 a menos de 8 puntos por un lado...
+C 0x9efc ...o por el otro
+C 0x9f00 +0x01 X
+C 0x9f03 +0x01 X del sprite
+C 0x9f07 a menos de 8 puntos por un lado...
+C 0x9f0b ...o por el otro
+C 0x9f0f 0xE618 palanca del jugador que se mueve
+C 0x9f1c +0x0F grande
+L 0x9f2b puerta_grande_marca 0xBD38 = 1 si es la grande (sin animacion de fase superada) [b03:BAFA]
+C 0x9f2f +0x0F grande
+L 0x9f3a fase_hecha La casilla de la puerta en 0xBD36 (para la animacion) y 0xBD6C = 1 [b03:BB09]
+C 0x9f3a +0x0A casilla de pantalla (baja)
+C 0x9f3d +0x0B casilla de pantalla (alta)
 C 0x9f40 0xBD36 casilla de la animacion de fase superada
 C 0x9f45 0xBD6C fase superada
+L 0x9f49 puerta_sale_vista Si sale de la vista: estado 1 (espera) [b03:BB18]
 C 0x9f49 objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+C 0x9f4d +0x05 estado
+L 0x9f52 objeto_en_vista El objeto esta en las 24 filas que se ven? Cy = 1 si no [b03:BB21]
+C 0x9f52 +0x08 fila
 C 0x9f56 0xBC7B scroll: fila de casillas de arriba
+C 0x9f63 Cy = 0
+L 0x9f67 objeto_cerca Esta cerca de la vista (2 filas de margen arriba, 0x1F abajo)? Cy = 1 si no [b03:BB36]
+C 0x9f67 +0x08 fila
 C 0x9f6b 0xBC7B scroll: fila de casillas de arriba
+L 0x9f7a cerca_abajo Hasta 0x1F filas por debajo [b03:BB49]
+L 0x9f7f objeto_entra El objeto entra en la vista (fila 0xBC7B + 2 a + 0x17)? estado + 1 y su Y en pantalla; Cy = 1 si no [b03:BB4E]
+C 0x9f7f +0x08 fila
 C 0x9f83 0xBC7B scroll: fila de casillas de arriba
+L 0x9f8d entra_abajo Hasta 0x15 filas mas abajo [b03:BB5C]
+L 0x9f8f entra_mira Dentro? [b03:BB5E]
+C 0x9f92 +0x05 estado
 C 0x9f95 0xBC7B scroll: fila de casillas de arriba
+C 0x9f99 +0x08 fila
+C 0x9f9f x2
+C 0x9fa0 x4
+C 0x9fa1 x8
 C 0x9fa7 0xBC43 lineas de scroll dentro de la casilla
+C 0x9fab +0x00 Y del sprite
+C 0x9fae Cy = 0
+B 0x9fb2 ===== La salida del jugador =====
+L 0x9fb2 salida Objeto 2: donde sale el jugador. Sube la pantalla hasta que se vea su fila y pone alli al jugador (y al 2 al lado, segun +3); luego se borra [b03:BB81]
+C 0x9fb2 +0x05 estado
+C 0x9fb6 salida_borra: La salida se borra
+C 0x9fb9 +0x08 fila
+L 0x9fc0 salida_sube Sube la pantalla fila a fila (0x4C1A, 0x7445) mientras quede tablero por arriba [b03:BB8F]
 C 0x9fc0 0xBC7B scroll: fila de casillas de arriba
 C 0x9fc4 0xBC4F fila de arriba del todo del tablero
-C 0x9fce sube_pantalla: Sube todo una linea (juego)
-C 0x9fd1 pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de (juego)
+C 0x9fce sube_pantalla: Sube todo una linea
+C 0x9fd1 b02 pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de casillas 
+C 0x9fd6 +0x08 fila
 C 0x9fd9 0xBC7B scroll: fila de casillas de arriba
+L 0x9fe1 salida_pon El jugador: Y de su fila en pantalla y su X [b03:BBB0]
+C 0xa000 en 2P el jugador 2 a la distancia de +3 (nibble alto en Y, bajo en X); en la fase de jefe 6, la 0x0F
 C 0x9fe1 0xBC7B scroll: fila de casillas de arriba
+C 0x9fe5 +0x08 fila
+C 0x9feb x2
+C 0x9fec x4
+C 0x9fed x8
 C 0x9ff3 0xBC43 lineas de scroll dentro de la casilla
+C 0x9ff7 +0x0A Y de los pies
+C 0x9ffa +0x01 X del sprite
+C 0x9ffd +0x0B X
 C 0xa006 0xBD34 fase especial
+L 0xa014 salida_pon_j2 El jugador 2 [b03:BBE3]
+C 0xa02a en las fases de jefe (salvo la 6) solo juega uno: el otro fuera (Y 0xDC)
+C 0xa017 +0x0A Y de los pies
+C 0xa020 nibble alto
+C 0xa023 abajo
+C 0xa024 +0x0B X
 C 0xa034 0xBD35 turno en la fase especial
-C 0xa054 borra_ficha: Borra los 16 bytes de IY
-C 0xa0ac icono_sin_cuenta: El icono A (juego)
-C 0xa0f1 entrada_vista: Si sale de la vista, espera
+C 0xa03a +0x0A Y de los pies
+C 0xa03e +0x00 Y del sprite de arriba
+C 0xa042 +0x10 Y del segundo sprite
+L 0xa048 salida_fuera_j2 El 2 fuera [b03:BC17]
+C 0xa04c +0x20 jugador 2: Y
+C 0xa050 +0x30 jugador 2: Y del segundo
+B 0xa057 ===== Los objetos que se cogen =====
+L 0xa057 objeto_cogible Objetos 3-8 y 0x0C-0x0E: los que se cogen (iconos). Al nacer, su casilla de pantalla (0xA06A) [b03:BC26]
+C 0xa057 +0x05 estado
+C 0xa05e +0x05 estado
+C 0xa061 casilla_de_objeto: La casilla de pantalla del objeto
+C 0xa064 +0x05 estado
+L 0xa06d fila_mod_32 Fila mod 32 [b03:BC3C]
+L 0xa075 casilla_fila La casilla [b03:BC44]
+C 0xa088 +0x06 sitio en el mapa (bajo)
+C 0xa08f +0x0A casilla de pantalla (baja)
+C 0xa092 +0x0B casilla de pantalla (alta)
+L 0xa096 objeto_visible Si no esta enterrado (+3 = 0), su icono (tipo - 3, 0x785D) en la pantalla; guarda las casillas que tapa [b03:BC65]
+C 0xa096 +0x03 color
+C 0xa09c +0x0A casilla de pantalla (baja)
+C 0xa09f +0x0B casilla de pantalla (alta)
+C 0xa0a2 +0x04 tipo
+C 0xa0ac b02 icono_sin_cuenta: El icono A
+L 0xa0b1 guarda_casillas Las tres casillas que tapa (+0x0C, +0x0D, +0x0E) [b03:BC80]
+C 0xa0b1 +0x06 sitio en el mapa (bajo)
+C 0xa0b4 +0x07 sitio en el mapa (alto)
+L 0xa0c9 objeto_enterrado Enterrado (+3 = 1): sale cuando se rompe la pared que lo tapa [b03:BC98]
+C 0xa0c9 +0x06 sitio en el mapa (bajo)
+C 0xa0cc +0x07 sitio en el mapa (alto)
+C 0xa0cf +0x03 color
+C 0xa0d6 pared? (las casillas de 0x50 en adelante)
+C 0xa0da +0x03 color
+C 0xa0f1 puerta_sale_vista: Si sale de la vista
+L 0xa0f4 objeto_listo Desenterrado: si alguien pisa sus casillas, se redibuja; los jugadores lo cogen (0xA126) [b03:BCC3]
 C 0xa10d 0xDC00 objetos-sprite (32 x 16 bytes)
 C 0xa111 coge_icono: El jugador IX a menos de 8 puntos lo coge
 C 0xa114 0xBC09 modo: 0 = 1P, 1 = 2P
 C 0xa11a 0xDC20 jugador 2
 C 0xa11e coge_icono: El jugador IX a menos de 8 puntos lo coge
-C 0xa123 entrada_vista: Si sale de la vista, espera
-C 0xa148 pide_sonido: Efecto A (juego)
+L 0xa126 coge_icono El jugador IX a menos de 8 puntos lo coge: sonido 3 y segun el tipo [b03:BCF5]
+C 0xa14b 0x0C reloj, 0x0D puntos, 0x0E vida; 3-7 los cinco que se lanzan, 8 el traje
+C 0xa15d uno mas (hasta 9) en 0xBC20 + tipo - 3, su cifra en el marcador y 100 puntos
+C 0xa126 +0x00 Y del sprite de arriba
+C 0xa129 +0x00 Y del sprite
+C 0xa12d a menos de 8 puntos por un lado...
+C 0xa131 ...o por el otro
+C 0xa133 no_coge: Nada
+C 0xa136 +0x01 X
+C 0xa139 +0x01 X del sprite
+C 0xa13d a menos de 8 puntos por un lado...
+C 0xa141 ...o por el otro
+C 0xa143 no_coge: Nada
+C 0xa148 pide_sonido: Efecto A
 C 0xa150 objeto_reloj: Reloj
 C 0xa155 objeto_puntos: 1.000 puntos
+C 0xa15a objeto_vida: Una vida mas
 C 0xa160 0xBC20 objetos que lleva el jugador (5)
-C 0xa183 orden_letras_98: La misma con la Y de origen 0x98 (juego)
+L 0xa16d cuenta_objeto Cuantos lleva (C) [b03:BD3C]
+L 0xa171 casilla_cifra La cifra en el marcador: casilla 0x0420 + 4 * (tipo - 2) [b03:BD40]
+C 0xa17a +0x04 tipo
+C 0xa183 orden_letras_98: La misma con la Y de origen 0x98
 C 0xa188 0xBC32 Y de las letras en la pagina 3
-C 0xa18f letra: La letra A en la casilla HL (juego)
-C 0xa193 letra: La letra A en la casilla HL (juego)
-C 0xa198 suma_centenas: Suma A (juego)
-C 0xa19b orden_letras: Copia en 0xBDA0 la orden de 0x4FA5 (juego)
+C 0xa18f letra: La letra A en la casilla HL
+C 0xa193 letra: La letra A en la casilla HL
+C 0xa198 suma_centenas: Suma A
+L 0xa19b borra_icono Quita el icono: vuelve a pintar las cuatro casillas del mapa que tapaba [b03:BD6A]
+C 0xa1d1 el traje (8) sigue en b03:BDAB
+C 0xa19b orden_letras: Copia en 0xBDA0 la orden de b0
+C 0xa19e +0x06 sitio en el mapa (bajo)
+C 0xa1a1 +0x07 sitio en el mapa (alto)
 C 0xa1a9 0xBC32 Y de las letras en la pagina 3
-C 0xa1b3 letra: La letra A en la casilla HL (juego)
-C 0xa1b9 letra: La letra A en la casilla HL (juego)
-C 0xa1c8 letra: La letra A en la casilla HL (juego)
-C 0xa1ce letra: La letra A en la casilla HL (juego)
+C 0xa1ac +0x0A casilla de pantalla (baja)
+C 0xa1af +0x0B casilla de pantalla (alta)
+C 0xa1b3 letra: La letra A en la casilla HL
+C 0xa1b9 letra: La letra A en la casilla HL
+C 0xa1c8 letra: La letra A en la casilla HL
+C 0xa1ce letra: La letra A en la casilla HL
 C 0xa1d8 borra_ficha: Borra los 16 bytes de IY
-C 0xa1dc 0xBC25 traje de los jugadores (0-2)
-C 0xa1e5 pon_r6: R#6 (juego)
-C 0xa1e8 borra_ficha: Borra los 16 bytes de IY
+L 0xa1eb traje_2 Del 1 al 2 [b03:BDD5]
 C 0xa1f1 0xBC25 traje de los jugadores (0-2)
 C 0xa1f4 borra_ficha: Borra los 16 bytes de IY
-C 0xa1f9 pon_r6: R#6 (juego)
-C 0xa1fc borra_ficha: Borra los 16 bytes de IY
+L 0xa1ff objeto_reloj Reloj: 50 segundos mas (BCD, hasta 99) [b03:BE04]
 C 0xa1ff 0xBD31 reloj (BCD)
-C 0xa20b 0xBD31 reloj (BCD)
-C 0xa20e 0xBD33 reloj dibujado (BCD)
-C 0xa211 borra_icono: Quita el icono
-C 0xa214 0xBC11 vidas de reserva (BCD)
+L 0xa21e vida_pon En 0xBC11 y la cara en la casilla 0x0472 + vidas [b03:BE23]
 C 0xa21e 0xBC11 vidas de reserva (BCD)
-C 0xa22b letra: La letra A en la casilla HL (juego)
+C 0xa224 HL + A
+C 0xa227 acarreo
+C 0xa22b letra: La letra A en la casilla HL
 C 0xa22e borra_icono: Quita el icono
-C 0xa233 suma_centenas: Suma A (juego)
+L 0xa231 objeto_puntos 1.000 puntos [b03:BE36]
+C 0xa233 suma_centenas: Suma A
 C 0xa236 borra_icono: Quita el icono
+B 0xa239 ===== Los que sueltan enemigos =====
+L 0xa239 nido Objeto 9: suelta enemigos. Al entrar en la vista, cada 8 cuadros (+0x0A la recarga) intenta sacar uno (0xA277) [b03:BE3E]
+C 0xa239 +0x05 estado
+C 0xa23f +0x05 estado
+C 0xa246 +0x0A casilla de pantalla (baja)
+L 0xa24b nido_espera Estado 1: espera a entrar en la vista [b03:BE50]
 C 0xa24f objeto_entra: El objeto entra en la vista
+C 0xa253 +0x05 estado
+L 0xa256 nido_suelta Estado 2: cuenta y suelta [b03:BE5B]
+C 0xa25f +0x0A casilla de pantalla (baja)
 C 0xa265 nido_saca: Si hay hueco de sprite y de enemigo
-C 0xa26e objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+L 0xa277 nido_saca Si hay hueco de sprite y de enemigo (0xCC00), uno nuevo: tipo 0x16 que revive como 6, en la columna y fila del nido, hacia la izquierda si +3 [b03:BE7C]
+C 0xa282 un hueco de sprite libre entre los 9?
+C 0xa288 el siguiente
+C 0xa28c no hay
+L 0xa28e nido_busca Busca enemigo libre [b03:BE93]
 C 0xa28e 0xCC00 objetos (16 x 32 bytes)
-C 0xa2d9 objeto_entra: El objeto entra en la vista
+L 0x8917 nido_lleno Cy = 1: no cabe [b03:BEA3]
+L 0xa2a2 nido_nuevo El nuevo [b03:BEA7]
+C 0xa2a2 +0x03 color
+C 0xa2aa +0x07 paso del salto
+C 0xa2ad +0x1E cuadros quieto
+C 0xa2b1 +0x01 X del sprite
+C 0xa2b4 +0x0B X
+C 0xa2b7 +0x08 fila
+C 0xa2ba +0x0C postura base
+C 0xa2be +0x0D mira a la izquierda
+C 0xa2c1 +0x05 paso de la animacion
+C 0xa2ca Cy = 0
+B 0xa2cc ===== Los pinchos =====
+L 0xa2cc pinchos Objeto 0x0A: una franja que mata al jugador que se pone encima (de 8 a 24 puntos por debajo y tan ancha como el nibble alto de +3 x 16) [b03:BED1]
+C 0xa2cc +0x05 estado
+C 0xa2d2 +0x05 estado
+L 0xa2e0 pinchos_mira Mira a los dos jugadores [b03:BEE5]
 C 0xa2e4 pinchos_toca: El jugador IX dentro
 C 0xa2e7 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0xa2ed guarda IX
 C 0xa2ef 0xDC20 jugador 2
 C 0xa2f3 pinchos_toca: El jugador IX dentro
-C 0xa2f8 objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+L 0xa301 pinchos_toca El jugador IX dentro: muere, sonido 1 [b03:BF06]
+C 0xa301 +0x00 Y del sprite
+C 0xa304 +0x0A Y de los pies
+C 0xa310 +0x01 X del sprite
+C 0xa315 +0x0B X
+C 0xa31b +0x03 color
+C 0xa320 nibble alto
+C 0xa323 abajo
+C 0xa324 +0x01 X del sprite
 C 0xa32e 0xBD6B vida perdida o tiempo acabado
-C 0xa333 pide_sonido: Efecto A (juego)
+C 0xa333 pide_sonido: Efecto A
+B 0xa339 ===== La entrada escondida a la fase de bonificacion =====
+L 0xa339 entrada_bonus Objeto 0x0B: tapado por una pared; al romperla, el que lo toca va a la fase de bonificacion numero (ultima cifra del reloj, 10 si es 0; en la segunda vuelta al azar). Despues de usarla una vez (0xBD3F), desaparece [b03:BF3E]
+C 0xa339 +0x05 estado
 C 0xa349 borra_ficha: Borra los 16 bytes de IY
+L 0x974e entrada_nace Estado 1 [b03:BF51]
+L 0xa352 entrada_espera Espera a entrar en la vista [b03:BF57]
 C 0xa356 objeto_entra: El objeto entra en la vista
-C 0xa365 toca_entrada: El jugador IX a menos de 8 puntos? Cy = 0
-C 0xa36a 0xBC09 modo: 0 = 1P, 1 = 2P
-C 0xa372 0xDC20 jugador 2
-C 0xa376 toca_entrada: El jugador IX a menos de 8 puntos? Cy = 0
-C 0xa37d 0xBC13 segunda vuelta
+L 0xa38d entrada_reloj Primera vuelta: la ultima cifra del reloj [b03:BF94]
 C 0xa38d 0xBD31 reloj (BCD)
+L 0xa396 a_bonus 0xBC19 = numero, fundido y fase superada [b03:BF9D]
 C 0xa396 0xBC19 fase de bonificacion (contrarreloj)
 C 0xa39b 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
 C 0xa39e 0xBD6C fase superada
 C 0xa3a1 borra_ficha: Borra los 16 bytes de IY
-C 0xa3a4 objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+L 0xa3ad toca_entrada El jugador IX a menos de 8 puntos? Cy = 0 [b03:BFB4]
+C 0xa3ad +0x00 Y del sprite de arriba
+C 0xa3b0 +0x00 Y del sprite
+C 0xa3b4 a menos de 8 puntos por un lado...
+C 0xa3b8 ...o por el otro
+C 0xa3bc +0x01 X
+C 0xa3bf +0x01 X del sprite
+C 0xa3c3 a menos de 8 puntos por un lado...
+C 0xa3c7 ...o por el otro
+L 0x982f jefe_c_paso Paso de la curva [b15:774F]
+C 0x8500 cada enemigo con tipo (+4): su rutina de b03:A0BC
+L 0x8586 despacha_objeto Salta a la rutina del objeto de tipo A (b03:A125) [b03:A117, la rutina cambia en el disco]
+L 0x99ee revive_aparece Dibujo de su tipo, 64 cuadros, sonido 8 [b03:B5C2, la rutina cambia en el disco]
+L 0x9a31 revive_tipo Vuelve a ser el de antes (+0x1E), a nacer [b03:B605, la rutina cambia en el disco]
+L 0x9ea3 puerta_jugadores El jugador 1 (con su palanca) y, en 2P, el 2 (0x9EE7) [b03:BA73, la rutina cambia en el disco]
+C 0x9eac si entra, el turno de la fase de jefe a 0 (o a 1 si entro el 2 por la grande)
+L 0x9edc puerta_hecha Sigue (0x9F49) [b03:BAB2, la rutina cambia en el disco]
+L 0xa1dc traje El traje: del 0 al 2 (con el 1 se cargan sus dibujos de b7:6280/0x43EF; con el 2, los de b7:6300/6480) [b03:BDAB, la rutina cambia en el disco]
+L 0xa35a entrada_mira Si la pared ya no esta y la toca un jugador... [b03:BF5F, la rutina cambia en el disco]
+L 0xa3cf objeto_nada Objeto 0x10: nada [b03:BFD6, la rutina cambia en el disco]
+C 0x858e la palabra de la tabla
+C 0x8592 y alli
+C 0x850d fichas de 32 bytes
+C 0x8510 la siguiente
+C 0x8589 x2: palabras
+C 0x858a HL + A
+C 0x860f 0xBD44 segundos desde la ultima cosa o marca
+C 0x99ee +0x05 estado
+C 0x99f6 dibujo_de_tipo: El dibujo base del tipo
+C 0x99fb pide_sonido: Efecto A
+C 0x99fe sprite_en_sitio: El sprite
+C 0x9a31 +0x1E tipo de antes
+C 0x9a34 +0x04 tipo
+C 0x9a37 +0x05 estado
+C 0x9a3f borra_hueco_jefe: Borra el hueco del jefe del numero de IY
+C 0x9ea5 0xDC00 objetos-sprite (32 x 16 bytes)
+C 0x9ea9 entra_puerta: En el suelo, a menos de 8 puntos de la puerta y con la palanca arriba
+C 0x9eb3 0xBD35 turno en la fase especial
+C 0xa1dc 0xBC25 traje de los jugadores (0-2)
+C 0xa1e5 copia_a_vram: BC bytes de HL a la VRAM DE
+C 0xa1e8 borra_ficha: Borra los 16 bytes de IY
+C 0xa1f9 copia_a_vram: BC bytes de HL a la VRAM DE
+C 0xa1fc borra_ficha: Borra los 16 bytes de IY
+C 0xa35a +0x06 sitio en el mapa (bajo)
+C 0xa35d +0x07 sitio en el mapa (alto)
+C 0xa361 pared? (las casillas de 0x50 en adelante)
+C 0xa365 toca_entrada: El jugador IX a menos de 8 puntos? Cy = 0
+C 0xa36a 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0xa370 guarda IX
+C 0xa372 0xDC20 jugador 2
+C 0xa376 toca_entrada: El jugador IX a menos de 8 puntos? Cy = 0
+# --- AUTO (tools/anota_disco.py) ---
+C 0x9c59 0xBD6B vida perdida o tiempo acabado
+C 0x9c5e pide_sonido: Efecto A (juego)
+C 0x9c6a 0xDC40 objetos del tablero
+C 0x9ede 0xBD6C fase superada
+C 0x9f23 0xBC19 fase de bonificacion (contrarreloj)
+C 0x9f28 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+C 0xa20b 0xBD31 reloj (BCD)
+C 0xa20e 0xBD33 reloj dibujado (BCD)
+C 0xa214 0xBC11 vidas de reserva (BCD)
+C 0xa37d 0xBC13 segunda vuelta
