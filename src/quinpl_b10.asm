@@ -420,9 +420,12 @@ DATA_mapas_10_guiones:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h	; 77f8  ........
 
 ; ----------------------------------------------------------------------
-; DATOS demos: Las pulsaciones grabadas de las cuatro demos (fases 1, 15, 24 y
-;   38): 512 bytes cada una, un byte cada 16 cuadros (palanca y botones,
-;   b0:5781)
+; DATOS demos: Lo que las cuatro demos (fases 1, 15, 24 y 38) leen como
+;   pulsaciones: 512 bytes cada una, un byte cada 16 cuadros (palanca en el
+;   nibble bajo, botones en el alto). NO son partidas grabadas: son bytes de
+;   codigo Z80 (empieza `call 0x0024 / di / xor a / ld (0x5000),a`, escrituras
+;   al mapper ASCII8; trozos iguales a b00:40C0 y b00:45FA). La demo 0 lee 73
+;   (b10:7800-7848, medido)
 ;   0x7800..0x8000  (2048 bytes)
 DATA_demos:
 	defb 0cdh,024h,000h,0f3h,0afh,032h,000h,050h,03ch,032h,01ch,0e0h,032h,000h,070h,03ch	; 7800  .$...2.P<2..2.p<

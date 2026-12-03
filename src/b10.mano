@@ -4,5 +4,5 @@ F 0x6000 w8
 D 0x6080 0x60A8 mapas_10_fases Los tramos de cada fase: cuatro numeros de guion (0 = no hay mas) (b02:9439)
 F 0x6080 4
 D 0x60A8 0x7800 mapas_10_guiones Los guiones de piezas de las fases y del titulo (b02:94AC), con sus objetos (b02:973A) y enemigos (b02:9786)
-D 0x7800 0x8000 demos Las pulsaciones grabadas de las cuatro demos (fases 1, 15, 24 y 38): 512 bytes cada una, un byte cada 16 cuadros (palanca y botones, b0:5781)
 F 0x7800 16
+D 0x7800 0x8000 demos Lo que las cuatro demos (fases 1, 15, 24 y 38) leen como pulsaciones: 512 bytes cada una, un byte cada 16 cuadros (palanca en el nibble bajo, botones en el alto). NO son partidas grabadas: son bytes de codigo Z80 (empieza `call 0x0024 / di / xor a / ld (0x5000),a`, escrituras al mapper ASCII8; trozos iguales a b00:40C0 y b00:45FA). La demo 0 lee 73 (b10:7800-7848, medido)

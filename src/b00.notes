@@ -71,12 +71,12 @@ C 0x439A las fases 10, 20, 30, 40, 50 (0x09, 0x13, 0x1D, 0x27, 0x31) cambian cua
 L 0x43D8 colores_de_fase Pone dos parejas de colores (0xE66C, 0xE670) de la tabla HL y la tanda de 0x4413 en 0xE662
 D 0x43FB 0x4413 colores_decenas Cuatro bytes de color (dos parejas RB, G) para las fases 10, 20, 30, 40 y 50
 D 0x4413 0x441B colores_comunes Ocho bytes de paleta que esas fases copian en 0xE662
-D 0x441B 0x442B demos Las cuatro demos: fase, modo (0/1 = 1P/2P) y puntero a las pulsaciones grabadas del banco 0x10
+D 0x441B 0x442B demos Las cuatro demos: fase, modo (0/1 = 1P/2P) y puntero a las pulsaciones de la demo del banco 0x10
 F 0x441B 1,1,w1
 L 0x442B fase_en_marcha Enciende la pantalla y entra en el bucle del cuadro
 C 0x442E contrarreloj: 0xE239 = 2, la animacion de entrada
 C 0x4440 0xE017 = 1: la interrupcion ya mueve la partida
-C 0x4445 en la demo 0xE006 = 1: se leen las pulsaciones grabadas
+C 0x4445 en la demo 0xE006 = 1: se leen las pulsaciones de la demo
 L 0x444F bucle_cuadro Bucle principal: espera al cuadro (0xE647), pausa, jugadores, tablero y reloj
 C 0x444F 0xE647 lo pone a 1 la interrupcion
 C 0x445A 0xE612: tecla de pausa (STOP); en la demo no vale
@@ -274,7 +274,7 @@ C 0x55C1 el motor de sonido: banco 0x14 en 0x6000 y 0x15 en 0x8000, b14:6000; lu
 C 0x55DD los mandos (b0:560A)
 C 0x55E7 solo en la primera interrupcion: la musica de la fase (b0:4544)
 B 0x560A ===== Teclado y mandos =====
-L 0x560A mandos Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (b0:5769)
+L 0x560A mandos Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones de la demo (b0:5769)
 C 0x560A partida de verdad: los mandos; si no, la demo
 L 0x5611 mandos_de_verdad Fila 6: F1 (bit 5) y F2 (bit 6); fila 7: STOP (bit 4); botones de los dos jugadores; palancas
 C 0x5611 fila 6

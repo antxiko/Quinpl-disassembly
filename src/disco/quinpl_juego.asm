@@ -508,8 +508,10 @@ DATA_colores_comunes:
 	defb 054h,005h,043h,004h,032h,003h,021h,002h	; 43ff  T.C.2.!.
 
 ; ----------------------------------------------------------------------
-; DATOS fases_demo: Las fases de las cuatro demos (elige_demo, 0x5DC7); sus
-;   pulsaciones se leen del disco (sector 0x3C + demo) a 0x7E00
+; DATOS fases_demo: Las fases de las cuatro demos (elige_demo, 0x5DC7): las
+;   mismas que el cartucho; lo que leen como pulsaciones sale del disco
+;   (sector 0x3C + demo), y esos cuatro sectores son copia de los 0x132-0x135
+;   (el modulo de musica del PSG): otras "pulsaciones" que en el cartucho
 ;   0x4407..0x440b  (4 bytes)
 DATA_fases_demo:
 	defb 000h,00eh,017h,025h	; 4407
@@ -532,7 +534,7 @@ fase_en_marcha:		; Enciende la pantalla y entra en el bucle del cuadro [b00:442B
 L_4420:
 	ld a,001h		;4420   ; 0xBC17 = 1: la interrupcion ya mueve la partida
 	ld (0bc17h),a		;4422   ; 0xBC17 la interrupcion mueve la partida
-	ld a,(0bc00h)		;4425   ; en la demo 0xBC06 = 1: se leen las pulsaciones grabadas
+	ld a,(0bc00h)		;4425   ; en la demo 0xBC06 = 1: se leen las pulsaciones de la demo
 	and a			;4428
 	jr nz,L_442F		;4429
 	inc a			;442b
@@ -2538,7 +2540,7 @@ L_555F:
 ; ----------------------------------------------------------------------
 ; ===== Teclado y mandos =====
 ; ----------------------------------------------------------------------
-mandos:		; Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (0x56BF) [b00:560A]
+mandos:		; Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones de la demo (0x56BF) [b00:560A]
 	ld a,(0bc00h)		;5560   ; partida de verdad: los mandos; si no, la demo
 	and a			;5563
 	jp z,mandos_demo		;5564   ; mandos_demo: En la demo

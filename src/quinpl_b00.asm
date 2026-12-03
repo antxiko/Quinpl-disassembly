@@ -522,7 +522,7 @@ DATA_colores_comunes:
 
 ; ----------------------------------------------------------------------
 ; DATOS demos: Las cuatro demos: fase, modo (0/1 = 1P/2P) y puntero a las
-;   pulsaciones grabadas del banco 0x10
+;   pulsaciones de la demo del banco 0x10
 ;   0x441b..0x442b  (16 bytes)
 DATA_demos:
 	defb 000h	; 441b
@@ -553,7 +553,7 @@ fase_en_marcha:		; Enciende la pantalla y entra en el bucle del cuadro
 L_4440:
 	ld a,001h		;4440   ; 0xE017 = 1: la interrupcion ya mueve la partida
 	ld (0e017h),a		;4442   ; 0xE017 la interrupcion mueve la partida
-	ld a,(0e000h)		;4445   ; en la demo 0xE006 = 1: se leen las pulsaciones grabadas
+	ld a,(0e000h)		;4445   ; en la demo 0xE006 = 1: se leen las pulsaciones de la demo
 	and a			;4448
 	jr nz,bucle_cuadro		;4449
 	inc a			;444b
@@ -2865,7 +2865,7 @@ L_5609:
 ; ----------------------------------------------------------------------
 ; ===== Teclado y mandos =====
 ; ----------------------------------------------------------------------
-mandos:		; Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (b0:5769)
+mandos:		; Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones de la demo (b0:5769)
 	ld a,(0e000h)		;560a   ; partida de verdad: los mandos; si no, la demo
 	and a			;560d
 	jp z,mandos_demo		;560e   ; mandos_demo: En la demo
