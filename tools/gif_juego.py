@@ -12,6 +12,7 @@ de pulsaciones + 16 cuadros, antes del fundido.
 
 Escenas:
   demos <carpeta>          las cuatro demos (demo-0.gif ... demo-3.gif)
+  jefes <carpeta>          las seis fases de jefe, 20 s con el jugador quieto (jefe-10.gif ... jefe-final.gif)
   presentacion <fichero>   el logotipo de Bit2 con los sprites por su camino (b01:7600), hasta el titulo
 
 Uso:  gif_juego.py demos work/gif
@@ -81,6 +82,24 @@ def demos(carpeta):
         hechas += 1
 
 
+JEFES = [(0x09, "jefe-10"), (0x13, "jefe-20"), (0x1D, "jefe-30"), (0x27, "jefe-40"), (0x31, "jefe-50"),
+         (0x33, "jefe-final")]
+
+
+def jefes(carpeta):
+    """Las fases de jefe (b0:529D) con el jugador quieto: el jefe hace lo suyo con su propio codigo, 20 s."""
+    from quinpl_run import en_fase
+    os.makedirs(carpeta, exist_ok=True)
+    for fase, nombre in JEFES:
+        g = en_fase(fase)
+        fotos = []
+        for _ in range(60 * 20):
+            im = cuadro(g)
+            if g.cuadro % CADA == 0:
+                fotos.append(im)
+        guarda(fotos, os.path.join(carpeta, nombre + ".gif"))
+
+
 def presentacion(ruta):
     g = Quinpl()
     g.arranca()
@@ -98,6 +117,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == "demos":
         demos(a[1])
+    elif len(a) == 2 and a[0] == "jefes":
+        jefes(a[1])
     elif len(a) == 2 and a[0] == "presentacion":
         presentacion(a[1])
     else:
