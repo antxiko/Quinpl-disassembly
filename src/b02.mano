@@ -339,7 +339,7 @@ L 0x8902 ret_suelto_8902 `ret` sin llamar
 L 0x938A tabla_byte_e012 Sin llamar: A = 0xE012 y sigue en tabla_byte
 L 0x9394 tabla_palabra_e015 Sin llamar: A = 0xE015 y sigue en tabla_palabra
 D 0x8270 0x827A curva_corta La curva corta: 10 pasos (1 = se mueve)
-D 0x827A 0x8404 textos_jefe Textos y dibujos de letras que escribe el codigo de los jefes (b15): letras del juego, 0xFF al final
+D 0x827A 0x8404 textos_jefe Textos y dibujos de letras que escribe el codigo de los jefes (b15): letras del juego, 0xFF al final. Errata en b02:8316: "クインプル" lleva 0x7B (el punto 。) en vez de 0x77 (゜) y en pantalla sale クインフ。ル (medido con b0:5121 y la fuente del juego)
 D 0x8404 0x8440 dibujos_jefe Dibujos de 2 x 2 letras de los jefes (cabecera 0xC0, alto, ancho y las letras)
 C 0x93FE fase 0x33: como la 0x31; fase 0x32: banco 1, la 0x0B
 L 0x941C contrarreloj_mapa Fase de bonificacion: banco 1 (A = 1 se queda por debajo de 8), la del numero que se eligio - 1

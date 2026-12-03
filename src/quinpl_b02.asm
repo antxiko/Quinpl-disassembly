@@ -346,7 +346,9 @@ DATA_curva_corta:
 
 ; ----------------------------------------------------------------------
 ; DATOS textos_jefe: Textos y dibujos de letras que escribe el codigo de los
-;   jefes (b15): letras del juego, 0xFF al final
+;   jefes (b15): letras del juego, 0xFF al final. Errata en b02:8316: "クインプル"
+;   lleva 0x7B (el punto 。) en vez de 0x77 (゜) y en pantalla sale クインフ。ル
+;   (medido con b0:5121 y la fuente del juego)
 ;   0x827a..0x8404  (394 bytes)
 DATA_textos_jefe:
 	defb 054h,045h,054h,045h,010h,063h,068h,054h,0ffh,04ch,078h,041h,05bh,078h,06dh,010h	; 827a  TETE.chT.LxA[xm.

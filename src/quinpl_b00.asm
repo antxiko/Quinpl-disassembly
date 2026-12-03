@@ -3354,15 +3354,25 @@ espera_orden:		; Espera a que el VDP acabe (S#2 bit 0, CE)
 	ret			;5969
 
 ; ----------------------------------------------------------------------
-; DATOS letreros_titulo: Letreros del titulo: 1P MODE / 2P MODE (b0:5995,
-;   b0:599D) y otros (0xFF al final)
-;   0x596a..0x59af  (69 bytes)
-DATA_letreros_titulo:
+; DATOS letreros_nyancle: Los letreros del titulo de OTRO juego de Bit2 de
+;   1988, Gekiso Nyancle (Nyancle Racing, publicado por Matsushita): "GEKISO
+;   NYANCLE", "(c)1988 BIT2" y "(c)1988 MATSUSHITA" (con la fuente del titulo
+;   0x6D es (c) y 0x2B el 2 pequeno). Nadie los lee: ni punteros en la ROM ni
+;   lecturas en la cobertura
+;   0x596a..0x5995  (43 bytes)
+DATA_letreros_nyancle:
 	defb 017h,015h,01bh,019h,023h,01fh,010h,01eh,029h,011h,01eh,013h,01ch,015h,0ffh,06dh	; 596a  ....#...)......m
 	defb 001h,009h,008h,008h,010h,012h,019h,024h,02bh,0ffh,06dh,001h,009h,008h,008h,010h	; 597a  .......$+.m.....
-	defb 01dh,011h,024h,023h,025h,023h,018h,019h,024h,011h,0ffh,001h,020h,010h,01dh,01fh	; 598a  ..$#%#..$... ...
-	defb 014h,015h,0ffh,002h,020h,010h,01dh,01fh,014h,015h,0ffh,013h,01fh,01eh,024h,019h	; 599a  .... .........$.
-	defb 01eh,025h,015h,0ffh,0c9h	; 59aa
+	defb 01dh,011h,024h,023h,025h,023h,018h,019h,024h,011h,0ffh	; 598a  ..$#%#..$..
+
+; ----------------------------------------------------------------------
+; DATOS letreros_titulo: Letreros del titulo: 1P MODE (b0:5995), 2P MODE
+;   (b0:599D) y CONTINUE (sin lectores: el titulo del cartucho solo tiene dos
+;   opciones); 0xFF al final de cada uno
+;   0x5995..0x59af  (26 bytes)
+DATA_letreros_titulo:
+	defb 001h,020h,010h,01dh,01fh,014h,015h,0ffh,002h,020h,010h,01dh,01fh,014h,015h,0ffh	; 5995  . ....... ......
+	defb 013h,01fh,01eh,024h,019h,01eh,025h,015h,0ffh,0c9h	; 59a5  ...$..%...
 
 ; ======================================================================
 ; CODIGO 0x59af..0x5a7a  (203 bytes)

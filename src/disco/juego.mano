@@ -76,3 +76,5 @@ C 0x5F23 la S ya no cuenta
 C 0x4B8F al acabar cada fase: DISK SAVE si se pulso S (b:5F0A); despues, la del FM-PAC (b:8489) como el cartucho
 C 0x516E la tabla de patrones de sprites (VRAM 0xF000, 2 KB) a la RAM 0xC000
 C 0x5584 F2 (0xBD60, 0xBD61): como en el cartucho, se apunta y se borra en la misma interrupcion; no hace nada
+D 0x58B6 0x58E1 letreros_nyancle Los letreros del titulo de Gekiso Nyancle (Nyancle Racing, Bit2/Matsushita 1988), sin usar, como en el cartucho (b0:596A): "GEKISO NYANCLE", "(c)1988 BIT2", "(c)1988 MATSUSHITA"
+D 0x58E1 0x58FC letreros_titulo Letreros del titulo: 1P MODE (b:415A), 2P MODE (b:4163) y DISK LOAD (b:416C), que en el disco sustituye a CONTINUE; 0xFF al final de cada uno

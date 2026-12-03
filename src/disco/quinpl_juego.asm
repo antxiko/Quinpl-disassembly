@@ -2992,13 +2992,23 @@ espera_orden:		; Espera a que el VDP acabe (S#2 bit 0, CE) [b00:594F, la rutina 
 	ret			;58b5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x58b6..0x58fc  (70 bytes)
-DATA_58B6:
+; DATOS letreros_nyancle: Los letreros del titulo de Gekiso Nyancle (Nyancle
+;   Racing, Bit2/Matsushita 1988), sin usar, como en el cartucho (b0:596A):
+;   "GEKISO NYANCLE", "(c)1988 BIT2", "(c)1988 MATSUSHITA"
+;   0x58b6..0x58e1  (43 bytes)
+DATA_letreros_nyancle:
 	defb 017h,015h,01bh,019h,023h,01fh,010h,01eh,029h,011h,01eh,013h,01ch,015h,0ffh,06dh	; 58b6  ....#...)......m
 	defb 001h,009h,008h,008h,010h,012h,019h,024h,02bh,0ffh,06dh,001h,009h,008h,008h,010h	; 58c6  .......$+.m.....
-	defb 01dh,011h,024h,023h,025h,023h,018h,019h,024h,011h,0ffh,001h,020h,010h,01dh,01fh	; 58d6  ..$#%#..$... ...
-	defb 014h,015h,0ffh,002h,020h,010h,01dh,01fh,014h,015h,0ffh,014h,019h,023h,01bh,010h	; 58e6  .... ........#..
-	defb 01ch,01fh,011h,014h,0ffh,0c9h	; 58f6
+	defb 01dh,011h,024h,023h,025h,023h,018h,019h,024h,011h,0ffh	; 58d6  ..$#%#..$..
+
+; ----------------------------------------------------------------------
+; DATOS letreros_titulo: Letreros del titulo: 1P MODE (b:415A), 2P MODE
+;   (b:4163) y DISK LOAD (b:416C), que en el disco sustituye a CONTINUE; 0xFF
+;   al final de cada uno
+;   0x58e1..0x58fc  (27 bytes)
+DATA_letreros_titulo:
+	defb 001h,020h,010h,01dh,01fh,014h,015h,0ffh,002h,020h,010h,01dh,01fh,014h,015h,0ffh	; 58e1  . ....... ......
+	defb 014h,019h,023h,01bh,010h,01ch,01fh,011h,014h,0ffh,0c9h	; 58f1  ..#........
 
 ; ======================================================================
 ; CODIGO 0x58fc..0x59c7  (203 bytes)
