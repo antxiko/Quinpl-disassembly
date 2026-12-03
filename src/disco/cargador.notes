@@ -15,7 +15,6 @@ L 0x806E busca_ram (en 0xC84B) El slot de la pagina 1 donde 0x5400 guarda lo que
 C 0x8085 slot siguiente: 0x00-0x03 y los expandidos 0x80-0x8F
 L 0x8097 sin_ram (en 0xC874) El mensaje de b:C883 y parado
 L 0x80B7 ram_hallada (en 0xC894) Guarda el slot en 0xC84A
-L 0x80BC error_carga (en 0xC899) El mensaje de error de b:C8A8 y parado
 L 0x80E8 escribe_texto_c8 (en 0xC8C5) Escribe los bytes de HL con CHPUT hasta 0xFF
 L 0x80F4 proteccion Lee el sector 0x0E por el BDOS con su propio gestor de errores; si el gestor marca un error que no es el esperado, otra vez
 C 0x80F7 0x83A2 = 0: un error que no vale, repetir
@@ -34,5 +33,27 @@ C 0x808C secundario de 0 a 3
 C 0x8101 DTA = 0x81A2
 C 0x8109 guarda el DISKVE de antes
 C 0x810D el suyo: 0x83A3 (que salta a b:8131)
+D 0x806D 0x806E relleno_806d Un cero entre el `jp 0x4010` y busca_ram: sin lectores
+D 0x80A6 0x80B7 mensaje_sin_ram El mensaje de sin_ram (0xC883), juego de letras del MSX japones: "ﾒｲﾝﾗﾑ 64K ひつようです" (hace falta RAM de 64 KB); 0xFF al final
+L 0x80BC error_carga (en 0xC899) Codigo sin llamar (nadie salta a 0xC899): el mensaje de 0xC8A8 y parado
+D 0x80CB 0x80E8 mensaje_error_carga El mensaje de error_carga (0xC8A8): "ﾌﾟﾛｸﾞﾗﾑﾃﾞｨｽｸをいれて ﾘｾｯﾄしてください" (mete el disco del programa y reinicia); nunca sale
+D 0x819A 0x81A2 firma_proteccion "HPR-0006": lo que la proteccion busca en el sector 0x0E (+0xF0) leido con error (0x817A)
+D 0x81A2 0x81A9 resto_81a2 `sub a / ld (0x83B1),a / ld c,0 / ret`: otra version del final de 0x8193, sin llamadas; y es el DTA (0x8101): al correr lo pisa el sector 0x0E
+D 0x81A9 0x81B1 resto_hpr Otro "HPR-000" cortado: sin lectores (tambien dentro del DTA)
+D 0x81B1 0x8200 resto_juego_8000 Lo que sigue es una copia de juego_8000 (0x81B1-0x81FF, byte a byte): restos en la cola del sector 1, sin lectores
+C 0x813A el sector leido (0x81A2): si sus 512 bytes suman 0x0A, a mirar la firma (0x817A)
+C 0x8146 si no, cada 0xE5 de 0xD000-0xFFFF: lo que hay alli tambien (proteccion_busca)
+C 0x814C un 0xE5?
+C 0x8153 los 0x3000 bytes
+C 0x8158 ninguno vale: error que no es el de la proteccion
+C 0x815C suman 0x0A los 512 bytes de alli?
+C 0x8163 si: fuera la vuelta de la busqueda y a mirar la firma
+C 0x8169 no: sigue buscando
+C 0x816C 512 bytes
+C 0x8170 suma
+C 0x817A la firma esta en +0xF0
+C 0x817E "HPR-0006" (0x819A), 8 bytes
+C 0x818B igual: 0x83A2 = 0xFF (la proteccion vale) y C = 0 (el BDOS sigue sin error)
+C 0x8193 no: 0x83A2 = 0 (a repetir) y C = 0
 # --- AUTO (tools/anota_disco.py) ---
 C 0x8026 0xFD9F H.TIMI

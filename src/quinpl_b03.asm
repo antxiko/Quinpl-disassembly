@@ -344,7 +344,7 @@ L_A1EC:
 	djnz L_A1EC		;a1ef
 	ld (iy+000h),0ech		;a1f1   ; +0x00 Y del sprite
 	ret			;a1f5
-enemigo_a_jefe:		; Copia el enemigo IY (32 bytes) al hueco del jefe de su numero (+0x0F) en 0xE7E0 y lo borra de aqui
+enemigo_a_jefe:		; Borra la ficha IY (32 bytes, sus dos sprites fuera) y copia esa ficha ya borrada al hueco de su numero (+0x0F) en 0xE7E0: quedan vacias las dos (el nombre viene de donde lo llaman: sale_de_pantalla y aturdido_fin)
 	ld a,(iy+00fh)		;a1f6   ; +0x0F numero
 	rrca			;a1f9
 	rrca			;a1fa
@@ -1428,7 +1428,7 @@ golpe_aturde:		; Se aturde con los tiros
 sale_de_pantalla:		; Fuera de la vista: el 6 se guarda entero en su hueco (b03:A1F6); los demas sueltan el hueco y vuelven a esperar (estado 0)
 	ld a,(iy+004h)		;aa2f   ; +0x04 tipo
 	cp 006h		;aa32
-	jp z,enemigo_a_jefe		;aa34   ; enemigo_a_jefe: Copia el enemigo IY
+	jp z,enemigo_a_jefe		;aa34   ; enemigo_a_jefe: Borra la ficha IY
 	call borra_hueco_jefe		;aa37   ; borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 	ld a,0ech		;aa3a
 	ld (iy+000h),a		;aa3c   ; +0x00 Y del sprite
@@ -2612,9 +2612,9 @@ aturdido_fin:		; Al cuarto paso: el 0 y el 6 vuelven a su hueco (b03:A1F6); los 
 	jr nz,marca_vida		;b341
 	ld a,(iy+01eh)		;b343   ; +0x1E tipo de antes
 	and a			;b346
-	jp z,enemigo_a_jefe		;b347   ; enemigo_a_jefe: Copia el enemigo IY
+	jp z,enemigo_a_jefe		;b347   ; enemigo_a_jefe: Borra la ficha IY
 	cp 006h		;b34a
-	jp z,enemigo_a_jefe		;b34c   ; enemigo_a_jefe: Copia el enemigo IY
+	jp z,enemigo_a_jefe		;b34c   ; enemigo_a_jefe: Borra la ficha IY
 	ld a,(0e013h)		;b34f   ; una marca (1 de 8) si es la primera vuelta, no es la fase 0x32 y hace mas de 10 segundos de la ultima (0xE244)
 	and a			;b352
 	jr nz,se_deshace		;b353

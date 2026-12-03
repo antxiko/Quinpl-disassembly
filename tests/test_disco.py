@@ -47,6 +47,12 @@ class TestDisco(unittest.TestCase):
         self.assertIn("call despacha_objeto", linea("partida", 0x8581))
         self.assertIn("ld hl,08599h", linea("partida", 0x8594))       # despacha_objeto es el de la tabla 0x8599
 
+    def test_sin_datos_sin_identificar(self):
+        # cada bloque de datos de los modulos del disco tiene nombre: lo que lee, de donde viene o que es un resto
+        import glob
+        for f in glob.glob(os.path.join(RAIZ, "src", "disco", "quinpl_*.asm")):
+            self.assertNotIn("DATOS sin identificar", open(f, encoding="utf-8").read(), f)
+
 
 if __name__ == "__main__":
     unittest.main()

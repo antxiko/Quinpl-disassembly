@@ -1,0 +1,3 @@
+# Trozos del motor del PSG que no se usan en el disco
+0xADBD   # B+1 = A (b14:7008)
+0xADCB   # R#6 = A

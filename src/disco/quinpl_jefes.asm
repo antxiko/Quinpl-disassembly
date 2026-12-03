@@ -59,8 +59,11 @@ L_8540:
 	jp (hl)			;8545
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8546..0x8584  (62 bytes)
-DATA_8546:
+; DATOS tabla_enemigos_jefes: La rutina de cada tipo de cosa en las fases de
+;   jefe (L_8538, 31 punteros): pieza_1b casi todas, pieza_18, pieza_1a y
+;   explosion_jefe (0x95D5) para 0x1D y 0x1E
+;   0x8546..0x8584  (62 bytes)
+DATA_tabla_enemigos_jefes:
 	defb 074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh	; 8546  t.t.t.t.t.t.t.t.
 	defb 074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh	; 8556  t.t.t.t.t.t.t.t.
 	defb 074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh,074h,08fh	; 8566  t.t.t.t.t.t.t.t.
@@ -103,8 +106,10 @@ L_85A7:
 	jp (hl)			;85ac
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x85ad..0x85bd  (16 bytes)
-DATA_85AD:
+; DATOS tabla_objetos_jefes: Los objetos en las fases de jefe (L_859F): los
+;   ocho a 0x86AF
+;   0x85ad..0x85bd  (16 bytes)
+DATA_tabla_objetos_jefes:
 	defb 0afh,086h,0afh,086h,0afh,086h,0afh,086h,0afh,086h,0afh,086h,0afh,086h,0afh,086h	; 85ad  ................
 
 ; ======================================================================
@@ -128,22 +133,81 @@ L_85C8:
 	jp (hl)			;85cd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x85ce..0x8644  (118 bytes)
-DATA_85CE:
+; DATOS tabla_jefes: La rutina de cada jefe (L_85BD, 8 punteros): jefe_a,
+;   jefe_b (0x8B9B), jefe_c (0x8D6F) y jefe_final (0x9211)
+;   0x85ce..0x85de  (16 bytes)
+DATA_tabla_jefes:
 	defb 0a2h,087h,0a2h,087h,09bh,08bh,0a2h,087h,0a2h,087h,06fh,08dh,011h,092h,011h,092h	; 85ce  ..........o.....
-	defb 0fdh,0e5h,0e1h,006h,010h,036h,000h,023h,010h,0fbh,0fdh,036h,000h,0ech,0c9h,0fdh	; 85de  .....6.#...6....
-	defb 07eh,00fh,00fh,00fh,00fh,047h,0e6h,0e0h,05fh,078h,0e6h,003h,057h,021h,0e0h,0dch	; 85ee  ~....G.._x..W!..
-	defb 019h,0e5h,0fdh,0e5h,0e1h,0e5h,006h,020h,036h,000h,023h,010h,0fbh,0fdh,036h,000h	; 85fe  ....... 6.#...6.
-	defb 0ech,0fdh,036h,010h,0ech,0e1h,0d1h,001h,020h,000h,0edh,0b0h,0c9h,0fdh,0e5h,0fdh	; 860e  ..6..... .......
-	defb 07eh,00fh,00fh,00fh,00fh,047h,0e6h,0e0h,05fh,078h,0e6h,003h,057h,021h,0e0h,0dch	; 861e  ~....G.._x..W!..
-	defb 019h,0e5h,0fdh,0e1h,006h,020h,036h,000h,023h,010h,0fbh,0fdh,036h,000h,0ech,0fdh	; 862e  ..... 6.#...6...
-	defb 036h,010h,0ech,0fdh,0e1h,0c9h	; 863e
 
 ; ======================================================================
-; CODIGO 0x8644..0x864f  (11 bytes)
+; CODIGO 0x85de..0x8a7c  (1182 bytes)
 ; ======================================================================
 
 
+huerfano_borra_ficha:		; Codigo sin llamar en jefes (ni call, ni jp, ni puntero): borra los 16 bytes de IY y pone +0 = 0xEC; es una rutina de la partida que se quedo en este modulo
+	push iy		;85de
+	pop hl			;85e0   ; HL = la ficha
+	ld b,010h		;85e1
+L_85E3:
+	ld (hl),000h		;85e3
+	inc hl			;85e5
+	djnz L_85E3		;85e6
+	ld (iy+000h),0ech		;85e8   ; sprite fuera (Y 0xEC)
+	ret			;85ec
+huerfano_borra_ficha_y_hueco:		; Codigo sin llamar en jefes: lo mismo que partida:8622 (borra la ficha IY y copia la ficha borrada a su hueco de 0xDCE0)
+	ld a,(iy+00fh)		;85ed   ; +0x0F numero: el hueco es 0xDCE0 + numero * 32
+	rrca			;85f0
+	rrca			;85f1
+	rrca			;85f2
+	ld b,a			;85f3
+	and 0e0h		;85f4
+	ld e,a			;85f6
+	ld a,b			;85f7
+	and 003h		;85f8
+	ld d,a			;85fa
+	ld hl,0dce0h		;85fb   ; los huecos de 0xDCE0
+	add hl,de			;85fe
+	push hl			;85ff
+	push iy		;8600
+	pop hl			;8602   ; HL = la ficha
+	push hl			;8603
+	ld b,020h		;8604
+L_8606:
+	ld (hl),000h		;8606   ; la ficha a cero
+	inc hl			;8608
+	djnz L_8606		;8609
+	ld (iy+000h),0ech		;860b   ; sprite fuera (Y 0xEC)
+	ld (iy+010h),0ech		;860f
+	pop hl			;8613   ; la ficha borrada al hueco (32 bytes)
+	pop de			;8614
+	ld bc,00020h		;8615
+	ldir		;8618
+	ret			;861a
+huerfano_borra_hueco:		; Codigo sin llamar en jefes: lo mismo que partida:8650 (borra el hueco del numero de IY en 0xDCE0)
+	push iy		;861b
+	ld a,(iy+00fh)		;861d   ; +0x0F numero
+	rrca			;8620
+	rrca			;8621
+	rrca			;8622
+	ld b,a			;8623
+	and 0e0h		;8624
+	ld e,a			;8626
+	ld a,b			;8627
+	and 003h		;8628
+	ld d,a			;862a
+	ld hl,0dce0h		;862b   ; los huecos de 0xDCE0
+	add hl,de			;862e
+	push hl			;862f
+	pop iy		;8630
+	ld b,020h		;8632
+L_8634:
+	ld (hl),000h		;8634   ; a cero (32 bytes)
+	inc hl			;8636
+	djnz L_8634		;8637
+	ld (iy+000h),0ech		;8639   ; sus dos sprites fuera (Y 0xEC)
+	ld (iy+010h),0ech		;863d
+	pop iy		;8641
+	ret			;8643
 L_8644:
 	push iy		;8644
 	pop hl			;8646   ; HL = la ficha
@@ -153,22 +217,72 @@ L_8649:
 	inc hl			;864b
 	djnz L_8649		;864c
 	ret			;864e
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x864f..0x86af  (96 bytes)
-DATA_864F:
-	defb 0fdh,07eh,008h,047h,03ah,07bh,0bch,0b8h,028h,002h,030h,007h,0c6h,018h,0b8h,038h	; 864f  .~.G:{..(.0....8
-	defb 002h,0a7h,0c9h,037h,0c9h,0fdh,07eh,008h,047h,03ah,07bh,0bch,04fh,0d6h,002h,030h	; 865f  ...7..~.G:{.O..0
-	defb 002h,03eh,000h,0b8h,028h,002h,030h,036h,079h,0c6h,01fh,018h,010h,0fdh,07eh,008h	; 866f  .>..(.06y.....~.
-	defb 047h,03ah,07bh,0bch,0c6h,002h,0b8h,028h,002h,030h,023h,0c6h,015h,0b8h,038h,01eh	; 867f  G:{....(.0#...8.
-	defb 0fdh,034h,005h,03ah,07bh,0bch,047h,0fdh,07eh,008h,090h,0e6h,01fh,007h,007h,007h	; 868f  .4.:{.G.~.......
-	defb 047h,03eh,0d0h,090h,047h,03ah,043h,0bch,080h,0fdh,077h,000h,0a7h,0c9h,037h,0c9h	; 869f  G>..G:C...w...7.
-
-; ======================================================================
-; CODIGO 0x86af..0x8a7c  (973 bytes)
-; ======================================================================
-
-
+huerfano_en_vista:		; Codigo sin llamar en jefes: la cosa IY esta en las 24 filas que se ven (0xBC7B)? Cy = 1 si no; como objeto_en_vista de la partida [b03:BB21]
+	ld a,(iy+008h)		;864f
+	ld b,a			;8652
+	ld a,(0bc7bh)		;8653   ; 0xBC7B scroll: fila de casillas de arriba
+	cp b			;8656
+	jr z,L_865B		;8657
+	jr nc,L_8662		;8659
+L_865B:
+	add a,018h		;865b
+	cp b			;865d
+	jr c,L_8662		;865e
+	and a			;8660   ; Cy = 0
+	ret			;8661
+L_8662:
+	scf			;8662   ; Cy = 1
+	ret			;8663
+huerfano_en_vista_2:		; Codigo sin llamar en jefes: como huerfano_en_vista, con 2 puntos de margen arriba
+	ld a,(iy+008h)		;8664
+	ld b,a			;8667
+	ld a,(0bc7bh)		;8668   ; 0xBC7B scroll: fila de casillas de arriba
+	ld c,a			;866b
+	sub 002h		;866c
+	jr nc,L_8672		;866e
+	ld a,000h		;8670
+L_8672:
+	cp b			;8672
+	jr z,L_8677		;8673
+	jr nc,L_86AD		;8675
+L_8677:
+	ld a,c			;8677
+	add a,01fh		;8678
+	jr L_868C		;867a
+huerfano_en_vista_3:		; Codigo sin llamar en jefes: otra variante (0x15 de margen)
+	ld a,(iy+008h)		;867c   ; la Y de la cosa (+0x08) contra la de la pantalla (0xBC7B) + 2
+	ld b,a			;867f
+	ld a,(0bc7bh)		;8680   ; 0xBC7B scroll: fila de casillas de arriba
+	add a,002h		;8683
+	cp b			;8685
+	jr z,L_868A		;8686
+	jr nc,L_86AD		;8688
+L_868A:
+	add a,015h		;868a   ; + 0x15: por debajo de lo que se ve, Cy = 1
+L_868C:
+	cp b			;868c
+	jr c,L_86AD		;868d
+	inc (iy+005h)		;868f
+	ld a,(0bc7bh)		;8692   ; 0xBC7B scroll: fila de casillas de arriba
+	ld b,a			;8695
+	ld a,(iy+008h)		;8696
+	sub b			;8699
+	and 01fh		;869a
+	rlca			;869c   ; x2
+	rlca			;869d   ; x4
+	rlca			;869e   ; x8
+	ld b,a			;869f
+	ld a,0d0h		;86a0
+	sub b			;86a2
+	ld b,a			;86a3
+	ld a,(0bc43h)		;86a4   ; 0xBC43 lineas de scroll dentro de la casilla
+	add a,b			;86a7
+	ld (iy+000h),a		;86a8
+	and a			;86ab   ; Cy = 0
+	ret			;86ac
+L_86AD:
+	scf			;86ad   ; Cy = 1
+	ret			;86ae
 L_86AF:
 	ld a,(iy+005h)		;86af   ; estado 0: la salida del jugador (como b03:BB81)
 	and a			;86b2
@@ -1903,60 +2017,366 @@ DATA_jefe_final_dibujos:
 	defb 080h,0b0h,0c8h,088h,0b8h,0d0h,090h,0c0h,0d8h,098h,0b0h,0c8h,0a0h,0b8h,0d0h,0a8h	; 95c3  ................
 	defb 0c0h,0d8h	; 95d3
 
+; ======================================================================
+; CODIGO 0x95d5..0x96d0  (251 bytes)
+; ======================================================================
+
+
+
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x95d5..0x9896  (705 bytes)
-DATA_95D5:
-	defb 0fdh,07eh,003h,0a7h,020h,051h,0fdh,034h,003h,0afh,006h,010h,0fdh,0e5h,0fdh,06eh	; 95d5  .~.. Q.4.......n
-	defb 00ah,0fdh,066h,00bh,0fdh,075h,00ah,0fdh,074h,00bh,0fdh,075h,00ch,0fdh,074h,00dh	; 95e5  ..f..u..t..u..t.
-	defb 0fdh,075h,00eh,0fdh,074h,00fh,0fdh,077h,007h,03ch,0fdh,077h,009h,03ch,0fdh,036h	; 95f5  .u..t..w.<.w.<.6
-	defb 003h,001h,0fdh,036h,006h,000h,0fdh,036h,008h,000h,0fdh,036h,002h,070h,011h,010h	; 9605  ...6...6...6.p..
-	defb 000h,0fdh,019h,010h,0cfh,0afh,032h,07ah,0bdh,021h,0a0h,0f8h,001h,000h,001h,03eh	; 9615  ......2z.!.....>
-	defb 00eh,0cdh,0ddh,05ch,0fdh,0e1h,0c9h,0fdh,0e5h,006h,010h,0c5h,0cdh,0b2h,096h,0fdh	; 9625  ...\............
-	defb 07eh,003h,0feh,014h,038h,005h,0cdh,0c3h,096h,018h,003h,0fdh,034h,003h,0fdh,034h	; 9635  ~...8.......4..4
-	defb 005h,0fdh,07eh,005h,0e6h,001h,020h,00eh,0fdh,07eh,00ah,0fdh,077h,000h,0fdh,07eh	; 9645  ..~... ..~..w..~
-	defb 00bh,0fdh,077h,001h,018h,013h,0fdh,07eh,003h,0feh,014h,038h,00ch,0fdh,07eh,00ch	; 9655  ..w....~...8..~.
-	defb 0fdh,077h,000h,0fdh,07eh,00dh,0fdh,077h,001h,0fdh,07eh,00ah,0feh,0b8h,030h,00fh	; 9665  .w..~..w..~...0.
-	defb 0feh,020h,038h,00bh,0fdh,07eh,00bh,0feh,008h,038h,004h,0feh,0e8h,038h,008h,03eh	; 9675  . 8..~...8...8.>
-	defb 0ech,0fdh,077h,00ah,0fdh,077h,00ch,011h,010h,000h,0fdh,019h,0c1h,010h,09ch,0fdh	; 9685  ..w..w..........
-	defb 0e1h,03eh,00bh,0cdh,0cbh,057h,03ah,07ah,0bdh,03ch,032h,07ah,0bdh,0feh,090h,0d8h	; 9695  .>...W:z.<2z....
-	defb 03eh,002h,032h,06ch,0bdh,03eh,001h,032h,039h,0bdh,0c3h,08ah,087h,021h,0d0h,096h	; 96a5  >.2l.>.29....!..
-	defb 0fdh,07eh,007h,087h,085h,030h,001h,024h,06fh,05eh,023h,056h,0ebh,0e9h,0fdh,0e5h	; 96b5  .~...0.$o^#V....
-	defb 011h,002h,000h,0fdh,019h,0cdh,0b2h,096h,0fdh,0e1h,0c9h,010h,097h,020h,097h,025h	; 96c5  ............. .%
-	defb 097h,02ah,097h,03ah,098h,066h,097h,061h,097h,05ch,097h,014h,097h,08ch,097h,091h	; 96d5  .*.:.f.a.\......
-	defb 097h,096h,097h,05ah,098h,0c6h,097h,0c1h,097h,0bch,097h,018h,097h,0eeh,097h,0f3h	; 96e5  ...Z............
-	defb 097h,0f8h,097h,06eh,098h,00bh,098h,006h,098h,001h,098h,01ch,097h,014h,098h,019h	; 96f5  ...n............
-	defb 098h,01eh,098h,082h,098h,031h,098h,02ch,098h,027h,098h,0fdh,035h,00ah,0c9h,0fdh	; 9705  .....1.,.'..5...
-	defb 034h,00bh,0c9h,0fdh,034h,00ah,0c9h,0fdh,035h,00bh,0c9h,021h,0b6h,098h,018h,008h	; 9715  4...4...5..!....
-	defb 021h,0deh,098h,018h,003h,021h,006h,099h,011h,001h,0ffh,0fdh,07eh,006h,0cdh,054h	; 9725  !....!......~..T
-	defb 087h,047h,0e6h,0f0h,028h,007h,0fdh,07eh,00ah,082h,0fdh,077h,00ah,078h,0e6h,00fh	; 9735  .G..(..~...w.x..
-	defb 028h,007h,0fdh,07eh,00bh,083h,0fdh,077h,00bh,0fdh,034h,006h,0fdh,07eh,006h,0feh	; 9745  (..~...w..4..~..
-	defb 028h,0d8h,0fdh,036h,006h,000h,0c9h,021h,0b6h,098h,018h,008h,021h,0deh,098h,018h	; 9755  (..6...!....!...
-	defb 003h,021h,006h,099h,011h,001h,0ffh,0fdh,07eh,006h,0cdh,054h,087h,047h,0e6h,00fh	; 9765  .!......~..T.G..
-	defb 028h,007h,0fdh,07eh,00ah,082h,0fdh,077h,00ah,078h,0e6h,0f0h,028h,0cbh,0fdh,07eh	; 9775  (..~...w.x..(..~
-	defb 00bh,083h,0fdh,077h,00bh,018h,0c2h,021h,0b6h,098h,018h,008h,021h,0deh,098h,018h	; 9785  ...w...!....!...
-	defb 003h,021h,006h,099h,011h,001h,001h,0fdh,07eh,006h,0cdh,054h,087h,047h,0e6h,0f0h	; 9795  .!......~..T.G..
-	defb 028h,007h,0fdh,07eh,00bh,082h,0fdh,077h,00bh,078h,0e6h,00fh,028h,09bh,0fdh,07eh	; 97a5  (..~...w.x..(..~
-	defb 00ah,083h,0fdh,077h,00ah,018h,092h,021h,0b6h,098h,018h,008h,021h,0deh,098h,018h	; 97b5  ...w...!....!...
-	defb 003h,021h,006h,099h,011h,001h,001h,0fdh,07eh,006h,0cdh,054h,087h,047h,0e6h,00fh	; 97c5  .!......~..T.G..
-	defb 028h,007h,0fdh,07eh,00bh,082h,0fdh,077h,00bh,078h,0e6h,0f0h,0cah,04eh,097h,0fdh	; 97d5  (..~...w.x...N..
-	defb 07eh,00ah,083h,0fdh,077h,00ah,0c3h,04eh,097h,021h,0b6h,098h,018h,008h,021h,0deh	; 97e5  ~...w..N.!....!.
-	defb 098h,018h,003h,021h,006h,099h,011h,0ffh,001h,0c3h,030h,097h,021h,0b6h,098h,018h	; 97f5  ...!......0.!...
-	defb 008h,021h,0deh,098h,018h,003h,021h,006h,099h,011h,0ffh,001h,0c3h,06ch,097h,021h	; 9805  .!....!......l.!
-	defb 0b6h,098h,018h,008h,021h,0deh,098h,018h,003h,021h,006h,099h,011h,0ffh,0ffh,0c3h	; 9815  ....!....!......
-	defb 09ch,097h,021h,0b6h,098h,018h,008h,021h,0deh,098h,018h,003h,021h,006h,099h,011h	; 9825  ..!....!....!...
-	defb 0ffh,0ffh,0c3h,0cch,097h,021h,02eh,099h,0fdh,07eh,006h,0cdh,054h,087h,0a7h,028h	; 9835  .....!...~..T..(
-	defb 006h,0fdh,035h,00ah,0fdh,034h,00bh,0fdh,034h,006h,0fdh,07eh,006h,0feh,00ah,0d8h	; 9845  ..5..4..4..~....
-	defb 0afh,0fdh,077h,006h,0c9h,021h,02eh,099h,0fdh,07eh,006h,0cdh,054h,087h,0a7h,028h	; 9855  ..w..!...~..T..(
-	defb 0e6h,0fdh,034h,00ah,0fdh,034h,00bh,018h,0deh,021h,02eh,099h,0fdh,07eh,006h,0cdh	; 9865  ..4..4...!...~..
-	defb 054h,087h,0a7h,028h,0d2h,0fdh,034h,00ah,0fdh,035h,00bh,018h,0cah,021h,02eh,099h	; 9875  T..(..4..5...!..
-	defb 0fdh,07eh,006h,0cdh,054h,087h,0a7h,028h,0beh,0fdh,035h,00ah,0fdh,035h,00bh,018h	; 9885  .~..T..(..5..5..
-	defb 0b6h	; 9895
+; ===== La explosion del jefe =====
+; ----------------------------------------------------------------------
+explosion_jefe:		; Cosa 0x1E (y 0x1D) en las fases de jefe: 16 trozos desde el centro del jefe vencido; no corre en la cobertura [b15:7F5A, la rutina cambia en el disco: pone +3 = 1 antes]
+	ld a,(iy+003h)		;95d5   ; +0x03 trozo (paso)
+	and a			;95d8
+	jr nz,explosion_mueve		;95d9
+	inc (iy+003h)		;95db
+	xor a			;95de
+	ld b,010h		;95df
+	push iy		;95e1
+	ld l,(iy+00ah)		;95e3   ; +0x0A Y
+	ld h,(iy+00bh)		;95e6   ; +0x0B X
+explosion_trozo:		; Cada trozo en el sitio del jefe [b15:7F6A]
+	ld (iy+00ah),l		;95e9   ; +0x0A Y
+	ld (iy+00bh),h		;95ec   ; +0x0B X
+	ld (iy+00ch),l		;95ef   ; +0x0C paso del dibujo
+	ld (iy+00dh),h		;95f2   ; +0x0D paso
+	ld (iy+00eh),l		;95f5   ; +0x0E paso de la curva
+	ld (iy+00fh),h		;95f8   ; +0x0F golpes
+	ld (iy+007h),a		;95fb   ; +0x07 direccion (0 der, 0xFF izq)
+	inc a			;95fe
+	ld (iy+009h),a		;95ff   ; +0x09 recarga
+	inc a			;9602
+	ld (iy+003h),001h		;9603   ; +0x03 trozo (paso)
+	ld (iy+006h),000h		;9607   ; +0x06 cuadros
+	ld (iy+008h),000h		;960b   ; +0x08 cuenta
+	ld (iy+002h),070h		;960f   ; +0x02 dibujo
+	ld de,00010h		;9613   ; fichas de 16 bytes
+	add iy,de		;9616   ; la siguiente
+	djnz explosion_trozo		;9618
+	xor a			;961a
+	ld (0bd7ah),a		;961b
+	ld hl,0f8a0h		;961e
+	ld bc,00100h		;9621
+	ld a,00eh		;9624
+	call 05cddh		;9626   ; rellena_vram: DE bytes de la VRAM HL con A
+	pop iy		;9629
+	ret			;962b
+explosion_mueve:		; Los 16 trozos se mueven (0x96B2) y parpadean [b15:7FAD, la rutina cambia en el disco]
+	push iy		;962c
+	ld b,010h		;962e
+L_9630:
+	push bc			;9630
+	call mueve_por_tabla		;9631   ; b02 mueve_por_tabla: Mueve la pieza IY segun su modo
+	ld a,(iy+003h)		;9634
+	cp 014h		;9637
+	jr c,L_9640		;9639
+	call mueve_por_tabla_2		;963b
+	jr L_9643		;963e
+L_9640:
+	inc (iy+003h)		;9640
+L_9643:
+	inc (iy+005h)		;9643   ; cuenta los cuadros (+0x05): uno si y uno no
+	ld a,(iy+005h)		;9646
+	and 001h		;9649
+	jr nz,L_965B		;964b
+	ld a,(iy+00ah)		;964d   ; cuadro par: el sprite en la Y, X del trozo (+0x0A, +0x0B)
+	ld (iy+000h),a		;9650
+	ld a,(iy+00bh)		;9653
+	ld (iy+001h),a		;9656
+	jr L_966E		;9659
+L_965B:
+	ld a,(iy+003h)		;965b   ; cuadro impar, desde el paso 0x14 (+0x03): el sprite en la segunda posicion (+0x0C, +0x0D)
+	cp 014h		;965e
+	jr c,L_966E		;9660
+	ld a,(iy+00ch)		;9662
+	ld (iy+000h),a		;9665
+	ld a,(iy+00dh)		;9668
+	ld (iy+001h),a		;966b
+L_966E:
+	ld a,(iy+00ah)		;966e   ; +0x0A Y
+	cp 0b8h		;9671
+	jr nc,explosion_trozo_fuera		;9673
+	cp 020h		;9675
+	jr c,explosion_trozo_fuera		;9677
+	ld a,(iy+00bh)		;9679   ; +0x0B X
+	cp 008h		;967c
+	jr c,explosion_trozo_fuera		;967e
+	cp 0e8h		;9680
+	jr c,L_968C		;9682
+explosion_trozo_fuera:		; Fuera (Y 0xEC); sigue en 0x8000 (la instruccion de 7FFE esta partida) [b15:7FF6, la rutina cambia en el disco]
+	ld a,0ech		;9684
+	ld (iy+00ah),a		;9686   ; +0x0A Y
+	ld (iy+00ch),a		;9689
+L_968C:
+	ld de,00010h		;968c   ; fichas de 16 bytes
+	add iy,de		;968f   ; la siguiente
+	pop bc			;9691
+	djnz L_9630		;9692
+	pop iy		;9694
+	ld a,00bh		;9696
+	call 057cbh		;9698   ; pide_musica: Musica A (juego)
+	ld a,(0bd7ah)		;969b   ; 0xBD7A cuenta cuadros; a los 0x90, fase superada (0xBD6C = 2), fundido y 0x878A
+	inc a			;969e
+	ld (0bd7ah),a		;969f
+	cp 090h		;96a2
+	ret c			;96a4
+	ld a,002h		;96a5
+	ld (0bd6ch),a		;96a7   ; 0xBD6C fase superada
+	ld a,001h		;96aa
+	ld (0bd39h),a		;96ac   ; 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+	jp cosas_a_cero		;96af   ; b15 cosas_a_cero: Las 16 cosas de 0xDCA0 a cero y sus sprites fuera
+mueve_por_tabla:		; Mueve la pieza IY segun su modo (+7): rutina de 0x96D0 [b02:801E, la rutina cambia en el disco]
+	ld hl,096d0h		;96b2
+	ld a,(iy+007h)		;96b5   ; +0x07 direccion (0 der, 0xFF izq)
+	add a,a			;96b8   ; x2: palabras
+	add a,l			;96b9   ; HL + A
+	jr nc,L_96BD		;96ba
+	inc h			;96bc
+L_96BD:
+	ld l,a			;96bd   ; la palabra del modo en la tabla de 0x96D0
+	ld e,(hl)			;96be
+	inc hl			;96bf
+	ld d,(hl)			;96c0
+	ex de,hl			;96c1
+	jp (hl)			;96c2   ; a la rutina del modo
+mueve_por_tabla_2:		; Lo mismo con IY + 2 [b02:8029, la rutina cambia en el disco]
+	push iy		;96c3
+	ld de,00002h		;96c5
+	add iy,de		;96c8
+	call mueve_por_tabla		;96ca   ; mueve_por_tabla: Mueve la pieza IY segun su modo
+	pop iy		;96cd
+	ret			;96cf
+
+; ----------------------------------------------------------------------
+; DATOS explosion_modos: Los 32 modos de movimiento de los trozos de la
+;   explosion (+7 de la ficha): punteros a sus rutinas (0x9710-0x9882), el `jp
+;   (hl)` de 0x96C2
+;   0x96d0..0x9710  (64 bytes)
+DATA_explosion_modos:
+	defb 010h,097h,020h,097h,025h,097h,02ah,097h,03ah,098h,066h,097h,061h,097h,05ch,097h	; 96d0  .. .%.*.:.f.a.\.
+	defb 014h,097h,08ch,097h,091h,097h,096h,097h,05ah,098h,0c6h,097h,0c1h,097h,0bch,097h	; 96e0  ........Z.......
+	defb 018h,097h,0eeh,097h,0f3h,097h,0f8h,097h,06eh,098h,00bh,098h,006h,098h,001h,098h	; 96f0  ........n.......
+	defb 01ch,097h,014h,098h,019h,098h,01eh,098h,082h,098h,031h,098h,02ch,098h,027h,098h	; 9700  ..........1.,.'.
 
 ; ======================================================================
-; CODIGO 0x9896..0x98b6  (32 bytes)
+; CODIGO 0x9710..0x98b6  (422 bytes)
 ; ======================================================================
 
 
+L_9710:
+	dec (iy+00ah)		;9710
+	ret			;9713
+L_9714:
+	inc (iy+00bh)		;9714
+	ret			;9717
+L_9718:
+	inc (iy+00ah)		;9718
+	ret			;971b
+L_971C:
+	dec (iy+00bh)		;971c
+	ret			;971f
+curva_a:		; Movimiento por la curva de 0x98B6 (40 pasos): nibble alto Y - 1, bajo X + 1 [b02:809A, la rutina cambia en el disco]
+	ld hl,098b6h		;9720
+	jr L_972D		;9723
+curva_b:		; La curva de 0x98DE [b02:809F, la rutina cambia en el disco]
+	ld hl,098deh		;9725
+	jr L_972D		;9728
+curva_c:		; La curva de 0x9906 [b02:80A4, la rutina cambia en el disco]
+	ld hl,09906h		;972a
+L_972D:
+	ld de,0ff01h		;972d
+curva_paso_jefe:		; Un paso de la curva (+6): nibble alto = Y + D, nibble bajo = X + E [b02:80AA, la rutina cambia en el disco]
+	ld a,(iy+006h)		;9730   ; +0x06 cuadros
+	call L_8754		;9733   ; tabla_byte: A =
+	ld b,a			;9736
+	and 0f0h		;9737
+	jr z,L_9742		;9739
+	ld a,(iy+00ah)		;973b
+	add a,d			;973e
+	ld (iy+00ah),a		;973f
+L_9742:
+	ld a,b			;9742   ; nibble bajo del paso: 0 = siguiente
+	and 00fh		;9743
+	jr z,curva_siguiente		;9745
+	ld a,(iy+00bh)		;9747   ; X + E
+	add a,e			;974a
+	ld (iy+00bh),a		;974b
+curva_siguiente:		; Paso siguiente, de 0 a 39 [b02:80C0]
+	inc (iy+006h)		;974e   ; +0x06 cuadros
+	ld a,(iy+006h)		;9751   ; +0x06 cuadros
+	cp 028h		;9754
+	ret c			;9756
+	ld (iy+006h),000h		;9757   ; +0x06 cuadros
+	ret			;975b
+curva_a_2:		; Las mismas curvas con los nibbles al reves [b02:80CE]
+	ld hl,098b6h		;975c
+	jr L_9769		;975f
+curva_b_2:		; 0x98DE [b02:80D3, la rutina cambia en el disco]
+	ld hl,098deh		;9761
+	jr L_9769		;9764
+curva_c_2:		; 0x9906 [b02:80D8, la rutina cambia en el disco]
+	ld hl,09906h		;9766
+L_9769:
+	ld de,0ff01h		;9769
+curva_paso_2:		; Nibble bajo en Y, alto en X [b02:80DE, la rutina cambia en el disco]
+	ld a,(iy+006h)		;976c   ; +0x06 cuadros
+	call L_8754		;976f   ; tabla_byte: A =
+	ld b,a			;9772
+	and 00fh		;9773
+	jr z,L_977E		;9775
+	ld a,(iy+00ah)		;9777
+	add a,d			;977a
+	ld (iy+00ah),a		;977b
+L_977E:
+	ld a,b			;977e   ; nibble alto del paso: 0 = siguiente
+	and 0f0h		;977f
+	jr z,curva_siguiente		;9781
+	ld a,(iy+00bh)		;9783   ; X + E
+	add a,e			;9786
+	ld (iy+00bh),a		;9787
+	jr curva_siguiente		;978a
+curva_a_3:		; Y + 1 y X + 1 [b02:80F3, la rutina cambia en el disco]
+	ld hl,098b6h		;978c
+	jr L_9799		;978f
+curva_b_3:		; 0x98DE [b02:80F8, la rutina cambia en el disco]
+	ld hl,098deh		;9791
+	jr L_9799		;9794
+curva_c_3:		; 0x9906 [b02:80FD, la rutina cambia en el disco]
+	ld hl,09906h		;9796
+L_9799:
+	ld de,00101h		;9799
+L_979C:
+	ld a,(iy+006h)		;979c   ; +0x06 cuadros
+	call L_8754		;979f   ; tabla_byte: A =
+	ld b,a			;97a2
+	and 0f0h		;97a3
+	jr z,L_97AE		;97a5
+	ld a,(iy+00bh)		;97a7
+	add a,d			;97aa
+	ld (iy+00bh),a		;97ab
+L_97AE:
+	ld a,b			;97ae   ; nibble bajo del paso: 0 = siguiente
+	and 00fh		;97af
+	jr z,curva_siguiente		;97b1
+	ld a,(iy+00ah)		;97b3   ; Y + E
+	add a,e			;97b6
+	ld (iy+00ah),a		;97b7
+	jr curva_siguiente		;97ba
+curva_a_4:		; Al reves, Y + 1 y X + 1 [b02:811B, la rutina cambia en el disco]
+	ld hl,098b6h		;97bc
+	jr L_97C9		;97bf
+curva_b_4:		; 0x98DE [b02:8120, la rutina cambia en el disco]
+	ld hl,098deh		;97c1
+	jr L_97C9		;97c4
+curva_c_4:		; 0x9906 [b02:8125, la rutina cambia en el disco]
+	ld hl,09906h		;97c6
+L_97C9:
+	ld de,00101h		;97c9
+L_97CC:
+	ld a,(iy+006h)		;97cc   ; +0x06 cuadros
+	call L_8754		;97cf   ; tabla_byte: A =
+	ld b,a			;97d2
+	and 00fh		;97d3
+	jr z,L_97DE		;97d5
+	ld a,(iy+00bh)		;97d7
+	add a,d			;97da
+	ld (iy+00bh),a		;97db
+L_97DE:
+	ld a,b			;97de   ; nibble alto del paso: 0 = siguiente
+	and 0f0h		;97df
+	jp z,curva_siguiente		;97e1
+	ld a,(iy+00ah)		;97e4   ; Y + E
+	add a,e			;97e7
+	ld (iy+00ah),a		;97e8
+	jp curva_siguiente		;97eb
+curva_a_5:		; Y + 1 y X - 1 [b02:8141, la rutina cambia en el disco]
+	ld hl,098b6h		;97ee
+	jr L_97FB		;97f1
+curva_b_5:		; 0x98DE [b02:8146, la rutina cambia en el disco]
+	ld hl,098deh		;97f3
+	jr L_97FB		;97f6
+curva_c_5:		; 0x9906 [b02:814B, la rutina cambia en el disco]
+	ld hl,09906h		;97f8
+L_97FB:
+	ld de,001ffh		;97fb
+	jp curva_paso_jefe		;97fe   ; curva_paso_jefe: Un paso de la curva
+curva_a_6:		; Al reves, Y + 1 y X - 1 [b02:8154, la rutina cambia en el disco]
+	ld hl,098b6h		;9801
+	jr L_980E		;9804
+curva_b_6:		; 0x98DE [b02:8159, la rutina cambia en el disco]
+	ld hl,098deh		;9806
+	jr L_980E		;9809
+curva_c_6:		; 0x9906 [b02:815E, la rutina cambia en el disco]
+	ld hl,09906h		;980b
+L_980E:
+	ld de,001ffh		;980e
+	jp curva_paso_2		;9811   ; curva_paso_2: Nibble bajo en Y, alto en X
+curva_a_7:		; Al reves, Y - 1 y X - 1 (0x98B6) [b02:8167, la rutina cambia en el disco]
+	ld hl,098b6h		;9814
+	jr L_9821		;9817
+curva_b_7:		; 0x98DE [b02:816C]
+	ld hl,098deh		;9819
+	jr L_9821		;981c
+curva_c_7:		; 0x9906 [b02:8171]
+	ld hl,09906h		;981e
+L_9821:
+	ld de,0ffffh		;9821
+	jp L_979C		;9824
+curva_c_8:		; Y - 1 y X - 1, 0x9906 [b02:817A]
+	ld hl,098b6h		;9827
+	jr L_9834		;982a
+curva_b_8:		; 0x98DE [b02:817F, la rutina cambia en el disco]
+	ld hl,098deh		;982c
+	jr L_9834		;982f
+curva_a_8:		; 0x98B6 [b02:8184, la rutina cambia en el disco]
+	ld hl,09906h		;9831
+L_9834:
+	ld de,0ffffh		;9834
+	jp L_97CC		;9837
+paso_corto:		; El paso +6 de la curva corta de 0x992E (10 pasos): Z si no se mueve en este paso [b02:818D, la rutina cambia en el disco]
+	ld hl,0992eh		;983a
+	ld a,(iy+006h)		;983d   ; +0x06 cuadros
+	call L_8754		;9840   ; tabla_byte: A =
+	and a			;9843   ; Cy = 0
+	jr z,paso_corto_siguiente		;9844
+	dec (iy+00ah)		;9846   ; +0x0A Y
+	inc (iy+00bh)		;9849   ; +0x0B X
+paso_corto_siguiente:		; Paso siguiente, de 0 a 9 [b02:81A3, la rutina cambia en el disco]
+	inc (iy+006h)		;984c   ; +0x06 cuadros
+	ld a,(iy+006h)		;984f   ; +0x06 cuadros
+	cp 00ah		;9852
+	ret c			;9854
+	xor a			;9855
+	ld (iy+006h),a		;9856   ; +0x06 cuadros
+	ret			;9859
+L_985A:
+	ld hl,0992eh		;985a   ; la tabla de pasos cortos (0x992E) segun +0x06
+	ld a,(iy+006h)		;985d
+	call L_8754		;9860
+	and a			;9863
+	jr z,paso_corto_siguiente		;9864
+	inc (iy+00ah)		;9866   ; Y + 1 y X + 1
+	inc (iy+00bh)		;9869
+	jr paso_corto_siguiente		;986c
+L_986E:
+	ld hl,0992eh		;986e   ; la misma tabla
+	ld a,(iy+006h)		;9871
+	call L_8754		;9874
+	and a			;9877
+	jr z,paso_corto_siguiente		;9878
+	inc (iy+00ah)		;987a   ; Y + 1 y X - 1
+	dec (iy+00bh)		;987d
+	jr paso_corto_siguiente		;9880
+L_9882:
+	ld hl,0992eh		;9882   ; la misma tabla
+	ld a,(iy+006h)		;9885
+	call L_8754		;9888
+	and a			;988b
+	jr z,paso_corto_siguiente		;988c
+	dec (iy+00ah)		;988e   ; Y - 1 y X - 1
+	dec (iy+00bh)		;9891
+	jr paso_corto_siguiente		;9894
 parpadeo_jefe:		; Cada 8 cuadros cambia entre los dibujos de 0x9ADC y 0x9AE3 en la casilla 0x014F [b02:81D8, la rutina cambia en el disco]
 	ld a,(0bd93h)		;9896   ; cada 8 cuadros (como b02:81D8)
 	cp 008h		;9899
@@ -1994,8 +2414,11 @@ DATA_curva_corta:
 	defb 001h,000h,001h,001h,001h,000h,001h,001h,000h,001h	; 992e  ..........
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9938..0x9e2e  (1270 bytes)
-DATA_9938:
+; DATOS textos_jefe: Los textos del jefe final (letras del juego, 0xFF salta
+;   de linea), con la errata de クインフ。ル (0x99D4); los escriben jefe_final_4 a
+;   jefe_final_texto_5 [b02:827A]
+;   0x9938..0x9a85  (333 bytes)
+DATA_textos_jefe:
 	defb 054h,045h,054h,045h,010h,063h,068h,054h,0ffh,04ch,078h,041h,05bh,078h,06dh,010h	; 9938  TETE.chT.LxA[xm.
 	defb 045h,06dh,04fh,06dh,04fh,078h,076h,04fh,065h,042h,04bh,078h,073h,054h,0ffh,052h	; 9948  EmOmOxvOeBKxsT.R
 	defb 078h,059h,010h,053h,078h,040h,06ch,010h,045h,047h,04bh,052h,04bh,05eh,076h,04fh	; 9958  xY.Sx@l.EGKRK^vO
@@ -2016,79 +2439,94 @@ DATA_9938:
 	defb 062h,076h,053h,010h,065h,041h,049h,055h,010h,054h,068h,06dh,04fh,078h,065h,0ffh	; 9a48  bvS.eAIU.ThmOxe.
 	defb 0ffh,040h,05eh,067h,010h,065h,047h,045h,078h,010h,05bh,045h,041h,058h,059h,010h	; 9a58  .@^g.eGEx.[EAXY.
 	defb 065h,047h,054h,041h,065h,0ffh,0ffh,010h,010h,010h,010h,010h,010h,010h,010h,010h	; 9a68  eGTAe...........
-	defb 010h,010h,010h,010h,010h,010h,010h,010h,010h,010h,010h,010h,0ffh,0c0h,007h,008h	; 9a78  ................
-	defb 000h,000h,000h,0c1h,0c2h,000h,000h,000h,000h,000h,0c4h,0c5h,0c6h,0c7h,000h,000h	; 9a88  ................
-	defb 000h,0e3h,0c8h,0c0h,0c3h,0cbh,0e0h,000h,000h,0e7h,0cch,0cdh,0ceh,0cfh,0e4h,000h	; 9a98  ................
-	defb 000h,0ebh,0d0h,0d1h,0d2h,0d3h,0e8h,000h,0eeh,0efh,0d4h,0d5h,0d6h,0d7h,0ech,0edh	; 9aa8  ................
-	defb 0dch,0ddh,0d8h,0d9h,0dah,0dbh,0deh,0dfh,0c0h,002h,002h,0f0h,0f1h,0f4h,0f5h,0c0h	; 9ab8  ................
-	defb 002h,002h,0f2h,0f3h,0f6h,0f7h,0c0h,002h,002h,0f8h,0f9h,0fch,0fdh,0c0h,002h,002h	; 9ac8  ................
-	defb 0fah,0fbh,0feh,0ffh,0c0h,001h,002h,0e1h,0e2h,0e5h,0e6h,0c0h,002h,002h,0cdh,0ceh	; 9ad8  ................
-	defb 0d1h,0d2h,0c0h,001h,002h,0c9h,0cah,0c0h,002h,002h,0d0h,0d1h,0d4h,0d5h,0f6h,0ddh	; 9ae8  ................
-	defb 0e1h,037h,0c9h,0ddh,036h,004h,017h,0fdh,07eh,00ah,0ddh,077h,00ah,0fdh,07eh,00bh	; 9af8  .7..6...~..w..~.
-	defb 0ddh,077h,00bh,0fdh,07eh,00ch,0ddh,077h,00ch,0fdh,07eh,00dh,0ddh,077h,00dh,0ddh	; 9b08  .w..~..w..~..w..
-	defb 036h,002h,070h,0fdh,07eh,007h,0feh,0ffh,028h,005h,0ddh,077h,007h,018h,004h,0ddh	; 9b18  6.p.~...(..w....
-	defb 036h,007h,001h,0ddh,0e1h,0a7h,0c9h,0fdh,07eh,005h,0a7h,020h,010h,0fdh,034h,005h	; 9b28  6.......~.. ..4.
-	defb 0fdh,036h,006h,000h,0fdh,036h,009h,000h,03eh,007h,0cdh,097h,099h,0fdh,07eh,007h	; 9b38  .6...6..>.....~.
-	defb 0a7h,020h,005h,0fdh,035h,00bh,018h,04ah,0feh,001h,020h,005h,0fdh,034h,00bh,018h	; 9b48  . ..5..J.. ..4..
-	defb 041h,0feh,002h,020h,020h,0cdh,076h,08eh,046h,0fdh,07eh,00ah,090h,0fdh,077h,00ah	; 9b58  A..  .v.F.~...w.
-	defb 0fdh,07eh,00dh,090h,038h,005h,0fdh,077h,00dh,018h,008h,0e6h,007h,0fdh,077h,00dh	; 9b68  .~..8..w......w.
-	defb 0fdh,034h,00ch,018h,01dh,0cdh,076h,08eh,07eh,0fdh,086h,00ah,0fdh,077h,00ah,07eh	; 9b78  .4....v.~....w.~
-	defb 0fdh,086h,00dh,0fdh,077h,00dh,0feh,008h,038h,008h,0e6h,007h,0fdh,077h,00dh,0fdh	; 9b88  ....w...8....w..
-	defb 035h,00ch,0fdh,07eh,00bh,0feh,0f8h,0d2h,013h,086h,001h,008h,008h,0cdh,054h,08fh	; 9b98  5..~..........T.
-	defb 0d2h,013h,086h,0cdh,016h,08fh,0dah,013h,086h,0fdh,07eh,00ah,0fdh,077h,000h,0fdh	; 9ba8  ..........~..w..
-	defb 07eh,00bh,0fdh,077h,001h,0cdh,0c1h,09bh,0c9h,0ddh,0e5h,0ddh,021h,000h,0dch,0cdh	; 9bb8  ~..w........!...
-	defb 0dah,09bh,03ah,009h,0bch,0a7h,028h,007h,0ddh,021h,020h,0dch,0cdh,0dah,09bh,0ddh	; 9bc8  ..:...(..! .....
-	defb 0e1h,0c9h,0ddh,07eh,000h,0fdh,046h,00ah,090h,0feh,0f8h,030h,004h,0feh,008h,030h	; 9bd8  ...~..F....0...0
-	defb 01ah,0ddh,07eh,001h,0fdh,046h,00bh,090h,0feh,0f8h,030h,004h,0feh,008h,030h,00bh	; 9be8  ..~..F....0...0.
-	defb 03eh,001h,032h,06bh,0bdh,03eh,001h,0cdh,0b4h,057h,0c9h,0c9h,0c9h,0ddh,0e5h,0ddh	; 9bf8  >.2k.>...W......
-	defb 021h,000h,0dch,0cdh,024h,09ch,0cdh,043h,09ah,03ah,009h,0bch,0a7h,028h,00ah,0ddh	; 9c08  !...$..C.:...(..
-	defb 021h,020h,0dch,0cdh,024h,09ch,0cdh,043h,09ah,0ddh,0e1h,0c9h,0fdh,07eh,004h,0feh	; 9c18  ! ..$..C.....~..
-	defb 010h,028h,00ah,0feh,012h,028h,006h,0feh,013h,028h,002h,018h,005h,011h,00ch,0f4h	; 9c28  .(...(...(......
-	defb 018h,003h,011h,008h,0f8h,0ddh,07eh,000h,0fdh,046h,00ah,090h,0bah,030h,003h,0bbh	; 9c38  ......~..F...0..
-	defb 030h,018h,0ddh,07eh,001h,0fdh,046h,00bh,090h,0bah,030h,003h,0bbh,030h,00bh,03eh	; 9c48  0..~..F...0..0.>
-	defb 001h,032h,06bh,0bdh,03eh,001h,0cdh,0b4h,057h,0c9h,0c9h,0ddh,0e5h,011h,010h,000h	; 9c58  .2k.>...W.......
-	defb 006h,006h,0ddh,021h,040h,0dch,0d5h,0c5h,0cdh,0a5h,09ch,0c1h,0d1h,038h,007h,0ddh	; 9c68  ...!@........8..
-	defb 019h,010h,0f3h,0ddh,0e1h,0c9h,0fdh,07eh,004h,0feh,016h,028h,003h,0fdh,077h,01eh	; 9c78  .......~...(..w.
-	defb 0fdh,036h,004h,011h,0fdh,036h,005h,000h,0ddh,036h,004h,000h,0ddh,036h,000h,0ech	; 9c88  .6...6...6...6..
-	defb 03eh,005h,0cdh,0b4h,057h,03eh,050h,0cdh,018h,05bh,0ddh,0e1h,0c9h,0ddh,07eh,004h	; 9c98  >...W>P..[....~.
-	defb 0a7h,028h,02ch,0ddh,07eh,005h,0feh,001h,020h,025h,0ddh,07eh,007h,0feh,002h,0ddh	; 9ca8  .(,.~... %.~....
-	defb 07eh,00ah,0fdh,046h,00ah,090h,0feh,0f8h,030h,004h,0feh,008h,030h,011h,0ddh,07eh	; 9cb8  ~..F....0...0..~
-	defb 00bh,0fdh,046h,00bh,090h,0feh,0f8h,030h,004h,0feh,008h,030h,002h,037h,0c9h,0a7h	; 9cc8  ..F....0...0.7..
-	defb 0c9h,0fdh,07eh,005h,0a7h,0c2h,060h,09dh,0fdh,034h,005h,0fdh,036h,00fh,000h,03ah	; 9cd8  ..~...`..4..6..:
-	defb 019h,0bch,0a7h,020h,024h,03ah,013h,0bch,0a7h,0fdh,07eh,004h,028h,007h,0feh,001h	; 9ce8  ... $:....~.(...
-	defb 0cah,079h,086h,018h,005h,0feh,00fh,0cah,079h,086h,03ah,010h,0bch,03ch,03ch,0d6h	; 9cf8  .y......y.:..<<.
-	defb 00ah,038h,006h,020h,0fah,0fdh,036h,00fh,0ffh,0cdh,06ah,0a0h,0fdh,07eh,004h,0feh	; 9d08  .8. ..6...j..~..
-	defb 00fh,028h,042h,0fdh,06eh,006h,0fdh,066h,007h,0fdh,07eh,00fh,0a7h,020h,005h,011h	; 9d18  .(B.n..f..~.. ..
-	defb 02eh,09eh,018h,007h,011h,0c0h,0ffh,019h,011h,043h,09eh,0cdh,007h,09eh,0cdh,067h	; 9d28  .........C.....g
-	defb 09fh,0d8h,0fdh,06eh,00ah,0fdh,066h,00bh,0fdh,07eh,00fh,0a7h,020h,005h,011h,02eh	; 9d38  ...n..f..~.. ...
-	defb 09eh,018h,00bh,011h,0c0h,0ffh,019h,07ch,0e6h,003h,067h,011h,043h,09eh,0afh,032h	; 9d48  .......|..g.C..2
-	defb 07ch,0bdh,0cdh,003h,071h,0fdh,07eh,005h,0feh,001h,020h,012h,0cdh,07fh,09fh,0d8h	; 9d58  |...q.~... .....
-	defb 0fdh,07eh,004h,0feh,001h,028h,007h,0feh,00fh,028h,003h,0c3h,096h,0a0h,0fdh,07eh	; 9d68  .~...(...(.....~
-	defb 004h,0feh,001h,028h,005h,0feh,00fh,0c2h,0c9h,0a0h,0fdh,06eh,006h,0fdh,066h,007h	; 9d78  ...(.......n..f.
-	defb 0fdh,07eh,00fh,0a7h,0cah,04eh,09eh,011h,0c0h,0ffh,019h,011h,038h,09eh,07eh,0feh	; 9d88  .~...N......8.~.
-	defb 050h,030h,031h,01ah,0beh,020h,00fh,013h,023h,01ah,0beh,020h,009h,013h,001h,01fh	; 9d98  P01.. ..#.. ....
-	defb 000h,009h,01ah,0beh,028h,01eh,011h,035h,09eh,0cdh,007h,09eh,0fdh,06eh,00ah,0fdh	; 9da8  ....(..5.....n..
-	defb 066h,00bh,011h,0c0h,0ffh,019h,07ch,0e6h,003h,067h,011h,035h,09eh,0afh,032h,07ch	; 9db8  f.....|..g.5..2|
-	defb 0bdh,0cdh,003h,071h,0fdh,06eh,006h,0fdh,066h,007h,011h,03fh,09eh,07eh,0feh,050h	; 9dc8  ...q.n..f..?.~.P
-	defb 0d2h,07fh,09eh,01ah,0beh,020h,010h,013h,023h,01ah,0beh,020h,00ah,013h,001h,01fh	; 9dd8  ..... ..#.. ....
-	defb 000h,009h,01ah,0beh,0cah,07fh,09eh,011h,03ch,09eh,0cdh,007h,09eh,011h,03ch,09eh	; 9de8  ........<.....<.
-	defb 0fdh,06eh,00ah,0fdh,066h,00bh,0afh,032h,07ch,0bdh,0cdh,003h,071h,018h,078h,01ah	; 9df8  .n..f..2|...q.x.
-	defb 04fh,013h,01ah,047h,013h,079h,00eh,002h,013h,0c5h,0f5h,01ah,077h,0f1h,0e5h,001h	; 9e08  O..G.y......w...
-	defb 000h,010h,009h,077h,0e1h,023h,013h,0c1h,00dh,020h,0eeh,00eh,002h,0c5h,001h,01eh	; 9e18  ...w.#... ......
-	defb 000h,009h,0c1h,010h,0e4h,0c9h	; 9e28
+	defb 010h,010h,010h,010h,010h,010h,010h,010h,010h,010h,010h,010h,0ffh	; 9a78  .............
 
 ; ----------------------------------------------------------------------
-; DATOS dibujos_puerta: Los dibujos de las puertas: pequena (0x9E2E), mitades
-;   de la grande (0x9E35/0x9E38/0x9E3C/0x9E3F) y la grande entera (0x9E43)
-;   [b03:B9FE]
+; DATOS dibujos_jefe: Dibujos de letras del final (cabecera 0xC0, alto, ancho
+;   y las letras): jefe_final y parpadeo_jefe (0x9ADC, 0x9AE3) [b02:8404]
+;   0x9a85..0x9af6  (113 bytes)
+DATA_dibujos_jefe:
+	defb 0c0h,007h,008h,000h,000h,000h,0c1h,0c2h,000h,000h,000h,000h,000h,0c4h,0c5h,0c6h	; 9a85  ................
+	defb 0c7h,000h,000h,000h,0e3h,0c8h,0c0h,0c3h,0cbh,0e0h,000h,000h,0e7h,0cch,0cdh,0ceh	; 9a95  ................
+	defb 0cfh,0e4h,000h,000h,0ebh,0d0h,0d1h,0d2h,0d3h,0e8h,000h,0eeh,0efh,0d4h,0d5h,0d6h	; 9aa5  ................
+	defb 0d7h,0ech,0edh,0dch,0ddh,0d8h,0d9h,0dah,0dbh,0deh,0dfh,0c0h,002h,002h,0f0h,0f1h	; 9ab5  ................
+	defb 0f4h,0f5h,0c0h,002h,002h,0f2h,0f3h,0f6h,0f7h,0c0h,002h,002h,0f8h,0f9h,0fch,0fdh	; 9ac5  ................
+	defb 0c0h,002h,002h,0fah,0fbh,0feh,0ffh,0c0h,001h,002h,0e1h,0e2h,0e5h,0e6h,0c0h,002h	; 9ad5  ................
+	defb 002h,0cdh,0ceh,0d1h,0d2h,0c0h,001h,002h,0c9h,0cah,0c0h,002h,002h,0d0h,0d1h,0d4h	; 9ae5  ................
+	defb 0d5h	; 9af5
+
+; ----------------------------------------------------------------------
+; DATOS resto_partida: Desde aqui hasta 0x9FFF, byte a byte lo mismo que el
+;   modulo partida en estas direcciones: restos; las lecturas medidas en esta
+;   zona (tramo_guion, 0x7306) son del mapa de la fase cargado en 0x9C00, no
+;   de estos bytes
+;   0x9af6..0x9e2e  (824 bytes)
+DATA_resto_partida:
+	defb 0f6h,0ddh,0e1h,037h,0c9h,0ddh,036h,004h,017h,0fdh,07eh,00ah,0ddh,077h,00ah,0fdh	; 9af6  ...7..6...~..w..
+	defb 07eh,00bh,0ddh,077h,00bh,0fdh,07eh,00ch,0ddh,077h,00ch,0fdh,07eh,00dh,0ddh,077h	; 9b06  ~..w..~..w..~..w
+	defb 00dh,0ddh,036h,002h,070h,0fdh,07eh,007h,0feh,0ffh,028h,005h,0ddh,077h,007h,018h	; 9b16  ..6.p.~...(..w..
+	defb 004h,0ddh,036h,007h,001h,0ddh,0e1h,0a7h,0c9h,0fdh,07eh,005h,0a7h,020h,010h,0fdh	; 9b26  ..6.......~.. ..
+	defb 034h,005h,0fdh,036h,006h,000h,0fdh,036h,009h,000h,03eh,007h,0cdh,097h,099h,0fdh	; 9b36  4..6...6..>.....
+	defb 07eh,007h,0a7h,020h,005h,0fdh,035h,00bh,018h,04ah,0feh,001h,020h,005h,0fdh,034h	; 9b46  ~.. ..5..J.. ..4
+	defb 00bh,018h,041h,0feh,002h,020h,020h,0cdh,076h,08eh,046h,0fdh,07eh,00ah,090h,0fdh	; 9b56  ..A..  .v.F.~...
+	defb 077h,00ah,0fdh,07eh,00dh,090h,038h,005h,0fdh,077h,00dh,018h,008h,0e6h,007h,0fdh	; 9b66  w..~..8..w......
+	defb 077h,00dh,0fdh,034h,00ch,018h,01dh,0cdh,076h,08eh,07eh,0fdh,086h,00ah,0fdh,077h	; 9b76  w..4....v.~....w
+	defb 00ah,07eh,0fdh,086h,00dh,0fdh,077h,00dh,0feh,008h,038h,008h,0e6h,007h,0fdh,077h	; 9b86  .~....w...8....w
+	defb 00dh,0fdh,035h,00ch,0fdh,07eh,00bh,0feh,0f8h,0d2h,013h,086h,001h,008h,008h,0cdh	; 9b96  ..5..~..........
+	defb 054h,08fh,0d2h,013h,086h,0cdh,016h,08fh,0dah,013h,086h,0fdh,07eh,00ah,0fdh,077h	; 9ba6  T...........~..w
+	defb 000h,0fdh,07eh,00bh,0fdh,077h,001h,0cdh,0c1h,09bh,0c9h,0ddh,0e5h,0ddh,021h,000h	; 9bb6  ..~..w........!.
+	defb 0dch,0cdh,0dah,09bh,03ah,009h,0bch,0a7h,028h,007h,0ddh,021h,020h,0dch,0cdh,0dah	; 9bc6  ....:...(..! ...
+	defb 09bh,0ddh,0e1h,0c9h,0ddh,07eh,000h,0fdh,046h,00ah,090h,0feh,0f8h,030h,004h,0feh	; 9bd6  .....~..F....0..
+	defb 008h,030h,01ah,0ddh,07eh,001h,0fdh,046h,00bh,090h,0feh,0f8h,030h,004h,0feh,008h	; 9be6  .0..~..F....0...
+	defb 030h,00bh,03eh,001h,032h,06bh,0bdh,03eh,001h,0cdh,0b4h,057h,0c9h,0c9h,0c9h,0ddh	; 9bf6  0.>.2k.>...W....
+	defb 0e5h,0ddh,021h,000h,0dch,0cdh,024h,09ch,0cdh,043h,09ah,03ah,009h,0bch,0a7h,028h	; 9c06  ..!...$..C.:...(
+	defb 00ah,0ddh,021h,020h,0dch,0cdh,024h,09ch,0cdh,043h,09ah,0ddh,0e1h,0c9h,0fdh,07eh	; 9c16  ..! ..$..C.....~
+	defb 004h,0feh,010h,028h,00ah,0feh,012h,028h,006h,0feh,013h,028h,002h,018h,005h,011h	; 9c26  ...(...(...(....
+	defb 00ch,0f4h,018h,003h,011h,008h,0f8h,0ddh,07eh,000h,0fdh,046h,00ah,090h,0bah,030h	; 9c36  ........~..F...0
+	defb 003h,0bbh,030h,018h,0ddh,07eh,001h,0fdh,046h,00bh,090h,0bah,030h,003h,0bbh,030h	; 9c46  ..0..~..F...0..0
+	defb 00bh,03eh,001h,032h,06bh,0bdh,03eh,001h,0cdh,0b4h,057h,0c9h,0c9h,0ddh,0e5h,011h	; 9c56  .>.2k.>...W.....
+	defb 010h,000h,006h,006h,0ddh,021h,040h,0dch,0d5h,0c5h,0cdh,0a5h,09ch,0c1h,0d1h,038h	; 9c66  .....!@........8
+	defb 007h,0ddh,019h,010h,0f3h,0ddh,0e1h,0c9h,0fdh,07eh,004h,0feh,016h,028h,003h,0fdh	; 9c76  .........~...(..
+	defb 077h,01eh,0fdh,036h,004h,011h,0fdh,036h,005h,000h,0ddh,036h,004h,000h,0ddh,036h	; 9c86  w..6...6...6...6
+	defb 000h,0ech,03eh,005h,0cdh,0b4h,057h,03eh,050h,0cdh,018h,05bh,0ddh,0e1h,0c9h,0ddh	; 9c96  ..>...W>P..[....
+	defb 07eh,004h,0a7h,028h,02ch,0ddh,07eh,005h,0feh,001h,020h,025h,0ddh,07eh,007h,0feh	; 9ca6  ~..(,.~... %.~..
+	defb 002h,0ddh,07eh,00ah,0fdh,046h,00ah,090h,0feh,0f8h,030h,004h,0feh,008h,030h,011h	; 9cb6  ..~..F....0...0.
+	defb 0ddh,07eh,00bh,0fdh,046h,00bh,090h,0feh,0f8h,030h,004h,0feh,008h,030h,002h,037h	; 9cc6  .~..F....0...0.7
+	defb 0c9h,0a7h,0c9h,0fdh,07eh,005h,0a7h,0c2h,060h,09dh,0fdh,034h,005h,0fdh,036h,00fh	; 9cd6  ....~...`..4..6.
+	defb 000h,03ah,019h,0bch,0a7h,020h,024h,03ah,013h,0bch,0a7h,0fdh,07eh,004h,028h,007h	; 9ce6  .:... $:....~.(.
+	defb 0feh,001h,0cah,079h,086h,018h,005h,0feh,00fh,0cah,079h,086h,03ah,010h,0bch,03ch	; 9cf6  ...y......y.:..<
+	defb 03ch,0d6h,00ah,038h,006h,020h,0fah,0fdh,036h,00fh,0ffh,0cdh,06ah,0a0h,0fdh,07eh	; 9d06  <..8. ..6...j..~
+	defb 004h,0feh,00fh,028h,042h,0fdh,06eh,006h,0fdh,066h,007h,0fdh,07eh,00fh,0a7h,020h	; 9d16  ...(B.n..f..~..
+	defb 005h,011h,02eh,09eh,018h,007h,011h,0c0h,0ffh,019h,011h,043h,09eh,0cdh,007h,09eh	; 9d26  ...........C....
+	defb 0cdh,067h,09fh,0d8h,0fdh,06eh,00ah,0fdh,066h,00bh,0fdh,07eh,00fh,0a7h,020h,005h	; 9d36  .g...n..f..~.. .
+	defb 011h,02eh,09eh,018h,00bh,011h,0c0h,0ffh,019h,07ch,0e6h,003h,067h,011h,043h,09eh	; 9d46  .........|..g.C.
+	defb 0afh,032h,07ch,0bdh,0cdh,003h,071h,0fdh,07eh,005h,0feh,001h,020h,012h,0cdh,07fh	; 9d56  .2|...q.~... ...
+	defb 09fh,0d8h,0fdh,07eh,004h,0feh,001h,028h,007h,0feh,00fh,028h,003h,0c3h,096h,0a0h	; 9d66  ...~...(...(....
+	defb 0fdh,07eh,004h,0feh,001h,028h,005h,0feh,00fh,0c2h,0c9h,0a0h,0fdh,06eh,006h,0fdh	; 9d76  .~...(.......n..
+	defb 066h,007h,0fdh,07eh,00fh,0a7h,0cah,04eh,09eh,011h,0c0h,0ffh,019h,011h,038h,09eh	; 9d86  f..~...N......8.
+	defb 07eh,0feh,050h,030h,031h,01ah,0beh,020h,00fh,013h,023h,01ah,0beh,020h,009h,013h	; 9d96  ~.P01.. ..#.. ..
+	defb 001h,01fh,000h,009h,01ah,0beh,028h,01eh,011h,035h,09eh,0cdh,007h,09eh,0fdh,06eh	; 9da6  ......(..5.....n
+	defb 00ah,0fdh,066h,00bh,011h,0c0h,0ffh,019h,07ch,0e6h,003h,067h,011h,035h,09eh,0afh	; 9db6  ..f.....|..g.5..
+	defb 032h,07ch,0bdh,0cdh,003h,071h,0fdh,06eh,006h,0fdh,066h,007h,011h,03fh,09eh,07eh	; 9dc6  2|...q.n..f..?.~
+	defb 0feh,050h,0d2h,07fh,09eh,01ah,0beh,020h,010h,013h,023h,01ah,0beh,020h,00ah,013h	; 9dd6  .P..... ..#.. ..
+	defb 001h,01fh,000h,009h,01ah,0beh,0cah,07fh,09eh,011h,03ch,09eh,0cdh,007h,09eh,011h	; 9de6  ..........<.....
+	defb 03ch,09eh,0fdh,06eh,00ah,0fdh,066h,00bh,0afh,032h,07ch,0bdh,0cdh,003h,071h,018h	; 9df6  <..n..f..2|...q.
+	defb 078h,01ah,04fh,013h,01ah,047h,013h,079h,00eh,002h,013h,0c5h,0f5h,01ah,077h,0f1h	; 9e06  x.O..G.y......w.
+	defb 0e5h,001h,000h,010h,009h,077h,0e1h,023h,013h,0c1h,00dh,020h,0eeh,00eh,002h,0c5h	; 9e16  .....w.#... ....
+	defb 001h,01eh,000h,009h,0c1h,010h,0e4h,0c9h	; 9e26  ........
+
+; ----------------------------------------------------------------------
+; DATOS resto_partida_2: Sigue la copia de partida (alli, los dibujos de las
+;   puertas): aqui sin lectores
 ;   0x9e2e..0x9e4e  (32 bytes)
-DATA_dibujos_puerta:
+DATA_resto_partida_2:
 	defb 040h,002h,002h,018h,019h,01ch,01dh,040h,002h,002h,01ah,01bh,01eh,01fh,040h,002h	; 9e2e  @......@......@.
 	defb 002h,008h,009h,00ch,00dh,040h,004h,002h,01ah,01bh,01eh,01fh,008h,009h,00ch,00dh	; 9e3e  .....@..........
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9e4e..0xa500  (1714 bytes)
-DATA_9E4E:
+; DATOS resto_partida_3: Sigue la copia de partida: sin lectores
+;   0x9e4e..0xa000  (434 bytes)
+DATA_resto_partida_3:
 	defb 07eh,0feh,050h,030h,02ch,011h,031h,09eh,01ah,0beh,020h,00fh,013h,023h,01ah,0beh	; 9e4e  ~.P0,.1... ..#..
 	defb 020h,009h,013h,001h,01fh,000h,009h,01ah,0beh,028h,016h,011h,02eh,09eh,0cdh,007h	; 9e5e   ........(......
 	defb 09eh,0fdh,06eh,00ah,0fdh,066h,00bh,011h,02eh,09eh,0afh,032h,07ch,0bdh,0cdh,003h	; 9e6e  ..n..f.....2|...
@@ -2116,84 +2554,90 @@ DATA_9E4E:
 	defb 0cdh,01ah,04ch,0cdh,045h,074h,0fdh,0e1h,0fdh,046h,008h,03ah,07bh,0bch,0b8h,030h	; 9fce  ..L.Et...F.:{..0
 	defb 002h,018h,0dfh,03ah,07bh,0bch,047h,0fdh,07eh,008h,090h,0e6h,01fh,007h,007h,007h	; 9fde  ...:{.G.~.......
 	defb 047h,03eh,0d0h,090h,047h,03ah,043h,0bch,080h,0ddh,077h,00ah,0fdh,07eh,001h,0ddh	; 9fee  G>..G:C...w..~..
-	defb 077h,00bh,01ah,013h,032h,072h,0bdh,01ah,013h,06fh,01ah,013h,0edh,053h,073h,0bdh	; 9ffe  w...2r...o...Ss.
-	defb 067h,0ebh,01ah,0d5h,0e6h,001h,0a7h,020h,005h,0cdh,05fh,04fh,018h,003h,0cdh,04dh	; a00e  g...... .._O...M
-	defb 04fh,0d1h,01ah,013h,0e6h,0f0h,032h,032h,0bch,01ah,013h,032h,075h,0bdh,032h,085h	; a01e  O.....22...2u.2.
-	defb 0bdh,01ah,013h,032h,076h,0bdh,0edh,053h,077h,0bdh,0edh,053h,083h,0bdh,02ah,081h	; a02e  ...2v..Sw..S..*.
-	defb 0bdh,03ah,072h,0bdh,047h,0edh,05bh,083h,0bdh,03ah,076h,0bdh,04fh,01ah,0a7h,028h	; a03e  .:r.G.[..:v.O..(
-	defb 00dh,0e5h,0d5h,0c5h,02ah,087h,0bdh,01ah,0cdh,068h,04fh,0c1h,0d1h,0e1h,013h,023h	; a04e  ....*....hO....#
-	defb 0e5h,02ah,087h,0bdh,023h,022h,087h,0bdh,0e1h,005h,028h,009h,00dh,020h,0deh,0edh	; a05e  .*..#"....(.. ..
-	defb 05bh,077h,0bdh,018h,0d0h,03ah,071h,0bdh,03dh,032h,071h,0bdh,0a7h,020h,005h,0edh	; a06e  [w...:q.=2q.. ..
-	defb 05bh,073h,0bdh,0c9h,00dh,028h,003h,013h,018h,0fah,0edh,053h,083h,0bdh,03ah,085h	; a07e  [s...(.....S..:.
-	defb 0bdh,03dh,032h,085h,0bdh,0a7h,028h,01eh,02ah,081h,0bdh,0d5h,011h,020h,000h,019h	; a08e  .=2...(.*.... ..
-	defb 0d1h,022h,081h,0bdh,02ah,089h,0bdh,0d5h,011h,020h,000h,019h,0d1h,022h,089h,0bdh	; a09e  ."..*.... ..."..
-	defb 022h,087h,0bdh,0c3h,03ch,070h,03ah,075h,0bdh,032h,085h,0bdh,0edh,05bh,077h,0bdh	; a0ae  "...<p:u.2...[w.
-	defb 0edh,053h,083h,0bdh,0c3h,096h,070h,021h,000h,0c0h,0a7h,04fh,028h,009h,047h,0d5h	; a0be  .S....p!...O(.G.
-	defb 011h,020h,000h,019h,010h,0fdh,0d1h,01ah,013h,047h,085h,030h,001h,024h,06fh,0e5h	; a0ce  . .......G.0.$o.
-	defb 021h,000h,000h,03ah,07ch,0bdh,084h,067h,079h,0a7h,028h,00bh,048h,047h,0d5h,011h	; a0de  !..:|..gy.(.HG..
-	defb 020h,000h,019h,010h,0fdh,0d1h,041h,07dh,080h,030h,001h,024h,06fh,022h,089h,0bdh	; a0ee   .....A}.0.$o"..
-	defb 022h,087h,0bdh,0e1h,0c9h,03ah,07ch,0bdh,047h,07ch,080h,0e6h,00fh,067h,0e6h,00ch	; a0fe  "....:|.G|...g..
-	defb 032h,07eh,0bdh,01ah,0e6h,0f0h,032h,032h,0bch,01ah,013h,0e6h,00fh,020h,005h,0cdh	; a10e  2~....22..... ..
-	defb 05fh,04fh,018h,003h,0cdh,04dh,04fh,01ah,013h,047h,01ah,013h,032h,071h,0bdh,03ah	; a11e  _O...MO..G..2q.:
-	defb 071h,0bdh,04fh,0e5h,01ah,0a7h,028h,007h,0e5h,0d5h,0cdh,068h,04fh,0d1h,0e1h,013h	; a12e  q.O...(....hO...
-	defb 023h,00dh,020h,0f0h,0e1h,0d5h,011h,020h,000h,019h,07ch,0e6h,003h,067h,03ah,07eh	; a13e  #. .... ..|..g:~
-	defb 0bdh,0b4h,067h,0d1h,010h,0d9h,0c9h,03ah,012h,0bch,085h,030h,001h,024h,06fh,07eh	; a14e  ..g....:...0.$o~
-	defb 0c9h,03ah,015h,0bch,087h,085h,030h,001h,024h,06fh,05eh,023h,056h,0c9h,03eh,001h	; a15e  .:....0.$o^#V.>.
-	defb 032h,002h,0bch,0cdh,0f4h,057h,021h,03eh,0bch,006h,024h,036h,000h,023h,010h,0fbh	; a16e  2....W!>..$6.#..
-	defb 021h,000h,0cbh,011h,000h,010h,006h,020h,036h,032h,0e5h,019h,036h,000h,0e1h,023h	; a17e  !...... 62..6..#
-	defb 010h,0f6h,0cdh,05fh,072h,021h,040h,003h,022h,045h,0bch,021h,000h,0cbh,022h,047h	; a18e  ..._r!@."E.!.."G
-	defb 0bch,0afh,032h,041h,0bch,006h,01dh,00eh,008h,0c5h,0cdh,045h,074h,0c1h,00dh,020h	; a19e  ..2A.......Et..
-	defb 0f8h,0afh,032h,033h,0bch,010h,0f0h,021h,080h,003h,022h,04bh,0bch,021h,040h,0cbh	; a1ae  ..23...!.."K.!@.
-	defb 022h,04dh,0bch,0afh,032h,042h,0bch,03eh,009h,032h,033h,0bch,0cdh,0d1h,071h,0cdh	; a1be  "M..2B.>.23...q.
-	defb 0e7h,071h,0c9h,03ah,034h,0bdh,0a7h,020h,005h,011h,040h,000h,018h,003h,011h,050h	; a1ce  .q.:4.. ..@....P
-	defb 000h,021h,000h,085h,006h,010h,0c3h,016h,081h,03ah,00ch,0bch,0a7h,028h,005h,021h	; a1de  .!.......:...(.!
-	defb 04dh,072h,018h,003h,021h,03bh,072h,03ah,000h,0bch,047h,03ah,005h,0bch,0b0h,028h	; a1ee  Mr..!.r:..G:...(
-	defb 029h,03ah,019h,0bch,0a7h,020h,026h,03ah,034h,0bdh,0a7h,020h,024h,03ah,012h,0bch	; a1fe  ):... &:4.. $:..
-	defb 03ch,087h,085h,030h,001h,024h,06fh,05eh,023h,056h,021h,000h,0a4h,006h,00ch,0cdh	; a20e  <..0.$o^#V!.....
-	defb 016h,081h,0cdh,0f4h,057h,0afh,032h,002h,0bch,0c9h,0afh,018h,0e4h,03eh,006h,018h	; a21e  ....W.2......>..
-	defb 0e0h,0feh,006h,028h,004h,03eh,007h,018h,0d8h,03eh,008h,018h,0d4h,030h,001h,03ch	; a22e  ...(.>...>...0.<
-	defb 001h,048h,001h,054h,001h,060h,001h,06ch,001h,078h,001h,084h,001h,090h,001h,09ch	; a23e  .H.T.`.l.x......
-	defb 001h,0a8h,001h,0b4h,001h,0c0h,001h,0cch,001h,0d8h,001h,0e4h,001h,0f0h,001h,0fch	; a24e  ................
-	defb 001h,03ah,019h,0bch,0a7h,020h,01eh,00eh,000h,03ah,010h,0bch,0feh,033h,028h,00ah	; a25e  .:... ...:...3(.
-	defb 0feh,032h,020h,008h,006h,00bh,03eh,012h,018h,015h,03eh,031h,0feh,00ah,038h,00bh	; a26e  .2 ...>...>1..8.
-	defb 0d6h,00ah,00ch,018h,0f7h,03dh,047h,03eh,012h,018h,004h,047h,079h,0c6h,00dh,0c5h	; a27e  .....=G>...Gy...
-	defb 0cdh,051h,080h,0c1h,078h,021h,080h,09ch,087h,087h,0cdh,058h,071h,006h,004h,078h	; a28e  .Q..x!.....Xq..x
-	defb 03dh,032h,015h,0bch,07eh,0c5h,0e5h,0cdh,0ebh,072h,0e1h,0c1h,023h,07eh,0a7h,028h	; a29e  =2..~....r..#~.(
-	defb 002h,010h,0ech,021h,000h,0c0h,03ah,015h,0bch,0a7h,04fh,028h,007h,011h,0c0h,002h	; a2ae  ...!..:...O(....
-	defb 047h,019h,010h,0fdh,03eh,003h,091h,028h,007h,047h,00eh,016h,0afh,081h,010h,0fdh	; a2be  G...>..(.G......
-	defb 032h,04fh,0bch,03ah,015h,0bch,0a7h,0c8h,011h,0c0h,000h,0edh,052h,006h,0c0h,011h	; a2ce  2O.:........R...
-	defb 000h,010h,036h,032h,0e5h,019h,036h,000h,0e1h,023h,010h,0f6h,0c9h,021h,000h,09ch	; a2de  ..62..6..#...!..
-	defb 0cdh,062h,071h,0d5h,021h,000h,0c0h,03ah,015h,0bch,011h,0c0h,002h,0a7h,028h,004h	; a2ee  .bq.!..:......(.
-	defb 047h,019h,010h,0fdh,022h,049h,0bch,0d1h,01ah,013h,0feh,0ffh,0cah,094h,075h,0feh	; a2fe  G..."I........u.
-	defb 0feh,028h,005h,0cdh,02ch,073h,018h,0f0h,01ah,013h,06fh,01ah,013h,067h,0d5h,0ebh	; a30e  .(..,s....o..g..
-	defb 01ah,013h,0feh,0ffh,028h,005h,0cdh,02ch,073h,018h,0f5h,0d1h,018h,0dah,0feh,080h	; a31e  ....(..,s.......
-	defb 038h,036h,0d6h,080h,0cdh,026h,074h,022h,081h,0bdh,01ah,013h,06fh,01ah,013h,067h	; a32e  86...&t"....o..g
-	defb 0edh,053h,073h,0bdh,0ebh,01ah,032h,032h,0bch,013h,01ah,013h,032h,071h,0bdh,032h	; a33e  .Ss...22....2q.2
-	defb 075h,0bdh,032h,085h,0bdh,01ah,013h,032h,072h,0bdh,032h,076h,0bdh,0edh,053h,077h	; a34e  u.2....2r.2v..Sw
-	defb 0bdh,0edh,053h,083h,0bdh,0c3h,09bh,073h,0cdh,026h,074h,022h,081h,0bdh,01ah,013h	; a35e  ..S....s.&t"....
-	defb 032h,071h,0bdh,01ah,013h,032h,072h,0bdh,01ah,013h,06fh,01ah,013h,0edh,053h,073h	; a36e  2q...2r...o...Ss
-	defb 0bdh,067h,0ebh,01ah,013h,032h,032h,0bch,01ah,013h,032h,075h,0bdh,032h,085h,0bdh	; a37e  .g...22...2u.2..
-	defb 01ah,013h,032h,076h,0bdh,0edh,053h,077h,0bdh,0edh,053h,083h,0bdh,02ah,081h,0bdh	; a38e  ..2v..Sw..S..*..
-	defb 03ah,072h,0bdh,047h,0edh,05bh,083h,0bdh,03ah,076h,0bdh,04fh,01ah,0a7h,028h,00fh	; a39e  :r.G.[..:v.O..(.
-	defb 02ah,087h,0bdh,01ah,077h,0e5h,07ch,0c6h,010h,067h,03ah,032h,0bch,077h,0e1h,013h	; a3ae  *...w.|..g:2.w..
-	defb 023h,0e5h,02ah,087h,0bdh,023h,022h,087h,0bdh,0e1h,005h,028h,009h,00dh,020h,0dch	; a3be  #.*..#"....(.. .
-	defb 0edh,05bh,077h,0bdh,018h,0ceh,03ah,071h,0bdh,03dh,032h,071h,0bdh,0a7h,020h,005h	; a3ce  .[w...:q.=2q.. .
-	defb 0edh,05bh,073h,0bdh,0c9h,00dh,028h,003h,013h,018h,0fah,0edh,053h,083h,0bdh,03ah	; a3de  .[s...(.....S..:
-	defb 085h,0bdh,03dh,032h,085h,0bdh,0a7h,028h,01eh,02ah,081h,0bdh,0d5h,011h,020h,000h	; a3ee  ..=2...(.*.... .
-	defb 019h,0d1h,022h,081h,0bdh,02ah,089h,0bdh,0d5h,011h,020h,000h,019h,0d1h,022h,089h	; a3fe  .."..*.... ...".
-	defb 0bdh,022h,087h,0bdh,0c3h,09bh,073h,03ah,075h,0bdh,032h,085h,0bdh,0edh,05bh,077h	; a40e  ."....s:u.2...[w
-	defb 0bdh,0edh,053h,083h,0bdh,0c3h,0f7h,073h,02ah,049h,0bch,0a7h,04fh,028h,009h,047h	; a41e  ..S....s*I..O(.G
-	defb 0d5h,011h,020h,000h,019h,010h,0fdh,0d1h,01ah,013h,047h,085h,030h,001h,024h,06fh	; a42e  .. .......G.0.$o
-	defb 022h,089h,0bdh,022h,087h,0bdh,0c9h,03ah,033h,0bch,0feh,008h,0d0h,03ch,032h,033h	; a43e  ".."...:3....<23
-	defb 0bch,0cdh,04dh,04fh,03ah,041h,0bch,0a7h,028h,019h,03ah,033h,0bch,0ddh,0e5h,02ah	; a44e  ..MO:A..(.:3...*
-	defb 04bh,0bch,03dh,0a7h,028h,007h,011h,004h,000h,047h,019h,010h,0fdh,0e5h,02ah,04dh	; a45e  K.=.(....G....*M
-	defb 0bch,018h,017h,03ah,033h,0bch,0ddh,0e5h,02ah,045h,0bch,03dh,0a7h,028h,007h,011h	; a46e  ...:3...*E.=.(..
-	defb 004h,000h,047h,019h,010h,0fdh,0e5h,02ah,047h,0bch,011h,004h,000h,03ah,033h,0bch	; a47e  ..G....*G....:3.
-	defb 03dh,0a7h,028h,004h,047h,019h,010h,0fdh,0ebh,0e1h,0d5h,07ah,0c6h,010h,057h,0d5h	; a48e  =.(.G......z..W.
-	defb 0ddh,0e1h,0d1h,006h,004h,07ah,0feh,0c0h,038h,014h,0ddh,07eh,000h,032h,032h,0bch	; a49e  .....z..8..~.22.
-	defb 01ah,0cdh,068h,04fh,023h,013h,0ddh,023h,010h,0f0h,0ddh,0e1h,018h,040h,0afh,032h	; a4ae  ..hO#..#.....@.2
-	defb 032h,0bch,03eh,032h,0cdh,068h,04fh,023h,010h,0f8h,0ddh,0e1h,018h,030h,0cdh,05fh	; a4be  2.>2.hO#.....0._
-	defb 04fh,0afh,032h,032h,0bch,02ah,045h,0bch,07ch,0d6h,0dbh,067h,03ah,048h,0bch,0e6h	; a4ce  O.22.*E.|..g:H..
-	defb 00fh,0cdh,068h,04fh,023h,03ah,047h,0bch,0e6h,0f0h,0cbh,03fh,0cbh,03fh,0cbh,03fh	; a4de  ..hO#:G....?.?.?
-	defb 0cbh,03fh,0cdh,068h,04fh,023h,03ah,047h,0bch,0e6h,00fh,0cdh,068h,04fh,03ah,033h	; a4ee  .?.hO#:G....hO:3
-	defb 0bch,0feh	; a4fe
+	defb 077h,00bh	; 9ffe
+
+; ----------------------------------------------------------------------
+; DATOS resto_juego: Byte a byte lo mismo que el modulo juego en
+;   0x7000-0x74FF: restos, sin lectores (y 0xA400-0xA4FF lo pisa la musica)
+;   0xa000..0xa500  (1280 bytes)
+DATA_resto_juego:
+	defb 01ah,013h,032h,072h,0bdh,01ah,013h,06fh,01ah,013h,0edh,053h,073h,0bdh,067h,0ebh	; a000  ..2r...o...Ss.g.
+	defb 01ah,0d5h,0e6h,001h,0a7h,020h,005h,0cdh,05fh,04fh,018h,003h,0cdh,04dh,04fh,0d1h	; a010  ..... .._O...MO.
+	defb 01ah,013h,0e6h,0f0h,032h,032h,0bch,01ah,013h,032h,075h,0bdh,032h,085h,0bdh,01ah	; a020  ....22...2u.2...
+	defb 013h,032h,076h,0bdh,0edh,053h,077h,0bdh,0edh,053h,083h,0bdh,02ah,081h,0bdh,03ah	; a030  .2v..Sw..S..*..:
+	defb 072h,0bdh,047h,0edh,05bh,083h,0bdh,03ah,076h,0bdh,04fh,01ah,0a7h,028h,00dh,0e5h	; a040  r.G.[..:v.O..(..
+	defb 0d5h,0c5h,02ah,087h,0bdh,01ah,0cdh,068h,04fh,0c1h,0d1h,0e1h,013h,023h,0e5h,02ah	; a050  ..*....hO....#.*
+	defb 087h,0bdh,023h,022h,087h,0bdh,0e1h,005h,028h,009h,00dh,020h,0deh,0edh,05bh,077h	; a060  ..#"....(.. ..[w
+	defb 0bdh,018h,0d0h,03ah,071h,0bdh,03dh,032h,071h,0bdh,0a7h,020h,005h,0edh,05bh,073h	; a070  ...:q.=2q.. ..[s
+	defb 0bdh,0c9h,00dh,028h,003h,013h,018h,0fah,0edh,053h,083h,0bdh,03ah,085h,0bdh,03dh	; a080  ...(.....S..:..=
+	defb 032h,085h,0bdh,0a7h,028h,01eh,02ah,081h,0bdh,0d5h,011h,020h,000h,019h,0d1h,022h	; a090  2...(.*.... ..."
+	defb 081h,0bdh,02ah,089h,0bdh,0d5h,011h,020h,000h,019h,0d1h,022h,089h,0bdh,022h,087h	; a0a0  ..*.... ..."..".
+	defb 0bdh,0c3h,03ch,070h,03ah,075h,0bdh,032h,085h,0bdh,0edh,05bh,077h,0bdh,0edh,053h	; a0b0  ..<p:u.2...[w..S
+	defb 083h,0bdh,0c3h,096h,070h,021h,000h,0c0h,0a7h,04fh,028h,009h,047h,0d5h,011h,020h	; a0c0  ....p!...O(.G..
+	defb 000h,019h,010h,0fdh,0d1h,01ah,013h,047h,085h,030h,001h,024h,06fh,0e5h,021h,000h	; a0d0  .......G.0.$o.!.
+	defb 000h,03ah,07ch,0bdh,084h,067h,079h,0a7h,028h,00bh,048h,047h,0d5h,011h,020h,000h	; a0e0  .:|..gy.(.HG.. .
+	defb 019h,010h,0fdh,0d1h,041h,07dh,080h,030h,001h,024h,06fh,022h,089h,0bdh,022h,087h	; a0f0  ....A}.0.$o"..".
+	defb 0bdh,0e1h,0c9h,03ah,07ch,0bdh,047h,07ch,080h,0e6h,00fh,067h,0e6h,00ch,032h,07eh	; a100  ...:|.G|...g..2~
+	defb 0bdh,01ah,0e6h,0f0h,032h,032h,0bch,01ah,013h,0e6h,00fh,020h,005h,0cdh,05fh,04fh	; a110  ....22..... .._O
+	defb 018h,003h,0cdh,04dh,04fh,01ah,013h,047h,01ah,013h,032h,071h,0bdh,03ah,071h,0bdh	; a120  ...MO..G..2q.:q.
+	defb 04fh,0e5h,01ah,0a7h,028h,007h,0e5h,0d5h,0cdh,068h,04fh,0d1h,0e1h,013h,023h,00dh	; a130  O...(....hO...#.
+	defb 020h,0f0h,0e1h,0d5h,011h,020h,000h,019h,07ch,0e6h,003h,067h,03ah,07eh,0bdh,0b4h	; a140   .... ..|..g:~..
+	defb 067h,0d1h,010h,0d9h,0c9h,03ah,012h,0bch,085h,030h,001h,024h,06fh,07eh,0c9h,03ah	; a150  g....:...0.$o~.:
+	defb 015h,0bch,087h,085h,030h,001h,024h,06fh,05eh,023h,056h,0c9h,03eh,001h,032h,002h	; a160  ....0.$o^#V.>.2.
+	defb 0bch,0cdh,0f4h,057h,021h,03eh,0bch,006h,024h,036h,000h,023h,010h,0fbh,021h,000h	; a170  ...W!>..$6.#..!.
+	defb 0cbh,011h,000h,010h,006h,020h,036h,032h,0e5h,019h,036h,000h,0e1h,023h,010h,0f6h	; a180  ..... 62..6..#..
+	defb 0cdh,05fh,072h,021h,040h,003h,022h,045h,0bch,021h,000h,0cbh,022h,047h,0bch,0afh	; a190  ._r!@."E.!.."G..
+	defb 032h,041h,0bch,006h,01dh,00eh,008h,0c5h,0cdh,045h,074h,0c1h,00dh,020h,0f8h,0afh	; a1a0  2A.......Et.. ..
+	defb 032h,033h,0bch,010h,0f0h,021h,080h,003h,022h,04bh,0bch,021h,040h,0cbh,022h,04dh	; a1b0  23...!.."K.!@."M
+	defb 0bch,0afh,032h,042h,0bch,03eh,009h,032h,033h,0bch,0cdh,0d1h,071h,0cdh,0e7h,071h	; a1c0  ..2B.>.23...q..q
+	defb 0c9h,03ah,034h,0bdh,0a7h,020h,005h,011h,040h,000h,018h,003h,011h,050h,000h,021h	; a1d0  .:4.. ..@....P.!
+	defb 000h,085h,006h,010h,0c3h,016h,081h,03ah,00ch,0bch,0a7h,028h,005h,021h,04dh,072h	; a1e0  .......:...(.!Mr
+	defb 018h,003h,021h,03bh,072h,03ah,000h,0bch,047h,03ah,005h,0bch,0b0h,028h,029h,03ah	; a1f0  ..!.r:..G:...():
+	defb 019h,0bch,0a7h,020h,026h,03ah,034h,0bdh,0a7h,020h,024h,03ah,012h,0bch,03ch,087h	; a200  ... &:4.. $:..<.
+	defb 085h,030h,001h,024h,06fh,05eh,023h,056h,021h,000h,0a4h,006h,00ch,0cdh,016h,081h	; a210  .0.$o^#V!.......
+	defb 0cdh,0f4h,057h,0afh,032h,002h,0bch,0c9h,0afh,018h,0e4h,03eh,006h,018h,0e0h,0feh	; a220  ..W.2......>....
+	defb 006h,028h,004h,03eh,007h,018h,0d8h,03eh,008h,018h,0d4h,030h,001h,03ch,001h,048h	; a230  .(.>...>...0.<.H
+	defb 001h,054h,001h,060h,001h,06ch,001h,078h,001h,084h,001h,090h,001h,09ch,001h,0a8h	; a240  .T.`.l.x........
+	defb 001h,0b4h,001h,0c0h,001h,0cch,001h,0d8h,001h,0e4h,001h,0f0h,001h,0fch,001h,03ah	; a250  ...............:
+	defb 019h,0bch,0a7h,020h,01eh,00eh,000h,03ah,010h,0bch,0feh,033h,028h,00ah,0feh,032h	; a260  ... ...:...3(..2
+	defb 020h,008h,006h,00bh,03eh,012h,018h,015h,03eh,031h,0feh,00ah,038h,00bh,0d6h,00ah	; a270   ...>...>1..8...
+	defb 00ch,018h,0f7h,03dh,047h,03eh,012h,018h,004h,047h,079h,0c6h,00dh,0c5h,0cdh,051h	; a280  ...=G>...Gy....Q
+	defb 080h,0c1h,078h,021h,080h,09ch,087h,087h,0cdh,058h,071h,006h,004h,078h,03dh,032h	; a290  ..x!.....Xq..x=2
+	defb 015h,0bch,07eh,0c5h,0e5h,0cdh,0ebh,072h,0e1h,0c1h,023h,07eh,0a7h,028h,002h,010h	; a2a0  ..~....r..#~.(..
+	defb 0ech,021h,000h,0c0h,03ah,015h,0bch,0a7h,04fh,028h,007h,011h,0c0h,002h,047h,019h	; a2b0  .!..:...O(....G.
+	defb 010h,0fdh,03eh,003h,091h,028h,007h,047h,00eh,016h,0afh,081h,010h,0fdh,032h,04fh	; a2c0  ..>..(.G......2O
+	defb 0bch,03ah,015h,0bch,0a7h,0c8h,011h,0c0h,000h,0edh,052h,006h,0c0h,011h,000h,010h	; a2d0  .:........R.....
+	defb 036h,032h,0e5h,019h,036h,000h,0e1h,023h,010h,0f6h,0c9h,021h,000h,09ch,0cdh,062h	; a2e0  62..6..#...!...b
+	defb 071h,0d5h,021h,000h,0c0h,03ah,015h,0bch,011h,0c0h,002h,0a7h,028h,004h,047h,019h	; a2f0  q.!..:......(.G.
+	defb 010h,0fdh,022h,049h,0bch,0d1h,01ah,013h,0feh,0ffh,0cah,094h,075h,0feh,0feh,028h	; a300  .."I........u..(
+	defb 005h,0cdh,02ch,073h,018h,0f0h,01ah,013h,06fh,01ah,013h,067h,0d5h,0ebh,01ah,013h	; a310  ..,s....o..g....
+	defb 0feh,0ffh,028h,005h,0cdh,02ch,073h,018h,0f5h,0d1h,018h,0dah,0feh,080h,038h,036h	; a320  ..(..,s.......86
+	defb 0d6h,080h,0cdh,026h,074h,022h,081h,0bdh,01ah,013h,06fh,01ah,013h,067h,0edh,053h	; a330  ...&t"....o..g.S
+	defb 073h,0bdh,0ebh,01ah,032h,032h,0bch,013h,01ah,013h,032h,071h,0bdh,032h,075h,0bdh	; a340  s...22....2q.2u.
+	defb 032h,085h,0bdh,01ah,013h,032h,072h,0bdh,032h,076h,0bdh,0edh,053h,077h,0bdh,0edh	; a350  2....2r.2v..Sw..
+	defb 053h,083h,0bdh,0c3h,09bh,073h,0cdh,026h,074h,022h,081h,0bdh,01ah,013h,032h,071h	; a360  S....s.&t"....2q
+	defb 0bdh,01ah,013h,032h,072h,0bdh,01ah,013h,06fh,01ah,013h,0edh,053h,073h,0bdh,067h	; a370  ...2r...o...Ss.g
+	defb 0ebh,01ah,013h,032h,032h,0bch,01ah,013h,032h,075h,0bdh,032h,085h,0bdh,01ah,013h	; a380  ...22...2u.2....
+	defb 032h,076h,0bdh,0edh,053h,077h,0bdh,0edh,053h,083h,0bdh,02ah,081h,0bdh,03ah,072h	; a390  2v..Sw..S..*..:r
+	defb 0bdh,047h,0edh,05bh,083h,0bdh,03ah,076h,0bdh,04fh,01ah,0a7h,028h,00fh,02ah,087h	; a3a0  .G.[..:v.O..(.*.
+	defb 0bdh,01ah,077h,0e5h,07ch,0c6h,010h,067h,03ah,032h,0bch,077h,0e1h,013h,023h,0e5h	; a3b0  ..w.|..g:2.w..#.
+	defb 02ah,087h,0bdh,023h,022h,087h,0bdh,0e1h,005h,028h,009h,00dh,020h,0dch,0edh,05bh	; a3c0  *..#"....(.. ..[
+	defb 077h,0bdh,018h,0ceh,03ah,071h,0bdh,03dh,032h,071h,0bdh,0a7h,020h,005h,0edh,05bh	; a3d0  w...:q.=2q.. ..[
+	defb 073h,0bdh,0c9h,00dh,028h,003h,013h,018h,0fah,0edh,053h,083h,0bdh,03ah,085h,0bdh	; a3e0  s...(.....S..:..
+	defb 03dh,032h,085h,0bdh,0a7h,028h,01eh,02ah,081h,0bdh,0d5h,011h,020h,000h,019h,0d1h	; a3f0  =2...(.*.... ...
+	defb 022h,081h,0bdh,02ah,089h,0bdh,0d5h,011h,020h,000h,019h,0d1h,022h,089h,0bdh,022h	; a400  "..*.... ...".."
+	defb 087h,0bdh,0c3h,09bh,073h,03ah,075h,0bdh,032h,085h,0bdh,0edh,05bh,077h,0bdh,0edh	; a410  ....s:u.2...[w..
+	defb 053h,083h,0bdh,0c3h,0f7h,073h,02ah,049h,0bch,0a7h,04fh,028h,009h,047h,0d5h,011h	; a420  S....s*I..O(.G..
+	defb 020h,000h,019h,010h,0fdh,0d1h,01ah,013h,047h,085h,030h,001h,024h,06fh,022h,089h	; a430   .......G.0.$o".
+	defb 0bdh,022h,087h,0bdh,0c9h,03ah,033h,0bch,0feh,008h,0d0h,03ch,032h,033h,0bch,0cdh	; a440  ."...:3....<23..
+	defb 04dh,04fh,03ah,041h,0bch,0a7h,028h,019h,03ah,033h,0bch,0ddh,0e5h,02ah,04bh,0bch	; a450  MO:A..(.:3...*K.
+	defb 03dh,0a7h,028h,007h,011h,004h,000h,047h,019h,010h,0fdh,0e5h,02ah,04dh,0bch,018h	; a460  =.(....G....*M..
+	defb 017h,03ah,033h,0bch,0ddh,0e5h,02ah,045h,0bch,03dh,0a7h,028h,007h,011h,004h,000h	; a470  .:3...*E.=.(....
+	defb 047h,019h,010h,0fdh,0e5h,02ah,047h,0bch,011h,004h,000h,03ah,033h,0bch,03dh,0a7h	; a480  G....*G....:3.=.
+	defb 028h,004h,047h,019h,010h,0fdh,0ebh,0e1h,0d5h,07ah,0c6h,010h,057h,0d5h,0ddh,0e1h	; a490  (.G......z..W...
+	defb 0d1h,006h,004h,07ah,0feh,0c0h,038h,014h,0ddh,07eh,000h,032h,032h,0bch,01ah,0cdh	; a4a0  ...z..8..~.22...
+	defb 068h,04fh,023h,013h,0ddh,023h,010h,0f0h,0ddh,0e1h,018h,040h,0afh,032h,032h,0bch	; a4b0  hO#..#.....@.22.
+	defb 03eh,032h,0cdh,068h,04fh,023h,010h,0f8h,0ddh,0e1h,018h,030h,0cdh,05fh,04fh,0afh	; a4c0  >2.hO#.....0._O.
+	defb 032h,032h,0bch,02ah,045h,0bch,07ch,0d6h,0dbh,067h,03ah,048h,0bch,0e6h,00fh,0cdh	; a4d0  22.*E.|..g:H....
+	defb 068h,04fh,023h,03ah,047h,0bch,0e6h,0f0h,0cbh,03fh,0cbh,03fh,0cbh,03fh,0cbh,03fh	; a4e0  hO#:G....?.?.?.?
+	defb 0cdh,068h,04fh,023h,03ah,047h,0bch,0e6h,00fh,0cdh,068h,04fh,03ah,033h,0bch,0feh	; a4f0  .hO#:G....hO:3..

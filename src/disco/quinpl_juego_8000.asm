@@ -42,8 +42,11 @@ L_8012:
 	ret			;8033
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8034..0x803f  (11 bytes)
-DATA_8034:
+; DATOS orden_hmmc_letras: La orden HMMC (R#36-R#46: a (0, 0x340), 256 x 64,
+;   0xF0) que L_8012 copia en 0xBDA0; copia 15 bytes y los 4 ultimos ya son el
+;   codigo de detras
+;   0x8034..0x803f  (11 bytes)
+DATA_orden_hmmc_letras:
 	defb 000h,000h,040h,003h,000h,001h,040h,000h,000h,000h,0f0h	; 8034  ..@...@....
 
 ; ======================================================================
@@ -268,22 +271,123 @@ L_81A5:
 	ret			;81a6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x81a7..0x827a  (211 bytes)
-DATA_81A7:
-	defb 000h,000h,000h,000h,000h,001h,0d4h,000h,000h,000h,0f0h,0cdh,04bh,082h,030h,05ah	; 81a7  ............K.0Z
-	defb 011h,000h,0ach,021h,041h,084h,001h,010h,000h,0edh,0b0h,0cdh,06dh,084h,021h,070h	; 81b7  ...!A.......m.!p
-	defb 0bdh,011h,010h,0ach,001h,01ah,000h,0edh,0b0h,03ah,009h,0bch,012h,0f3h,03ah,09ah	; 81c7  .........:....:.
-	defb 0fdh,0f5h,03eh,0c9h,032h,09ah,0fdh,03ah,022h,0fbh,026h,040h,0cdh,024h,000h,0ddh	; 81d7  ..>.2..:".&@.$..
-	defb 0e5h,0fdh,0e5h,006h,001h,011h,0f0h,000h,021h,000h,0ach,00eh,0f9h,03eh,000h,037h	; 81e7  ........!....>.7
-	defb 0cdh,010h,040h,0fdh,0e1h,0ddh,0e1h,008h,03ah,00bh,0bch,026h,040h,0cdh,024h,000h	; 81f7  ..@.....:..&@.$.
-	defb 0f3h,0f1h,032h,09ah,0fdh,008h,038h,002h,0a7h,0c9h,037h,0c9h,0cdh,04bh,082h,030h	; 8207  ..2...8...7..K.0
-	defb 0f9h,006h,001h,011h,0f0h,000h,021h,000h,0ach,0cdh,016h,081h,038h,024h,021h,041h	; 8217  ......!.....8$!A
-	defb 084h,011h,000h,0ach,006h,010h,01ah,0beh,020h,018h,023h,013h,010h,0f8h,021h,010h	; 8227  ........ .#...!.
-	defb 0ach,011h,070h,0bdh,001h,01ah,000h,0edh,0b0h,07eh,032h,009h,0bch,0cdh,051h,084h	; 8237  ..p......~2...Q.
-	defb 0a7h,0c9h,037h,0c9h,021h,000h,09ch,011h,000h,000h,006h,001h,0cdh,016h,081h,038h	; 8247  ..7.!..........8
-	defb 012h,021h,020h,09ch,011h,06ch,082h,006h,00eh,01ah,0beh,020h,006h,023h,013h,010h	; 8257  .! ..l..... .#..
-	defb 0f8h,0a7h,0c9h,037h,0c9h,051h,055h,049h,04eh,050h,04ch,020h,020h,02dh,042h,049h	; 8267  ...7.QUINPL  -BI
-	defb 054h,032h,02dh	; 8277
+; DATOS orden_hmmc_imagen: La orden HMMC de una imagen entera (R#36-R#46: a
+;   (0, 0), 256 x 212, 0xF0) que imagen (0x80E0) copia en 0xBDA0 (15 bytes:
+;   los 4 ultimos son el codigo de detras)
+;   0x81a7..0x81b2  (11 bytes)
+DATA_orden_hmmc_imagen:
+	defb 000h,000h,000h,000h,000h,001h,0d4h,000h,000h,000h,0f0h	; 81a7  ...........
+
+; ======================================================================
+; CODIGO 0x81b2..0x826c  (186 bytes)
+; ======================================================================
+
+
+disk_save_escribe:		; DISK SAVE (b:5EC6): si el disco metido es de Quinpl (0x824B), la firma de 0x8441 y la partida (0xBD70, 26 bytes, y el modo) en 0xAC00 y al sector 0xF0 (PHYDIO con Cy); Cy = 1 si no se pudo
+	call disco_es_quinpl		;81b2
+	jr nc,L_8211		;81b5
+	ld de,0ac00h		;81b7
+	ld hl,08441h		;81ba
+	ld bc,00010h		;81bd
+	ldir		;81c0
+	call junta_partida		;81c2
+	ld hl,0bd70h		;81c5   ; 0xBD70 casilla del reloj
+	ld de,0ac10h		;81c8
+	ld bc,0001ah		;81cb
+	ldir		;81ce
+	ld a,(0bc09h)		;81d0   ; 0xBC09 modo: 0 = 1P, 1 = 2P
+	ld (de),a			;81d3
+	di			;81d4
+	ld a,(0fd9ah)		;81d5
+	push af			;81d8
+	ld a,0c9h		;81d9
+	ld (0fd9ah),a		;81db
+	ld a,(0fb22h)		;81de
+	ld h,040h		;81e1
+	call 00024h		;81e3   ; BIOS ENASLT - Switches to specified slot and page definitively
+	push ix		;81e6
+	push iy		;81e8
+	ld b,001h		;81ea
+	ld de,000f0h		;81ec
+	ld hl,0ac00h		;81ef
+	ld c,0f9h		;81f2
+	ld a,000h		;81f4
+	scf			;81f6
+	call 04010h		;81f7
+	pop iy		;81fa
+	pop ix		;81fc
+	ex af,af'			;81fe
+	ld a,(0bc0bh)		;81ff   ; 0xBC0B slot del cartucho (formato ENASLT)
+	ld h,040h		;8202
+	call 00024h		;8204   ; BIOS ENASLT - Switches to specified slot and page definitively
+	di			;8207
+	pop af			;8208
+	ld (0fd9ah),a		;8209
+	ex af,af'			;820c
+	jr c,L_8211		;820d
+	and a			;820f   ; Cy = 0
+	ret			;8210
+L_8211:
+	scf			;8211   ; Cy = 1
+	ret			;8212
+disk_load_lee:		; DISK LOAD (b:5E42): si el disco es de Quinpl, el sector 0xF0 a 0xAC00; con la firma de 0x8441, la partida a 0xBD70 y el modo, y reparte_partida; Cy = 1 si no
+	call disco_es_quinpl		;8213   ; el disco metido es de Quinpl?
+	jr nc,L_8211		;8216
+	ld b,001h		;8218   ; el sector 0xF0 a 0xAC00
+	ld de,000f0h		;821a
+	ld hl,0ac00h		;821d
+	call lee_sectores		;8220
+	jr c,L_8249		;8223
+	ld hl,08441h		;8225   ; su firma (16 bytes) contra la de 0x8441
+	ld de,0ac00h		;8228
+	ld b,010h		;822b
+L_822D:
+	ld a,(de)			;822d
+	cp (hl)			;822e
+	jr nz,L_8249		;822f
+	inc hl			;8231
+	inc de			;8232
+	djnz L_822D		;8233
+	ld hl,0ac10h		;8235   ; la partida (26 bytes) a 0xBD70
+	ld de,0bd70h		;8238   ; 0xBD70 casilla del reloj
+	ld bc,0001ah		;823b
+	ldir		;823e
+	ld a,(hl)			;8240   ; y el modo (0xBC09)
+	ld (0bc09h),a		;8241   ; 0xBC09 modo: 0 = 1P, 1 = 2P
+	call reparte_partida		;8244   ; y a sus sitios (fase, vidas, objetos, puntuacion)
+	and a			;8247   ; Cy = 0
+	ret			;8248
+L_8249:
+	scf			;8249   ; Cy = 1
+	ret			;824a
+disco_es_quinpl:		; El disco metido es de Quinpl? Lee su sector 0 en 0x9C00 y compara los bytes 0x20-0x2D con "QUINPL  -BIT2-" (0x826C, la firma del sector de arranque); Cy = 1 si no
+	ld hl,09c00h		;824b   ; el sector 0 del disco metido a 0x9C00
+	ld de,00000h		;824e
+	ld b,001h		;8251
+	call lee_sectores		;8253
+	jr c,L_826A		;8256
+	ld hl,09c20h		;8258   ; sus bytes 0x20-0x2D contra "QUINPL  -BIT2-" (0x826C)
+	ld de,0826ch		;825b
+	ld b,00eh		;825e
+L_8260:
+	ld a,(de)			;8260
+	cp (hl)			;8261
+	jr nz,L_826A		;8262
+	inc hl			;8264
+	inc de			;8265
+	djnz L_8260		;8266
+	and a			;8268   ; Cy = 0: es de Quinpl
+	ret			;8269
+L_826A:
+	scf			;826a   ; Cy = 1: no lo es (o no se pudo leer)
+	ret			;826b
+
+; ----------------------------------------------------------------------
+; DATOS firma_disco: "QUINPL  -BIT2-" en ASCII: lo que disco_es_quinpl busca
+;   en el sector 0 (como el de arranque, 0xC020)
+;   0x826c..0x827a  (14 bytes)
+DATA_firma_disco:
+	defb 051h,055h,049h,04eh,050h,04ch,020h,020h,02dh,042h,049h,054h,032h,02dh	; 826c  QUINPL  -BIT2-
 
 ; ======================================================================
 ; CODIGO 0x827a..0x8348  (206 bytes)
@@ -425,7 +529,7 @@ DATA_firmas_opll:
 	defb 041h,050h,052h,04ch,04fh,050h,04ch,04ch,050h,041h,043h,032h,04fh,050h,04ch,04ch	; 8348  APRLOPLLPAC2OPLL
 
 ; ======================================================================
-; CODIGO 0x8358..0x83c5  (109 bytes)
+; CODIGO 0x8358..0x8441  (233 bytes)
 ; ======================================================================
 
 
@@ -491,20 +595,27 @@ prueba_sram:		; Abierta: si 0x5400 guarda 0x4D y 0x4F, es la SRAM (0xBC0E = 0x54
 	ld (0bc0fh),a		;83bb   ; 0xBC0F slot de la SRAM del FM-PAC
 	ld a,054h		;83be
 	ld (0bc0eh),a		;83c0   ; 0xBC0E SRAM del FM-PAC (0x54 si la hay)
-	jr $+62		;83c3
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x83c5..0x83e8  (35 bytes)
-DATA_83C5:
-	defb 03ah,00eh,0bch,0a7h,0c8h,0cdh,0e8h,083h,011h,000h,056h,001h,010h,000h,021h,041h	; 83c5  :.........V...!A
-	defb 084h,0edh,0b0h,0ebh,036h,000h,023h,036h,002h,023h,006h,018h,036h,000h,023h,010h	; 83d5  ....6.#6.#..6.#.
-	defb 0fbh,018h,019h	; 83e5
-
-; ======================================================================
-; CODIGO 0x83e8..0x8441  (89 bytes)
-; ======================================================================
-
-
+	jr cierra_sram		;83c3
+borra_partida:		; Borra la partida guardada en el FM-PAC (DEL al arrancar, b:40FA): firma de 0x8441 en 0x5600, fase 0 y 2 vidas, lo demas a 0 [b02:98D1]
+	ld a,(0bc0eh)		;83c5   ; 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+	and a			;83c8
+	ret z			;83c9
+	call abre_sram		;83ca   ; abre_sram: Pone la SRAM del FM-PAC en la pagina 1 y la abre
+	ld de,05600h		;83cd
+	ld bc,00010h		;83d0
+	ld hl,08441h		;83d3
+	ldir		;83d6
+	ex de,hl			;83d8
+	ld (hl),000h		;83d9
+	inc hl			;83db
+	ld (hl),002h		;83dc
+	inc hl			;83de
+	ld b,018h		;83df
+L_83E1:
+	ld (hl),000h		;83e1
+	inc hl			;83e3
+	djnz L_83E1		;83e4
+	jr cierra_sram		;83e6
 abre_sram:		; Pone la SRAM del FM-PAC en la pagina 1 y la abre (0x4D, 0x69) [b02:98F4]
 	di			;83e8
 	ld a,(0bc0eh)		;83e9   ; 0xBC0E SRAM del FM-PAC (0x54 si la hay)
@@ -563,7 +674,7 @@ DATA_firma_sram:
 	defb 020h,051h,055h,049h,04eh,050h,04ch,020h,020h,062h,079h,020h,042h,049h,054h,032h	; 8441   QUINPL  by BIT2
 
 ; ======================================================================
-; CODIGO 0x8451..0x846d  (28 bytes)
+; CODIGO 0x8451..0x84aa  (89 bytes)
 ; ======================================================================
 
 
@@ -579,20 +690,44 @@ reparte_partida:		; Fase, vidas, tanda y vuelta (4), objetos (10) y puntuacion (
 	ld bc,0000ch		;8467
 	ldir		;846a
 	ret			;846c
+junta_partida:		; La partida en 0xBD70: fase, vidas, tanda y vuelta (0xBC10, 4), objetos (0xBC20, 10) y puntuacion (0xBD00, 12); lo contrario de reparte_partida
+	ld de,0bd70h		;846d   ; 0xBD70 casilla del reloj
+	ld hl,0bc10h		;8470   ; 0xBC10 fase (0-0x33)
+	ld bc,00004h		;8473
+	ldir		;8476
+	ld hl,0bc20h		;8478   ; 0xBC20 objetos que lleva el jugador (5)
+	ld bc,0000ah		;847b
+	ldir		;847e
+	ld hl,0bd00h		;8480   ; 0xBD00 puntuacion en cifras (8)
+	ld bc,0000ch		;8483
+	ldir		;8486
+	ret			;8488
+guarda_partida:		; Guarda la partida en el FM-PAC (b:4B92, al acabar cada fase): junta_partida y, con la SRAM, la firma y los 26 bytes a 0x5600 [b02:999F]
+	call junta_partida		;8489   ; junta_partida: Lo contrario
+	ld a,(0bc0eh)		;848c   ; 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+	and a			;848f
+	ret z			;8490
+	call abre_sram		;8491   ; abre_sram: Pone la SRAM del FM-PAC en la pagina 1 y la abre
+	ld de,05600h		;8494
+	ld hl,08441h		;8497
+	ld bc,00010h		;849a
+	ldir		;849d
+	ld hl,0bd70h		;849f   ; 0xBD70 casilla del reloj
+	ld bc,0001ah		;84a2
+	ldir		;84a5
+	jp cierra_sram		;84a7   ; cierra_sram: La cierra y vuelve a poner el cartucho en la pagina 1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x846d..0x8500  (147 bytes)
-DATA_846D:
-	defb 011h,070h,0bdh,021h,010h,0bch,001h,004h,000h,0edh,0b0h,021h,020h,0bch,001h,00ah	; 846d  .p.!.......! ...
-	defb 000h,0edh,0b0h,021h,000h,0bdh,001h,00ch,000h,0edh,0b0h,0c9h,0cdh,06dh,084h,03ah	; 847d  ...!.........m.:
-	defb 00eh,0bch,0a7h,0c8h,0cdh,0e8h,083h,011h,000h,056h,021h,041h,084h,001h,010h,000h	; 848d  .........V!A....
-	defb 0edh,0b0h,021h,070h,0bdh,001h,01ah,000h,0edh,0b0h,0c3h,001h,084h,000h,000h,000h	; 849d  ..!p............
-	defb 000h,000h,000h,000h,000h,000h,000h,010h,000h,020h,0c0h,00ch,00ch,00ch,008h,000h	; 84ad  ......... ......
-	defb 000h,000h,000h,000h,000h,000h,000h,080h,000h,080h,000h,00ch,001h,005h,001h,000h	; 84bd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,048h,000h,000h,000h,000h,000h,004h,000h	; 84cd  ........H.......
-	defb 000h,000h,000h,000h,000h,000h,000h,080h,000h,000h,010h,000h,001h,004h,004h,000h	; 84dd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,044h,008h,004h,001h,000h	; 84ed  ...........D....
-	defb 000h,000h,000h	; 84fd
+; DATOS sin_lectores_84aa: Sin lectores (ni puntero ni lectura medida) detras
+;   de guarda_partida
+;   0x84aa..0x8500  (86 bytes)
+DATA_sin_lectores_84aa:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,010h,000h,020h,0c0h,00ch,00ch	; 84aa  ............ ...
+	defb 00ch,008h,000h,000h,000h,000h,000h,000h,000h,000h,080h,000h,080h,000h,00ch,001h	; 84ba  ................
+	defb 005h,001h,000h,000h,000h,000h,000h,000h,000h,000h,000h,048h,000h,000h,000h,000h	; 84ca  ...........H....
+	defb 000h,004h,000h,000h,000h,000h,000h,000h,000h,000h,080h,000h,000h,010h,000h,001h	; 84da  ................
+	defb 004h,004h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,044h,008h	; 84ea  ..............D.
+	defb 004h,001h,000h,000h,000h,000h	; 84fa
 
 ; ======================================================================
 ; CODIGO 0x8500..0x86c5  (453 bytes)
@@ -845,8 +980,11 @@ DATA_camino_presentacion:
 	defb 0fch,0ffh,0fdh,0ffh,0fdh,0ffh,000h,0ffh,002h,0ffh,003h,0ffh,003h,0ffh,004h,0ffh	; 88d9  ................
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x88e9..0x8a7c  (403 bytes)
-DATA_88E9:
+; DATOS resto_jefes: Byte a byte (99 %) lo mismo que el modulo jefes en estas
+;   direcciones: restos en los sectores 0x34-0x37; y desde 0x8500 lo pisan
+;   partida o jefes al empezar la primera fase
+;   0x88e9..0x8a7c  (403 bytes)
+DATA_resto_jefes:
 	defb 061h,08bh,0c3h,044h,08ah,0ddh,0e5h,0ddh,021h,040h,0dch,006h,006h,0c5h,0cdh,00ah	; 88e9  a..D....!@......
 	defb 089h,0dah,0b4h,089h,011h,010h,000h,0ddh,019h,0c1h,010h,0f1h,0ddh,0e1h,0c3h,044h	; 88f9  ...............D
 	defb 08ah,0fdh,07eh,004h,0feh,001h,028h,04ch,0feh,003h,028h,02fh,0fdh,07eh,00ah,0ddh	; 8909  ..~...(L..(/.~..
@@ -888,8 +1026,9 @@ DATA_jefe_a_dibujos:
 	defb 0d0h,0f0h,0d8h,0f8h,0e0h,0e8h,0a8h,0e8h,0a0h,0e8h,098h,0e8h,0b0h,0e8h	; 8adc  ..............
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8aea..0x8be0  (246 bytes)
-DATA_8AEA:
+; DATOS resto_jefes_2: Sigue la copia de jefes: sin lectores
+;   0x8aea..0x8be0  (246 bytes)
+DATA_resto_jefes_2:
 	defb 0fdh,07eh,00ch,087h,0cdh,054h,087h,0fdh,077h,002h,0c6h,004h,0fdh,077h,012h,023h	; 8aea  .~...T..w....w.#
 	defb 07eh,0fdh,077h,022h,0c6h,004h,0fdh,077h,032h,0fdh,07eh,00ah,0fdh,077h,000h,0fdh	; 8afa  ~.w"...w2.~..w..
 	defb 077h,010h,0c6h,010h,0fdh,077h,020h,0fdh,077h,030h,0fdh,07eh,00bh,0fdh,077h,001h	; 8b0a  w....w .w0.~..w.
@@ -970,8 +1109,9 @@ DATA_logotipo_colores:
 	defb 04fh,04fh,04fh,04fh,04fh,04fh,04fh,04fh,054h,054h,054h,054h,054h,054h,054h,054h	; 8ef0  OOOOOOOOTTTTTTTT
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8f00..0x9000  (256 bytes)
-DATA_8F00:
+; DATOS resto_jefes_3: Sigue la copia de jefes (100 %): sin lectores
+;   0x8f00..0x9000  (256 bytes)
+DATA_resto_jefes_3:
 	defb 002h,002h,002h,002h,003h,003h,003h,003h,003h,003h,004h,004h,004h,004h,006h,001h	; 8f00  ................
 	defb 0fdh,07eh,007h,0a7h,020h,002h,006h,0ffh,0fdh,07eh,00bh,0feh,010h,038h,00ah,0feh	; 8f10  .~.. ....~...8..
 	defb 0e0h,030h,010h,080h,0fdh,077h,00bh,0afh,0c9h,0fdh,036h,00bh,010h,0fdh,036h,007h	; 8f20  .0...w....6...6.

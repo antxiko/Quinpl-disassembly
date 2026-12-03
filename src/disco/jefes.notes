@@ -39,6 +39,60 @@ C 0x8FE6 8 puntos mas arriba
 C 0x9896 cada 8 cuadros (como b02:81D8)
 C 0x98A0 un paso mas
 C 0x9353 la 0x0C del cartucho, pero en la fase 0x33 el modulo de musica cargado es el 8 (b:71E7), que solo trae las canciones 1-5: el motor lee fuera de su tabla. Medido en openMSX (FS-A1GT): con PSG silencio; con MSX-MUSIC 9,5 s de algo que no es ninguna cancion y silencio. En el disco el final de la segunda vuelta se queda sin su musica
+D 0x8546 0x8584 tabla_enemigos_jefes La rutina de cada tipo de cosa en las fases de jefe (L_8538, 31 punteros): pieza_1b casi todas, pieza_18, pieza_1a y explosion_jefe (0x95D5) para 0x1D y 0x1E
+D 0x85AD 0x85BD tabla_objetos_jefes Los objetos en las fases de jefe (L_859F): los ocho a 0x86AF
+D 0x85CE 0x85DE tabla_jefes La rutina de cada jefe (L_85BD, 8 punteros): jefe_a, jefe_b (0x8B9B), jefe_c (0x8D6F) y jefe_final (0x9211)
+L 0x85DE huerfano_borra_ficha Codigo sin llamar en jefes (ni call, ni jp, ni puntero): borra los 16 bytes de IY y pone +0 = 0xEC; es una rutina de la partida que se quedo en este modulo
+L 0x864F huerfano_en_vista Codigo sin llamar en jefes: la cosa IY esta en las 24 filas que se ven (0xBC7B)? Cy = 1 si no; como objeto_en_vista de la partida [b03:BB21]
+L 0x95D5 explosion_jefe Cosa 0x1E (y 0x1D) en las fases de jefe: 16 trozos desde el centro del jefe vencido; no corre en la cobertura [b15:7F5A, la rutina cambia en el disco: pone +3 = 1 antes]
+D 0x9938 0x9A85 textos_jefe Los textos del jefe final (letras del juego, 0xFF salta de linea), con la errata de クインフ。ル (0x99D4); los escriben jefe_final_4 a jefe_final_texto_5 [b02:827A]
+D 0x9A85 0x9AF6 dibujos_jefe Dibujos de letras del final (cabecera 0xC0, alto, ancho y las letras): jefe_final y parpadeo_jefe (0x9ADC, 0x9AE3) [b02:8404]
+D 0x9E2E 0x9E4E resto_partida_2 Sigue la copia de partida (alli, los dibujos de las puertas): aqui sin lectores
+D 0x9E4E 0xA000 resto_partida_3 Sigue la copia de partida: sin lectores
+D 0xA000 0xA500 resto_juego Byte a byte lo mismo que el modulo juego en 0x7000-0x74FF: restos, sin lectores (y 0xA400-0xA4FF lo pisa la musica)
+D 0x96D0 0x9710 explosion_modos Los 32 modos de movimiento de los trozos de la explosion (+7 de la ficha): punteros a sus rutinas (0x9710-0x9882), el `jp (hl)` de 0x96C2
+L 0x8664 huerfano_en_vista_2 Codigo sin llamar en jefes: como huerfano_en_vista, con 2 puntos de margen arriba
+L 0x867C huerfano_en_vista_3 Codigo sin llamar en jefes: otra variante (0x15 de margen)
+L 0x85ED huerfano_borra_ficha_y_hueco Codigo sin llamar en jefes: lo mismo que partida:8622 (borra la ficha IY y copia la ficha borrada a su hueco de 0xDCE0)
+C 0x85ED +0x0F numero: el hueco es 0xDCE0 + numero * 32
+C 0x85FB los huecos de 0xDCE0
+C 0x8606 la ficha a cero
+C 0x8613 la ficha borrada al hueco (32 bytes)
+L 0x861B huerfano_borra_hueco Codigo sin llamar en jefes: lo mismo que partida:8650 (borra el hueco del numero de IY en 0xDCE0)
+C 0x861D +0x0F numero
+C 0x862B los huecos de 0xDCE0
+C 0x8634 a cero (32 bytes)
+C 0x8639 sus dos sprites fuera (Y 0xEC)
+C 0x867C la Y de la cosa (+0x08) contra la de la pantalla (0xBC7B) + 2
+C 0x868A + 0x15: por debajo de lo que se ve, Cy = 1
+C 0x9643 cuenta los cuadros (+0x05): uno si y uno no
+C 0x964D cuadro par: el sprite en la Y, X del trozo (+0x0A, +0x0B)
+C 0x965B cuadro impar, desde el paso 0x14 (+0x03): el sprite en la segunda posicion (+0x0C, +0x0D)
+C 0x96BD la palabra del modo en la tabla de 0x96D0
+C 0x96C2 a la rutina del modo
+C 0x9742 nibble bajo del paso: 0 = siguiente
+C 0x9747 X + E
+C 0x977E nibble alto del paso: 0 = siguiente
+C 0x9783 X + E
+C 0x97AE nibble bajo del paso: 0 = siguiente
+C 0x97B3 Y + E
+C 0x985A la tabla de pasos cortos (0x992E) segun +0x06
+C 0x9866 Y + 1 y X + 1
+C 0x986E la misma tabla
+C 0x987A Y + 1 y X - 1
+C 0x9882 la misma tabla
+C 0x988E Y - 1 y X - 1
+C 0x97DE nibble alto del paso: 0 = siguiente
+C 0x97E4 Y + E
+D 0x9AF6 0x9E2E resto_partida Desde aqui hasta 0x9FFF, byte a byte lo mismo que el modulo partida en estas direcciones: restos; las lecturas medidas en esta zona (tramo_guion, 0x7306) son del mapa de la fase cargado en 0x9C00, no de estos bytes
+L 0x974e curva_siguiente Paso siguiente, de 0 a 39 [b02:80C0]
+C 0x974e +0x06 cuadros
+C 0x9751 +0x06 cuadros
+C 0x9757 +0x06 cuadros
+L 0x975c curva_a_2 Las mismas curvas con los nibbles al reves [b02:80CE]
+L 0x9819 curva_b_7 0x98DE [b02:816C]
+L 0x981e curva_c_7 0x9906 [b02:8171]
+L 0x9827 curva_c_8 Y - 1 y X - 1, 0x9906 [b02:817A]
 L 0x876a jefe_vencido El jefe vencido: las cosas de 0xDCA0 a cero (0x878A) y en su sitio la explosion (una cosa 0x1E, b15:7F5A) [b15:70EF]
 C 0x876a +0x0A Y
 C 0x876d +0x0B X
@@ -578,6 +632,22 @@ C 0x95ac +0x01 X del sprite
 C 0x95b4 +0x21 pieza 2: X
 C 0x95bc +0x41 pieza 3: X
 C 0x95bf +0x51 pieza 4: X
+L 0x95e9 explosion_trozo Cada trozo en el sitio del jefe [b15:7F6A]
+C 0x95e9 +0x0A Y
+C 0x95ec +0x0B X
+C 0x95ef +0x0C paso del dibujo
+C 0x95f2 +0x0D paso
+C 0x95f5 +0x0E paso de la curva
+C 0x95f8 +0x0F golpes
+C 0x95fb +0x07 direccion (0 der, 0xFF izq)
+C 0x95ff +0x09 recarga
+C 0x9603 +0x03 trozo (paso)
+C 0x9607 +0x06 cuadros
+C 0x960b +0x08 cuenta
+C 0x960f +0x02 dibujo
+C 0x9613 fichas de 16 bytes
+C 0x9616 la siguiente
+C 0x9626 rellena_vram: DE bytes de la VRAM HL con A
 B 0x875b ===== Los jefes =====
 L 0x875b pieza_fuera Borra la pieza IY (16 bytes) y quita su sprite [b15:70E0]
 C 0x875d HL = la ficha
@@ -808,14 +878,73 @@ C 0x8cdf Cy = 1
 L 0x8da2 jefe_c_mira Direccion [b15:7727]
 C 0x8da2 +0x0B X
 C 0x8da8 +0x07 direccion (0 der, 0xFF izq)
+C 0x969b 0xBD7A cuenta cuadros; a los 0x90, fase superada (0xBD6C = 2), fundido y 0x878A
+L 0x96b2 mueve_por_tabla Mueve la pieza IY segun su modo (+7): rutina de 0x96D0 [b02:801E, la rutina cambia en el disco]
+L 0x96c3 mueve_por_tabla_2 Lo mismo con IY + 2 [b02:8029, la rutina cambia en el disco]
+L 0x9720 curva_a Movimiento por la curva de 0x98B6 (40 pasos): nibble alto Y - 1, bajo X + 1 [b02:809A, la rutina cambia en el disco]
+L 0x9725 curva_b La curva de 0x98DE [b02:809F, la rutina cambia en el disco]
+L 0x972a curva_c La curva de 0x9906 [b02:80A4, la rutina cambia en el disco]
+L 0x9730 curva_paso_jefe Un paso de la curva (+6): nibble alto = Y + D, nibble bajo = X + E [b02:80AA, la rutina cambia en el disco]
+L 0x9761 curva_b_2 0x98DE [b02:80D3, la rutina cambia en el disco]
+L 0x9766 curva_c_2 0x9906 [b02:80D8, la rutina cambia en el disco]
+L 0x976c curva_paso_2 Nibble bajo en Y, alto en X [b02:80DE, la rutina cambia en el disco]
+L 0x978c curva_a_3 Y + 1 y X + 1 [b02:80F3, la rutina cambia en el disco]
+L 0x9791 curva_b_3 0x98DE [b02:80F8, la rutina cambia en el disco]
+L 0x9796 curva_c_3 0x9906 [b02:80FD, la rutina cambia en el disco]
+L 0x97bc curva_a_4 Al reves, Y + 1 y X + 1 [b02:811B, la rutina cambia en el disco]
+L 0x97c1 curva_b_4 0x98DE [b02:8120, la rutina cambia en el disco]
+L 0x97c6 curva_c_4 0x9906 [b02:8125, la rutina cambia en el disco]
+L 0x97ee curva_a_5 Y + 1 y X - 1 [b02:8141, la rutina cambia en el disco]
+L 0x97f3 curva_b_5 0x98DE [b02:8146, la rutina cambia en el disco]
+L 0x97f8 curva_c_5 0x9906 [b02:814B, la rutina cambia en el disco]
+L 0x9801 curva_a_6 Al reves, Y + 1 y X - 1 [b02:8154, la rutina cambia en el disco]
+L 0x9806 curva_b_6 0x98DE [b02:8159, la rutina cambia en el disco]
+L 0x980b curva_c_6 0x9906 [b02:815E, la rutina cambia en el disco]
+L 0x9814 curva_a_7 Al reves, Y - 1 y X - 1 (0x98B6) [b02:8167, la rutina cambia en el disco]
+L 0x982c curva_b_8 0x98DE [b02:817F, la rutina cambia en el disco]
+L 0x9831 curva_a_8 0x98B6 [b02:8184, la rutina cambia en el disco]
+L 0x983a paso_corto El paso +6 de la curva corta de 0x992E (10 pasos): Z si no se mueve en este paso [b02:818D, la rutina cambia en el disco]
+L 0x984c paso_corto_siguiente Paso siguiente, de 0 a 9 [b02:81A3, la rutina cambia en el disco]
 L 0x9896 parpadeo_jefe Cada 8 cuadros cambia entre los dibujos de 0x9ADC y 0x9AE3 en la casilla 0x014F [b02:81D8, la rutina cambia en el disco]
 C 0x98a6 paso par: el dibujo de 0x9ADC; impar: el de 0x9AE3
+C 0x96a7 0xBD6C fase superada
+C 0x96ac 0xBD39 fundido de la paleta (1 apaga, 2/3 enciende)
+C 0x96af b15 cosas_a_cero: Las 16 cosas de 0xDCA0 a cero y sus sprites fuera
+C 0x96b5 +0x07 direccion (0 der, 0xFF izq)
+C 0x96ca mueve_por_tabla: Mueve la pieza IY segun su modo
+C 0x9730 +0x06 cuadros
+C 0x9733 tabla_byte: A =
+C 0x976c +0x06 cuadros
+C 0x976f tabla_byte: A =
+C 0x979c +0x06 cuadros
+C 0x979f tabla_byte: A =
+C 0x97cc +0x06 cuadros
+C 0x97cf tabla_byte: A =
+C 0x97fe curva_paso_jefe: Un paso de la curva
+C 0x9811 curva_paso_2: Nibble bajo en Y, alto en X
+C 0x983d +0x06 cuadros
+C 0x9840 tabla_byte: A =
+C 0x9843 Cy = 0
+C 0x9846 +0x0A Y
+C 0x9849 +0x0B X
+C 0x984c +0x06 cuadros
+C 0x984f +0x06 cuadros
+C 0x9856 +0x06 cuadros
 C 0x98b3 dibujo_letras: Un dibujo de letras en la casilla HL
 C 0x85c3 x2: palabras
 C 0x85c4 HL + A
+B 0x95d5 ===== La explosion del jefe =====
+L 0x962c explosion_mueve Los 16 trozos se mueven (0x96B2) y parpadean [b15:7FAD, la rutina cambia en el disco]
+L 0x9684 explosion_trozo_fuera Fuera (Y 0xEC); sigue en 0x8000 (la instruccion de 7FFE esta partida) [b15:7FF6, la rutina cambia en el disco]
+C 0x95d5 +0x03 trozo (paso)
+C 0x95e3 +0x0A Y
+C 0x95e6 +0x0B X
+C 0x9631 b02 mueve_por_tabla: Mueve la pieza IY segun su modo
+C 0x966e +0x0A Y
+C 0x9679 +0x0B X
+C 0x9686 +0x0A Y
 D 0x98b6 0x992e curvas_jefe Tres curvas de 40 pasos (nibble alto: paso en Y, bajo: en X) [b02:81F8]
 D 0x992e 0x9938 curva_corta La curva corta: 10 pasos (1 = se mueve) [b02:8270]
-D 0x9e2e 0x9e4e dibujos_puerta Los dibujos de las puertas: pequena (0x9E2E), mitades de la grande (0x9E35/0x9E38/0x9E3C/0x9E3F) y la grande entera (0x9E43) [b03:B9FE]
 D 0x8a7c 0x8aea jefe_a_dibujos Las tablas de dibujos del jefe: parpadeo (0x8A7C, 0x8A84, 0x8A8C) y por tipo y direccion (0x8A94-0x8ADA) [b15:7401]
 D 0x8d5f 0x8d6f jefe_b_dibujos Los dibujos del jefe 2 por direccion [b15:76E4]
 D 0x8ec2 0x8f0e jefe_c_curvas Las curvas del jefe 5 [b15:7847]
@@ -823,6 +952,11 @@ D 0x9190 0x9211 piezas_curvas Las curvas de las piezas (0x9190, 0x91A1, 0x91B1, 
 D 0x95c3 0x95d5 jefe_final_dibujos Los dibujos del jefe final (3 bytes por paso) [b15:7F48]
 # --- AUTO (tools/anota_disco.py) ---
 C 0x8584 0xCF00 objetos (16 x 16 bytes)
+C 0x8653 0xBC7B scroll: fila de casillas de arriba
+C 0x8668 0xBC7B scroll: fila de casillas de arriba
+C 0x8680 0xBC7B scroll: fila de casillas de arriba
+C 0x8692 0xBC7B scroll: fila de casillas de arriba
+C 0x86a4 0xBC43 lineas de scroll dentro de la casilla
 C 0x86bd 0xBC7B scroll: fila de casillas de arriba
 C 0x86c1 0xBC4F fila de arriba del todo del tablero
 C 0x86cb sube_pantalla: Sube todo una linea (juego)
@@ -834,6 +968,7 @@ C 0x86fd 0xBC09 modo: 0 = 1P, 1 = 2P
 C 0x8703 0xBD34 fase especial
 C 0x8727 0xBD34 fase especial
 C 0x8731 0xBD35 turno en la fase especial
+C 0x9698 pide_musica: Musica A (juego)
 C 0x8528 fichas de 16 bytes
 C 0x852b la siguiente
 C 0x853b x2: palabras
@@ -842,7 +977,18 @@ C 0x8591 fichas de 16 bytes
 C 0x8594 la siguiente
 C 0x85a2 x2: palabras
 C 0x85a3 HL + A
+C 0x85e0 HL = la ficha
+C 0x85e8 sprite fuera (Y 0xEC)
+C 0x8602 HL = la ficha
+C 0x860b sprite fuera (Y 0xEC)
 C 0x8646 HL = la ficha
+C 0x8660 Cy = 0
+C 0x8662 Cy = 1
+C 0x869c x2
+C 0x869d x4
+C 0x869e x8
+C 0x86ab Cy = 0
+C 0x86ad Cy = 1
 C 0x86e8 x2
 C 0x86e9 x4
 C 0x86ea x8
@@ -851,3 +997,7 @@ C 0x8720 abajo
 C 0x873b sprite fuera (Y 0xEC)
 C 0x8754 HL + A
 C 0x8757 acarreo
+C 0x968c fichas de 16 bytes
+C 0x968f la siguiente
+C 0x96b8 x2: palabras
+C 0x96b9 HL + A

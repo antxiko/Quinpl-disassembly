@@ -29,7 +29,6 @@ L 0xA18F aparece_cosa Fuera de jefe, contrarreloj, traje 2 y segunda vuelta: cad
 C 0xA1A4 0xE242 cuenta los cuadros del segundo (60)
 L 0xA1DE cosa_nueva Hueco libre: tipo 0x1D
 L 0xA1E7 borra_cosa Borra la ficha de 16 bytes IY y quita su sprite
-L 0xA1F6 enemigo_a_jefe Copia el enemigo IY (32 bytes) al hueco del jefe de su numero (+0x0F) en 0xE7E0 y lo borra de aqui
 L 0xA224 borra_hueco_jefe Borra el hueco del jefe del numero de IY
 L 0xA24D borra_ficha Borra los 16 bytes de IY
 B 0xA258 ===== Los enemigos que andan =====
@@ -441,3 +440,4 @@ C 0xBA27 compara las tres casillas
 C 0xBE87 un hueco de sprite libre entre los 9?
 C 0xBE8D el siguiente
 C 0xBE91 no hay
+L 0xA1F6 enemigo_a_jefe Borra la ficha IY (32 bytes, sus dos sprites fuera) y copia esa ficha ya borrada al hueco de su numero (+0x0F) en 0xE7E0: quedan vacias las dos (el nombre viene de donde lo llaman: sale_de_pantalla y aturdido_fin)

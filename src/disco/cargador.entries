@@ -1,0 +1,6 @@
+# Codigo del cargador que no corre en la cobertura (caminos de error y la proteccion): corre copiado en 0xC800
+0x80BC   # error_carga (0xC899)
+0x80E8   # escribe_texto_c8 (0xC8C5)
+0x8131   # gestor_errores: el DISKVE de la proteccion (0x83A3 salta aqui)
+0x815A   # proteccion_busca
+0x816C   # proteccion_cuenta

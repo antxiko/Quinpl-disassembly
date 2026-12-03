@@ -10,8 +10,10 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4000..0x4010  (16 bytes)
-DATA_4000:
+; DATOS sin_cabecera: Ceros: el disco no lleva la cabecera "AB" del cartucho
+;   (el cargador salta directo a 0x4010)
+;   0x4000..0x4010  (16 bytes)
+DATA_sin_cabecera:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 4000  ................
 
 ; ======================================================================
@@ -162,7 +164,7 @@ titulo:		; Pantalla del titulo: dibujo, letrero de 1P / 2P MODE, espera la elecc
 	inc a			;4122
 	ld (0bc02h),a		;4123
 	call 00041h		;4126   ; BIOS DISSCR - Inhibits the screen display
-	call borra_todo		;4129
+	call L_4FE1		;4129
 	call silencio		;412c
 	call borra_puntuacion		;412f
 	call introduccion		;4132
@@ -499,9 +501,18 @@ DATA_colores_decenas:
 	defb 073h,003h,073h,005h,073h,005h,036h,003h	; 43f7  s.s.s.6.
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x43ff..0x440b  (12 bytes)
-DATA_43FF:
-	defb 054h,005h,043h,004h,032h,003h,021h,002h,000h,00eh,017h,025h	; 43ff  T.C.2.!....%
+; DATOS colores_comunes: Ocho bytes de paleta que colores_de_fase copia en
+;   0xBDB2 [b00:4413]
+;   0x43ff..0x4407  (8 bytes)
+DATA_colores_comunes:
+	defb 054h,005h,043h,004h,032h,003h,021h,002h	; 43ff  T.C.2.!.
+
+; ----------------------------------------------------------------------
+; DATOS fases_demo: Las fases de las cuatro demos (elige_demo, 0x5DC7); sus
+;   pulsaciones se leen del disco (sector 0x3C + demo) a 0x7E00
+;   0x4407..0x440b  (4 bytes)
+DATA_fases_demo:
+	defb 000h,00eh,017h,025h	; 4407
 
 ; ======================================================================
 ; CODIGO 0x440b..0x4b98  (1933 bytes)
@@ -1448,10 +1459,18 @@ DATA_letrero_tiempo:
 	defb 012h,01fh,01eh,025h,023h,010h,010h,010h,010h,010h,010h,00ch,003h,000h,0ffh	; 4bcc  ...%#..........
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4bdb..0x4bf1  (22 bytes)
-DATA_4BDB:
-	defb 023h,013h,01fh,022h,015h,0ffh,0f8h,04bh,0ffh,04bh,006h,04ch,00dh,04ch,006h,04ch	; 4bdb  #.."...K.K.L.L.L
-	defb 0ffh,04bh,0f8h,04bh,0f1h,04bh	; 4beb
+; DATOS letrero_score: Letrero "SCORE" (0xFF al final) de game over y de los
+;   resultados (0x45FA, 0x485E, 0x4AD0) [b00:4C79]
+;   0x4bdb..0x4be1  (6 bytes)
+DATA_letrero_score:
+	defb 023h,013h,01fh,022h,015h,0ffh	; 4bdb
+
+; ----------------------------------------------------------------------
+; DATOS celebra_dibujos: Los 8 pasos de la animacion de fase superada:
+;   punteros a sus dibujos de letras (L_47C5) [b00:4C7F]
+;   0x4be1..0x4bf1  (16 bytes)
+DATA_celebra_dibujos:
+	defb 0f8h,04bh,0ffh,04bh,006h,04ch,00dh,04ch,006h,04ch,0ffh,04bh,0f8h,04bh,0f1h,04bh	; 4be1  .K.K.L.L.L.K.K.K
 
 ; ----------------------------------------------------------------------
 ; DATOS celebra_textos: Los textos de esos pasos [b00:4C8F]
@@ -1462,12 +1481,14 @@ DATA_celebra_textos:
 	defb 0f2h,0fdh,0f3h	; 4c11
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4c14..0x4c1a  (6 bytes)
-DATA_4C14:
+; DATOS muneco_dibujos: Los dibujos de sprite del muneco que habla (0x80,
+;   0xB0, 0xC8 y 0x88, 0xB8, 0xD0), para muneco_habla
+;   0x4c14..0x4c1a  (6 bytes)
+DATA_muneco_dibujos:
 	defb 080h,0b0h,0c8h,088h,0b8h,0d0h	; 4c14
 
 ; ======================================================================
-; CODIGO 0x4c1a..0x4d15  (251 bytes)
+; CODIGO 0x4c1a..0x4d6d  (339 bytes)
 ; ======================================================================
 
 
@@ -1602,17 +1623,16 @@ pon_r23:		; R#23 (scroll vertical) = 0xBC78 [b00:4DA3]
 	ld a,097h		;4d10
 	out (c),a		;4d12
 	ret			;4d14
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4d15..0x4d23  (14 bytes)
-DATA_4D15:
-	defb 0f3h,03ah,007h,000h,03ch,04fh,0afh,0edh,079h,03eh,097h,0edh,079h,0c9h	; 4d15  .:..<O..y>..y.
-
-; ======================================================================
-; CODIGO 0x4d23..0x4d6d  (74 bytes)
-; ======================================================================
-
-
+huerfano_r23_cero:		; Codigo sin llamar (ni call, ni jp, ni puntero en el disco): R#23 = 0 [b00:4DB3]
+	di			;4d15
+	ld a,(00007h)		;4d16   ; 0x0007 puerto del VDP de la BIOS
+	inc a			;4d19   ; +1: el de control
+	ld c,a			;4d1a   ; en C
+	xor a			;4d1b
+	out (c),a		;4d1c
+	ld a,097h		;4d1e
+	out (c),a		;4d20
+	ret			;4d22
 pon_paleta:		; Paleta A de la tabla de 0x4D6D: a 0xBD3D y copiada en 0xBDB0 (en contrarreloj, todo a 0 para encenderla poco a poco) [b00:4DE3]
 	ld hl,04d6dh		;4d23
 	add a,a			;4d26   ; x2: palabras
@@ -1662,10 +1682,27 @@ L_4D65:
 	ret			;4d6c
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4d6d..0x4f4d  (480 bytes)
-DATA_4D6D:
+; DATOS paletas: Las paletas 0-14: punteros a sus 32 bytes (pon_paleta,
+;   0x4D23) [b00:4E2D]
+;   0x4d6d..0x4d8b  (30 bytes)
+DATA_paletas:
 	defb 08dh,04dh,0adh,04dh,0cdh,04dh,0edh,04dh,00dh,04eh,02dh,04eh,04dh,04eh,00dh,04fh	; 4d6d  .M.M.M.M.N-NMN.O
-	defb 06dh,04eh,08dh,04eh,0adh,04eh,0cdh,04eh,0edh,04eh,02dh,04fh,02dh,04fh,0c9h,087h	; 4d7d  mN.N.N.N.N-O-O..
+	defb 06dh,04eh,08dh,04eh,0adh,04eh,0cdh,04eh,0edh,04eh,02dh,04fh,02dh,04fh	; 4d7d  mN.N.N.N.N-O-O
+
+; ----------------------------------------------------------------------
+; DATOS paleta_15: El puntero de la paleta 15, la de la presentacion
+;   (juego_8000:851F): 0x87C9, el principio de camino_presentacion; esos 32
+;   bytes son a la vez la paleta y los primeros pasos del camino (como en el
+;   cartucho, b01:78C9)
+;   0x4d8b..0x4d8d  (2 bytes)
+DATA_paleta_15:
+	defb 0c9h,087h	; 4d8b
+
+; ----------------------------------------------------------------------
+; DATOS paletas_datos: Los colores de las paletas (16 x 2 bytes: rojo*16 +
+;   azul, verde) [b00:4E4D]
+;   0x4d8d..0x4f4d  (448 bytes)
+DATA_paletas_datos:
 	defb 020h,001h,031h,001h,041h,001h,051h,001h,064h,005h,074h,004h,063h,004h,073h,003h	; 4d8d   .1.A.Q.d.t.c.s.
 	defb 073h,002h,033h,006h,044h,004h,033h,005h,011h,004h,022h,002h,077h,007h,000h,000h	; 4d9d  s.3.D.3...".w...
 	defb 010h,003h,021h,004h,032h,005h,070h,006h,015h,001h,027h,002h,027h,004h,071h,001h	; 4dad  ..!.2.p...'.'.q.
@@ -1767,7 +1804,7 @@ DATA_orden_hmmm_letra:
 	defb 000h,000h,000h,003h,000h,000h,000h,000h,008h,000h,008h,000h,000h,000h,0d0h	; 4fa5  ...............
 
 ; ======================================================================
-; CODIGO 0x4fb4..0x4fc7  (19 bytes)
+; CODIGO 0x4fb4..0x5267  (691 bytes)
 ; ======================================================================
 
 
@@ -1783,24 +1820,28 @@ texto:		; Las letras de DE en la casilla HL, seguidas, hasta 0xFF [b00:5129, la 
 	inc de			;4fc3
 	inc hl			;4fc4
 	jr texto		;4fc5
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4fc7..0x4fe1  (26 bytes)
-DATA_4FC7:
-	defb 0afh,03ah,090h,0bdh,03ah,090h,0bdh,0feh,008h,038h,0f9h,0afh,032h,090h,0bdh,01ah	; 4fc7  .:..:....8..2...
-	defb 0feh,0ffh,0c8h,0cdh,068h,04fh,013h,023h,018h,0eah	; 4fd7  ....hO.#..
-
-; ======================================================================
-; CODIGO 0x4fe1..0x507f  (158 bytes)
-; ======================================================================
-
-
-borra_todo:		; Pantalla apagada y a cero 0xBC18-0xE067 y 0xC000-0xCFFF [b00:514E, la rutina cambia en el disco]
+huerfano_texto:		; Codigo sin llamar (no esta en el cartucho): escribe el texto DE desde la casilla HL, una letra cada 8 cuadros (0xBD90), hasta 0xFF
+	xor a			;4fc7
+	ld a,(0bd90h)		;4fc8   ; 0xBD90 contador de cuadros 0
+L_4FCB:
+	ld a,(0bd90h)		;4fcb   ; 0xBD90 contador de cuadros 0
+	cp 008h		;4fce
+	jr c,L_4FCB		;4fd0
+	xor a			;4fd2
+	ld (0bd90h),a		;4fd3   ; 0xBD90 contador de cuadros 0
+	ld a,(de)			;4fd6
+	cp 0ffh		;4fd7
+	ret z			;4fd9
+	call letra		;4fda
+	inc de			;4fdd
+	inc hl			;4fde
+	jr L_4FCB		;4fdf
+L_4FE1:
 	call 00041h		;4fe1   ; BIOS DISSCR - Inhibits the screen display
 	xor a			;4fe4
 	ld (0bc10h),a		;4fe5   ; 0xBC10 fase (0-0x33)
 	ld (0bc13h),a		;4fe8   ; 0xBC13 segunda vuelta
-	ld (0bc12h),a		;4feb
+	ld (0bc12h),a		;4feb   ; 0xBC12 tanda de musica de la fase
 	ld (0bc11h),a		;4fee   ; 0xBC11 vidas de reserva (BCD)
 	ld hl,0bc17h		;4ff1   ; 0xBC17 la interrupcion mueve la partida
 	ld bc,00050h		;4ff4
@@ -1885,19 +1926,34 @@ L_5079:
 	add hl,de			;507b
 	djnz L_5079		;507c
 	ret			;507e
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x507f..0x50a9  (42 bytes)
-DATA_507F:
-	defb 0fdh,0e5h,0e1h,006h,020h,036h,000h,023h,010h,0fbh,0fdh,036h,000h,0ech,0fdh,036h	; 507f  .... 6.#...6...6
-	defb 010h,0ech,0c9h,0fdh,07eh,000h,0ddh,096h,000h,0b8h,0d8h,0b9h,038h,002h,037h,0c9h	; 508f  ....~.......8.7.
-	defb 0afh,0c9h,0fdh,07eh,001h,0ddh,096h,001h,018h,0efh	; 509f  ...~......
-
-; ======================================================================
-; CODIGO 0x50a9..0x5267  (446 bytes)
-; ======================================================================
-
-
+huerfano_borra_32:		; Codigo sin llamar: borra los 32 bytes de IY y quita sus dos sprites [b00:51E5]
+	push iy		;507f
+	pop hl			;5081   ; HL = la ficha
+	ld b,020h		;5082
+L_5084:
+	ld (hl),000h		;5084
+	inc hl			;5086
+	djnz L_5084		;5087
+	ld (iy+000h),0ech		;5089   ; sprite fuera (Y 0xEC)
+	ld (iy+010h),0ech		;508d
+	ret			;5091
+huerfano_cerca_y:		; Codigo sin llamar: Cy si (Y de IY - Y de IX) esta entre B y C [b00:51F8]
+	ld a,(iy+000h)		;5092
+	sub (ix+000h)		;5095
+L_5098:
+	cp b			;5098
+	ret c			;5099
+	cp c			;509a
+	jr c,L_509F		;509b
+	scf			;509d   ; Cy = 1
+	ret			;509e
+L_509F:
+	xor a			;509f
+	ret			;50a0
+huerfano_cerca_x:		; Codigo sin llamar: lo mismo con la X [b00:5207]
+	ld a,(iy+001h)		;50a1
+	sub (ix+001h)		;50a4
+	jr L_5098		;50a7
 L_50A9:
 	ld a,001h		;50a9
 	ld (0bc02h),a		;50ab
@@ -2111,7 +2167,7 @@ L_5251:
 	ld de,0f400h		;525b
 	ld bc,00800h		;525e
 	call 0005ch		;5261   ; BIOS LDIRVM - Block transfers to VRAM from memory
-	jp sprites_copia		;5264   ; sprites_copia: Copia la tabla de patrones de 0xF000 a 0xE800
+	jp sprites_copia		;5264
 
 ; ----------------------------------------------------------------------
 ; DATOS enemigos_por_fase: El juego de enemigos de cada una de las 52 fases
@@ -2134,8 +2190,10 @@ DATA_enemigos_juegos:
 	defb 00ch,000h,018h,00ah,00ch,000h,001h,00eh,011h,013h,005h,001h	; 52cb  ............
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x52d7..0x5307  (48 bytes)
-DATA_52D7:
+; DATOS piezas_punteros: Donde esta cada pieza (24 punteros de 0xA280 a
+;   0xBB00): L_514C copia de alli BC bytes
+;   0x52d7..0x5307  (48 bytes)
+DATA_piezas_punteros:
 	defb 080h,0a2h,080h,0a3h,000h,0a4h,000h,0a5h,000h,0a6h,000h,0a7h,000h,0a8h,000h,0a9h	; 52d7  ................
 	defb 000h,0aah,000h,0abh,000h,0ach,000h,0aeh,000h,0b0h,000h,0b1h,000h,0b2h,000h,0b3h	; 52e7  ................
 	defb 000h,0b4h,000h,0b5h,000h,0b6h,000h,0b7h,000h,0b8h,000h,0b9h,000h,0bah,000h,0bbh	; 52f7  ................
@@ -2148,12 +2206,14 @@ DATA_colores_sprites_tabla:
 	defb 006h,068h,006h,068h,006h,068h,006h,068h,006h,068h,006h,068h	; 5317  .h.h.h.h.h.h
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5323..0x532d  (10 bytes)
-DATA_5323:
+; DATOS resto_5323: Cinco palabras 0x6806 detras de los colores de los
+;   sprites: sin lectores (ni puntero ni lectura medida)
+;   0x5323..0x532d  (10 bytes)
+DATA_resto_5323:
 	defb 006h,068h,006h,068h,006h,068h,006h,068h,006h,068h	; 5323  .h.h.h.h.h
 
 ; ======================================================================
-; CODIGO 0x532d..0x532f  (2 bytes)
+; CODIGO 0x532d..0x53f3  (198 bytes)
 ; ======================================================================
 
 
@@ -2161,36 +2221,30 @@ DATA_5323:
 ; ----------------------------------------------------------------------
 ; ===== Sprites a la VRAM =====
 ; ----------------------------------------------------------------------
-manda_sprites:		; Los atributos de 0xBC80 a la VRAM 0xFA00 (salta lo que hay debajo, de una version anterior) [b00:5498, la rutina cambia en el disco]
-	jr $+25		;532d
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x532f..0x5346  (23 bytes)
-DATA_532F:
-	defb 03ah,078h,0bch,0c6h,0ech,0feh,0d8h,020h,002h,03eh,0d7h,032h,080h,0bch,032h,084h	; 532f  :x..... .>.2..2.
-	defb 0bch,032h,088h,0bch,032h,08ch,0bch	; 533f
-
-; ======================================================================
-; CODIGO 0x5346..0x5352  (12 bytes)
-; ======================================================================
-
-
-L_5346:
+manda_sprites:		; Los atributos de 0xBC80 a la VRAM 0xFA00 (salta lo que hay debajo, de una version anterior) [b00:5498]
+	jr manda_sprites_de_verdad		;532d
+sprites_viejo:		; Codigo saltado (el jr de 0x532D): ponia la Y de los cuatro primeros sprites con R#23 (0xBC78 - 0x14) [b00:549A]
+	ld a,(0bc78h)		;532f   ; 0xBC78 R#23: scroll vertical
+	add a,0ech		;5332
+	cp 0d8h		;5334
+	jr nz,L_533A		;5336
+	ld a,0d7h		;5338
+L_533A:
+	ld (0bc80h),a		;533a   ; 0xBC80 atributos de los sprites
+	ld (0bc84h),a		;533d
+	ld (0bc88h),a		;5340
+	ld (0bc8ch),a		;5343
+manda_sprites_de_verdad:		; 128 bytes de 0xBC80 a VRAM 0xFA00 (0x5D0C) [b00:54B1]
 	ld de,0fa00h		;5346
 	ld hl,0bc80h		;5349   ; 0xBC80 atributos de los sprites
 	ld bc,00080h		;534c
-	jp copia_a_vram		;534f
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5352..0x5360  (14 bytes)
-DATA_5352:
-	defb 021h,000h,0fah,03ah,078h,0bch,0c6h,0ech,001h,080h,000h,0c3h,0ddh,05ch	; 5352  !..:x........\
-
-; ======================================================================
-; CODIGO 0x5360..0x537b  (27 bytes)
-; ======================================================================
-
-
+	jp copia_a_vram		;534f   ; copia_a_vram: BC bytes de HL a la VRAM DE
+sprites_fuera_viejo:		; Codigo saltado (detras del jp de 0x534F, sin llamadas): rellenaba los 128 bytes de atributos de 0xFA00 con R#23 - 0x14
+	ld hl,0fa00h		;5352
+	ld a,(0bc78h)		;5355   ; 0xBC78 R#23: scroll vertical
+	add a,0ech		;5358
+	ld bc,00080h		;535a
+	jp rellena_vram		;535d   ; rellena_vram: DE bytes de la VRAM HL con A
 prepara_sprites:		; Los 32 objetos de 0xDC00 (16 bytes) a la tabla de atributos de 0xBC80: Y + R#23, X y dibujo [b00:54CB]
 	ld hl,0dc00h		;5360   ; 0xDC00 objetos-sprite (32 x 16 bytes)
 	ld de,0bc80h		;5363   ; 0xBC80 atributos de los sprites
@@ -2207,37 +2261,22 @@ L_5373:
 	inc de			;5374
 	inc hl			;5375
 	ld bc,00002h		;5376
-	jr $+5		;5379   ; se salta `ld bc,3`: copia dos bytes (X y dibujo), el color no
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x537b..0x537e  (3 bytes)
-DATA_537B:
-	defb 001h,003h,000h	; 537b
-
-; ======================================================================
-; CODIGO 0x537e..0x5389  (11 bytes)
-; ======================================================================
-
-
+	jr copia_xy		;5379   ; se salta `ld bc,3`: copia dos bytes (X y dibujo), el color no
+bc_3:		; Codigo saltado: el jr de 0x5379 se salta este `ld bc,3` y entra en el ldir [b00:54E6]
+	ld bc,00003h		;537b
 copia_xy:		; X y dibujo [b00:54E9]
 	ldir		;537e   ; X y dibujo
 	inc de			;5380   ; se salta el color
 	ld bc,0000dh		;5381   ; el resto de la ficha (13 bytes)
 	add hl,bc			;5384
 	pop bc			;5385
-	djnz $-30		;5386   ; los 32
+	djnz L_5368		;5386   ; los 32
 	ret			;5388
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5389..0x5395  (12 bytes)
 colores_viejo:		; Codigo sin llamar: 512 bytes de 0xC000 a la tabla de colores de los sprites (0xF800) [b00:54F4]
-	defb 021h,000h,0c0h,011h,000h,0f8h,001h,000h,002h,0c3h,05ch,000h	; 5389  !.........\.
-
-; ======================================================================
-; CODIGO 0x5395..0x53f3  (94 bytes)
-; ======================================================================
-
-
+	ld hl,0c000h		;5389
+	ld de,0f800h		;538c
+	ld bc,00200h		;538f
+	jp 0005ch		;5392   ; BIOS LDIRVM - Block transfers to VRAM from memory
 espera_musica:		; Espera a que acabe la musica (0xBDD2, 0xBDD3, 0xBDD1); en la demo, una pulsacion la corta [b00:5500]
 	xor a			;5395
 	ld (0bd90h),a		;5396   ; 0xBD90 contador de cuadros 0
@@ -2302,8 +2341,11 @@ interrupcion:		; H.KEYI: lee S#1 y S#2, mueve la partida y vuelve por su cuenta 
 	ret			;53f2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x53f3..0x53f9  (6 bytes)
-DATA_53F3:
+; DATOS registros_estado: Lo que la interrupcion (0x53BE) manda a R#15 con
+;   outi: 1 (para leer S#1), 2 (S#2) y 0 (vuelve a S#0); cada valor con su
+;   0x8F
+;   0x53f3..0x53f9  (6 bytes)
+DATA_registros_estado:
 	defb 001h,08fh,002h,08fh,000h,08fh	; 53f3
 
 ; ======================================================================
@@ -2359,15 +2401,15 @@ retrazado:		; La parte de arriba: R#23 (0xBC78) en la lista de 0xBD20 y fuera [b
 	outi		;544e
 	outi		;5450
 L_5452:
-	ld a,(0bc02h)		;5452
+	ld a,(0bc02h)		;5452   ; 0xBC02: motor de musica parado (se pone a 1 antes de tocar el disco, b:40DE y b:5F12; carga_musica, b:7224, lo deja a 0)
 	and a			;5455
 	jr nz,L_5469		;5456
-	ld a,(0bc14h)		;5458
+	ld a,(0bc14h)		;5458   ; 0xBC14: el motor ya esta corriendo (no se reentra)
 	and a			;545b
 	jr nz,L_5469		;545c
 	inc a			;545e
 	ld (0bc14h),a		;545f
-	call 0a400h		;5462
+	call 0a400h		;5462   ; el motor del modulo de musica cargado en 0xA400
 	xor a			;5465
 	ld (0bc14h),a		;5466
 L_5469:
@@ -2705,11 +2747,11 @@ DATA_teclas_a_palanca:
 	defb 000h,001h,003h,002h,005h,001h,004h,001h,007h,008h,003h,001h,006h,007h,000h	; 56b0  ...............
 
 ; ======================================================================
-; CODIGO 0x56bf..0x5705  (70 bytes)
+; CODIGO 0x56bf..0x5768  (169 bytes)
 ; ======================================================================
 
 
-mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las pulsaciones salen del banco 0x10 (0xBC07) [b00:5769, la rutina cambia en el disco]
+mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, 0x570B); las pulsaciones salen del banco 0x10 (0xBC07) [b00:5769, la rutina cambia en el disco]
 	ld a,(0bc05h)		;56bf   ; 0xBC05 la demo esta en marcha
 	and a			;56c2
 	jp z,mandos_de_verdad		;56c3
@@ -2718,7 +2760,7 @@ mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las puls
 	jr z,$-36		;56ca
 	ld a,(0bd94h)		;56cc   ; cada 16 cuadros un byte nuevo
 	cp 010h		;56cf
-	jr c,$+58		;56d1
+	jr c,demo_cortar		;56d1
 	xor a			;56d3
 	ld (0bd94h),a		;56d4   ; 0xBD94 contador de cuadros 4 (demo)
 	ld hl,(0bc07h)		;56d7   ; banco 0x10: el byte grabado de la demo (palanca en el nibble bajo; 0x10 boton A, 0x20 boton B, 0x30 los dos)
@@ -2731,31 +2773,23 @@ mandos_demo:		; En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las puls
 	ld a,b			;56e5
 	and 0f0h		;56e6
 	and a			;56e8
-	jr z,$+34		;56e9
+	jr z,demo_cortar		;56e9
 	cp 010h		;56eb
 	jr nz,L_56F4		;56ed
 	ld (0bd50h),a		;56ef
-	jr $+25		;56f2
+	jr demo_cortar		;56f2
 L_56F4:
 	cp 020h		;56f4
 	jr nz,L_56FD		;56f6
 	ld (0bd52h),a		;56f8
-	jr $+16		;56fb
+	jr demo_cortar		;56fb
 L_56FD:
 	ld (0bd50h),a		;56fd
 	ld (0bd52h),a		;5700
-	jr $+8		;5703
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5705..0x570b  (6 bytes)
-DATA_5705:
-	defb 0cdh,00bh,057h,0c3h,001h,056h	; 5705
-
-; ======================================================================
-; CODIGO 0x570b..0x5768  (93 bytes)
-; ======================================================================
-
-
+	jr demo_cortar		;5703
+demo_cortar_viejo:		; Codigo saltado (el jr de 0x5703): llamaba a demo_cortar y seguia en 0x5601
+	call demo_cortar		;5705   ; y los botones de verdad solo para cortar la demo
+	jp L_5601		;5708
 demo_cortar:		; Cualquier disparador 1 o ESPACIO -> 0xBD5A; disparador 2 o GRAPH -> 0xBD5B [b00:57BD, la rutina cambia en el disco]
 	ld a,001h		;570b
 	call 000d8h		;570d   ; BIOS GTTRIG - Returns current trigger status
@@ -2816,8 +2850,10 @@ L_5765:
 	jp cuenta_cuadros		;5765   ; cuenta_cuadros: Los ocho contadores de cuadros de 0xBD90-0xE647 + 1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5768..0x57b4  (76 bytes)
-DATA_5768:
+; DATOS letreros_continue: Letreros de GAME OVER, CONTINUE y END (letras del
+;   juego, 0xFF al final), para game_over (0x45F1, 0x4613, 0x461C) [b00:581A]
+;   0x5768..0x57b4  (76 bytes)
+DATA_letreros_continue:
 	defb 023h,013h,01fh,022h,015h,00ah,015h,01eh,014h,010h,010h,010h,010h,010h,010h,024h	; 5768  #.."...........$
 	defb 022h,017h,00dh,011h,0ffh,013h,01fh,01eh,024h,019h,01eh,025h,015h,010h,024h,022h	; 5778  ".......$..%..$"
 	defb 017h,00dh,012h,0ffh,010h,010h,07bh,010h,045h,010h,07bh,010h,045h,010h,07bh,0ffh	; 5788  ......{.E.{.E.{.
@@ -2825,7 +2861,7 @@ DATA_5768:
 	defb 032h,032h,032h,032h,032h,032h,032h,032h,032h,032h,032h,0ffh	; 57a8  22222222222.
 
 ; ======================================================================
-; CODIGO 0x57b4..0x57d7  (35 bytes)
+; CODIGO 0x57b4..0x58b6  (258 bytes)
 ; ======================================================================
 
 
@@ -2858,17 +2894,16 @@ pide_musica:		; Musica A (0xBDD2) si es mas importante que la que suena [b00:587
 	ld a,b			;57d2
 	ld (0bdd2h),a		;57d3   ; 0xBDD2 musica pedida
 	ret			;57d6
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x57d7..0x57e7  (16 bytes)
-psg_ruido_viejo:		; Codigo saltado: R#7 del PSG con A [b00:588B]
-	defb 0e6h,03fh,0c6h,080h,05fh,03eh,007h,0c3h,093h,000h,05fh,03eh,006h,0c3h,093h,000h	; 57d7  .?.._>...._>....
-
-; ======================================================================
-; CODIGO 0x57e7..0x58b6  (207 bytes)
-; ======================================================================
-
-
+psg_ruido_viejo:		; Codigo sin llamar: R#7 del PSG con A [b00:588B]
+	and 03fh		;57d7
+	add a,080h		;57d9
+	ld e,a			;57db
+	ld a,007h		;57dc
+	jp 00093h		;57de   ; BIOS WRTPSG - Writes data to PSG-register
+psg_r6_viejo:		; Codigo sin llamar: R#6 del PSG (frecuencia del ruido) [b00:5895]
+	ld e,a			;57e1
+	ld a,006h		;57e2
+	jp 00093h		;57e4   ; BIOS WRTPSG - Writes data to PSG-register
 opll:		; Registro C del OPLL (MSX-MUSIC, puertos 0x7C/0x7D) = A [b00:589B]
 	ld b,a			;57e7
 	ld a,c			;57e8
@@ -3423,8 +3458,10 @@ L_5BFD:
 	ret			;5c14
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5c15..0x5c18  (3 bytes)
-DATA_5C15:
+; DATOS resto_5c15: `inc hl` y `jr 0x5BFC` detras de un ret: nadie llega (ni
+;   salto ni puntero); un resto
+;   0x5c15..0x5c18  (3 bytes)
+DATA_resto_5c15:
 	defb 023h,018h,0e5h	; 5c15
 
 ; ======================================================================
@@ -3543,8 +3580,10 @@ color_quieto:		; Ese color no se toca: siguiente [b00:5D5D, la rutina cambia en 
 	jr L_5C8D		;5cae
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5cb0..0x5cc3  (19 bytes)
-DATA_5CB0:
+; DATOS colores_quietos: Los juegos de colores que no se encienden: punteros
+;   (w) y listas (cuantos, colores), L_5C44 [b00:5D63]
+;   0x5cb0..0x5cc3  (19 bytes)
+DATA_colores_quietos:
 	defb 0b8h,05ch,0b8h,05ch,0c1h,05ch,0c1h,05ch,008h,001h,002h,005h,006h,007h,008h,00eh	; 5cb0  .\.\.\.\........
 	defb 00fh,001h,001h	; 5cc0
 
@@ -4016,8 +4055,10 @@ L_60F4:
 	ret			;6160
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6161..0x6200  (159 bytes)
-DATA_6161:
+; DATOS sin_lectores_6161: 159 bytes delante de jugador (0x6200), en grupos de
+;   cuatro iguales: ni puntero ni lectura medida
+;   0x6161..0x6200  (159 bytes)
+DATA_sin_lectores_6161:
 	defb 000h,000h,000h,000h,000h,000h,000h,005h,005h,005h,004h,000h,000h,000h,000h,000h	; 6161  ................
 	defb 000h,000h,000h,000h,000h,080h,000h,041h,041h,041h,043h,000h,000h,000h,000h,000h	; 6171  .......AAAC.....
 	defb 000h,000h,000h,080h,0a0h,080h,080h,014h,014h,014h,014h,000h,000h,000h,000h,000h	; 6181  ................
@@ -4447,8 +4488,9 @@ L_6503:
 	ret			;6519
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x651a..0x651b  (1 bytes)
-DATA_651A:
+; DATOS ret_suelto_651a: Un `ret` suelto al que no llega nadie
+;   0x651a..0x651b  (1 bytes)
+DATA_ret_suelto_651a:
 	defb 0c9h	; 651a
 
 ; ======================================================================
@@ -4654,7 +4696,7 @@ DATA_curva_salto:
 	defb 000h,001h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 667b  ................
 
 ; ======================================================================
-; CODIGO 0x668b..0x66aa  (31 bytes)
+; CODIGO 0x668b..0x66cd  (66 bytes)
 ; ======================================================================
 
 
@@ -4675,24 +4717,27 @@ gravedad:		; Si no salta ni se agarra ni pisa al otro: cae (0x643F); +9 = en el 
 L_66A5:
 	ld (ix+009h),001h		;66a5   ; +0x09 en el aire
 	ret			;66a9
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x66aa..0x66cc  (34 bytes)
-DATA_66AA:
-	defb 0cdh,03fh,064h,0d8h,0ddh,036h,009h,001h,03ah,092h,0bdh,0e6h,00ch,0cbh,03fh,0cbh	; 66aa  .?d..6..:.....?.
-	defb 03fh,0ddh,077h,00eh,0c9h,0ddh,036h,009h,000h,0ddh,036h,008h,000h,0ddh,036h,01eh	; 66ba  ?.w...6...6...6.
-	defb 008h,0c9h	; 66ca
-
-; ======================================================================
-; CODIGO 0x66cc..0x66cd  (1 bytes)
-; ======================================================================
-
-
+huerfano_66aa:		; Codigo sin llamar (ni call, ni jp, ni puntero): llama a 0x643F y, si no hay acarreo, pone +9 = 1 y +0x0E con los bits 2-3 de 0xBD92; detras, otro trozo que pone +9, +8 = 0 y +0x1E = 8 [b02:88DF]
+	call baja_un_punto		;66aa
+	ret c			;66ad
+	ld (ix+009h),001h		;66ae
+	ld a,(0bd92h)		;66b2   ; 0xBD92 contador de cuadros 2
+	and 00ch		;66b5
+	srl a		;66b7
+	srl a		;66b9
+	ld (ix+00eh),a		;66bb
+	ret			;66be
+L_66BF:
+	ld (ix+009h),000h		;66bf
+	ld (ix+008h),000h		;66c3
+	ld (ix+01eh),008h		;66c7
+	ret			;66cb
 nada:		; `ret`: uno de los cuatro pasos del jugador, vacio [b02:8901]
 	ret			;66cc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x66cd..0x66ce  (1 bytes)
+; DATOS ret_suelto_66cd: Un `ret` suelto al que no llega nadie
+;   0x66cd..0x66ce  (1 bytes)
 ret_suelto_8902:		; `ret` sin llamar [b02:8902]
 	defb 0c9h	; 66cd
 
@@ -5858,14 +5903,29 @@ L_6EFE:
 	ret			;6f00
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6f01..0x6f5b  (90 bytes)
-DATA_6F01:
-	defb 020h,030h,040h,020h,030h,040h,017h,06fh,01eh,06fh,025h,06fh,02ch,06fh,033h,06fh	; 6f01   0@ 0@.o.o%o,o3o
-	defb 03ah,06fh,041h,06fh,048h,06fh,041h,002h,002h,060h,061h,062h,063h,081h,002h,002h	; 6f11  :oAoHoA..`abc...
-	defb 060h,061h,062h,063h,041h,002h,002h,064h,065h,066h,067h,081h,002h,002h,064h,065h	; 6f21  `abcA..defg...de
-	defb 066h,067h,041h,002h,002h,068h,069h,06ah,06bh,081h,002h,002h,068h,069h,06ah,06bh	; 6f31  fgA..hijk...hijk
-	defb 041h,002h,002h,06ch,06dh,06eh,06fh,081h,002h,002h,06ch,06dh,06eh,06fh,062h,06fh	; 6f41  A..lmno...lmnobo
-	defb 069h,06fh,070h,06fh,077h,06fh,07eh,06fh,05bh,06fh	; 6f51  iopowo~o[o
+; DATOS familia_quieta: La familia de casillas quieta de cada tanda (6),
+;   no_se_toca (0x6EEC) [b02:9136]
+;   0x6f01..0x6f07  (6 bytes)
+DATA_familia_quieta:
+	defb 020h,030h,040h,020h,030h,040h	; 6f01
+
+; ----------------------------------------------------------------------
+; DATOS dibujos_grieta: Punteros a los dibujos 2 x 2 de las paredes agrietadas
+;   (por tipo de pared), pared_pisada (0x6D0A) [b02:913C]
+;   0x6f07..0x6f4f  (72 bytes)
+DATA_dibujos_grieta:
+	defb 017h,06fh,01eh,06fh,025h,06fh,02ch,06fh,033h,06fh,03ah,06fh,041h,06fh,048h,06fh	; 6f07  .o.o%o,o3o:oAoHo
+	defb 041h,002h,002h,060h,061h,062h,063h,081h,002h,002h,060h,061h,062h,063h,041h,002h	; 6f17  A..`abc...`abcA.
+	defb 002h,064h,065h,066h,067h,081h,002h,002h,064h,065h,066h,067h,041h,002h,002h,068h	; 6f27  .defg...defgA..h
+	defb 069h,06ah,06bh,081h,002h,002h,068h,069h,06ah,06bh,041h,002h,002h,06ch,06dh,06eh	; 6f37  ijk...hijkA..lmn
+	defb 06fh,081h,002h,002h,06ch,06dh,06eh,06fh	; 6f47  o...lmno
+
+; ----------------------------------------------------------------------
+; DATOS juegos_borde: Los juegos de bordes de cada decena de fases (6
+;   punteros), L_6D6F [b02:9184]
+;   0x6f4f..0x6f5b  (12 bytes)
+DATA_juegos_borde:
+	defb 062h,06fh,069h,06fh,070h,06fh,077h,06fh,07eh,06fh,05bh,06fh	; 6f4f  boiopowo~o[o
 
 ; ----------------------------------------------------------------------
 ; DATOS juego_borde_datos: Los juegos: Y de letras y los dibujos de cada borde
@@ -5877,7 +5937,7 @@ DATA_juego_borde_datos:
 	defb 01fh,013h,01bh,080h,00ah,00eh,00bh,00fh,00ah,00eh	; 6f7b  ..........
 
 ; ======================================================================
-; CODIGO 0x6f85..0x7155  (464 bytes)
+; CODIGO 0x6f85..0x723b  (694 bytes)
 ; ======================================================================
 
 
@@ -6178,18 +6238,9 @@ L_713D:
 	pop de			;7151
 	djnz L_712D		;7152
 	ret			;7154
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7155..0x7158  (3 bytes)
-DATA_7155:
-	defb 03ah,012h,0bch	; 7155
-
-; ======================================================================
-; CODIGO 0x7158..0x715f  (7 bytes)
-; ======================================================================
-
-
-tabla_byte:		; A = (HL + A) [b02:938D, la rutina cambia en el disco]
+tabla_byte_bc12:		; A = (HL + 0xBC12): sin llamadas en el disco [b02:938A]
+	ld a,(0bc12h)		;7155   ; 0xBC12 tanda de musica de la fase
+tabla_byte:		; A = (HL + A) [b02:938D]
 	add a,l			;7158   ; HL + A
 	jr nc,L_715C		;7159
 	inc h			;715b   ; acarreo
@@ -6197,18 +6248,9 @@ L_715C:
 	ld l,a			;715c
 	ld a,(hl)			;715d
 	ret			;715e
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x715f..0x7162  (3 bytes)
-DATA_715F:
-	defb 03ah,015h,0bch	; 715f
-
-; ======================================================================
-; CODIGO 0x7162..0x723b  (217 bytes)
-; ======================================================================
-
-
-tabla_palabra:		; DE = palabra A de la tabla HL [b02:9397, la rutina cambia en el disco]
+tabla_palabra_bc15:		; DE = palabra 0xBC15 de la tabla HL: sin llamadas en el disco [b02:9394]
+	ld a,(0bc15h)		;715f   ; 0xBC15 tramo del mapa (3 abajo ... 0 arriba)
+tabla_palabra:		; DE = palabra A de la tabla HL [b02:9397]
 	add a,a			;7162   ; x2: palabras
 	add a,l			;7163   ; HL + A
 	jr nc,L_7167		;7164
@@ -6307,7 +6349,7 @@ L_71F5:
 	ld a,(0bd34h)		;7205   ; 0xBD34 fase especial
 	and a			;7208
 	jr nz,L_722F		;7209
-	ld a,(0bc12h)		;720b
+	ld a,(0bc12h)		;720b   ; 0xBC12 tanda de musica de la fase
 	inc a			;720e
 L_720F:
 	add a,a			;720f   ; x2: palabras
@@ -6342,14 +6384,24 @@ L_7237:
 	jr L_720F		;7239
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x723b..0x725f  (36 bytes)
-DATA_723B:
+; DATOS sectores_musica_psg: Primer sector de los nueve modulos de musica del
+;   PSG (0x130, 0x13C ... 0x190): titulo, tandas 1-5, contrarreloj, especial,
+;   especial 6 (b:71F2)
+;   0x723b..0x724d  (18 bytes)
+DATA_sectores_musica_psg:
 	defb 030h,001h,03ch,001h,048h,001h,054h,001h,060h,001h,06ch,001h,078h,001h,084h,001h	; 723b  0.<.H.T.`.l.x...
-	defb 090h,001h,09ch,001h,0a8h,001h,0b4h,001h,0c0h,001h,0cch,001h,0d8h,001h,0e4h,001h	; 724b  ................
-	defb 0f0h,001h,0fch,001h	; 725b
+	defb 090h,001h	; 724b
+
+; ----------------------------------------------------------------------
+; DATOS sectores_musica_fm: Los de MSX-MUSIC (0x19C ... 0x1FC), con 0xBC0C
+;   (b:71ED)
+;   0x724d..0x725f  (18 bytes)
+DATA_sectores_musica_fm:
+	defb 09ch,001h,0a8h,001h,0b4h,001h,0c0h,001h,0cch,001h,0d8h,001h,0e4h,001h,0f0h,001h	; 724d  ................
+	defb 0fch,001h	; 725d
 
 ; ======================================================================
-; CODIGO 0x725f..0x74cc  (621 bytes)
+; CODIGO 0x725f..0x75d8  (889 bytes)
 ; ======================================================================
 
 
@@ -6728,7 +6780,7 @@ L_74A8:
 	inc ix		;74b4
 	djnz L_74A8		;74b6
 	pop ix		;74b8
-	jr $+66		;74ba   ; salta la depuracion de b02:9672
+	jr fila_hecha		;74ba   ; salta la depuracion de b02:9672
 pinta_techo:		; Cuatro casillas de techo [b02:9662]
 	xor a			;74bc
 	ld (0bc32h),a		;74bd   ; 0xBC32 Y de las letras en la pagina 3
@@ -6738,20 +6790,30 @@ L_74C0:
 	inc hl			;74c5
 	djnz L_74C0		;74c6
 	pop ix		;74c8
-	jr $+50		;74ca   ; salta la depuracion
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x74cc..0x74fc  (48 bytes)
-DATA_74CC:
-	defb 0cdh,05fh,04fh,0afh,032h,032h,0bch,02ah,045h,0bch,07ch,0d6h,0dbh,067h,03ah,048h	; 74cc  ._O.22.*E.|..g:H
-	defb 0bch,0e6h,00fh,0cdh,068h,04fh,023h,03ah,047h,0bch,0e6h,0f0h,0cbh,03fh,0cbh,03fh	; 74dc  ....hO#:G....?.?
-	defb 0cbh,03fh,0cbh,03fh,0cdh,068h,04fh,023h,03ah,047h,0bch,0e6h,00fh,0cdh,068h,04fh	; 74ec  .?.?.hO#:G....hO
-
-; ======================================================================
-; CODIGO 0x74fc..0x75d8  (220 bytes)
-; ======================================================================
-
-
+	jr fila_hecha		;74ca   ; salta la depuracion
+depura_puntero:		; Codigo saltado (el jr de 0x74CA): escribia en la pantalla el puntero del mapa (0xBC47, 0xBC48) en hexadecimal; resto de la depuracion [b02:9672]
+	call orden_letras_98		;74cc   ; orden_letras_98: La misma con la Y de origen 0x98
+	xor a			;74cf
+	ld (0bc32h),a		;74d0   ; 0xBC32 Y de las letras en la pagina 3
+	ld hl,(0bc45h)		;74d3   ; 0xBC45 casilla de pantalla de arriba
+	ld a,h			;74d6
+	sub 0dbh		;74d7
+	ld h,a			;74d9
+	ld a,(0bc48h)		;74da
+	and 00fh		;74dd
+	call letra		;74df   ; letra: La letra A en la casilla HL
+	inc hl			;74e2
+	ld a,(0bc47h)		;74e3   ; 0xBC47 sitio en el mapa de arriba
+	and 0f0h		;74e6
+	srl a		;74e8   ; /2
+	srl a		;74ea   ; /4
+	srl a		;74ec   ; /8
+	srl a		;74ee
+	call letra		;74f0   ; letra: La letra A en la casilla HL
+	inc hl			;74f3
+	ld a,(0bc47h)		;74f4   ; 0xBC47 sitio en el mapa de arriba
+	and 00fh		;74f7
+	call letra		;74f9   ; letra: La letra A en la casilla HL
 fila_hecha:		; Al acabar las 8 tiras: los punteros de arriba y abajo una fila (32 casillas) mas alla, dando la vuelta a los 0x400 de la pantalla [b02:96A2]
 	ld a,(0bc33h)		;74fc   ; 0xBC33 tira de la fila que entra (0-8)
 	cp 008h		;74ff
@@ -7316,8 +7378,10 @@ DATA_letreros_pausa_2:
 	defb 023h,013h,01fh,022h,015h,0ffh,0ffh,040h,041h,052h,060h,0ffh	; 794f  #.."...@AR`.
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x795b..0x796f  (20 bytes)
-DATA_795B:
+; DATOS nombres_tanda: Punteros a los nombres de cada tanda de fases (L_774B)
+;   [b02:9CEC]
+;   0x795b..0x796f  (20 bytes)
+DATA_nombres_tanda:
 	defb 07bh,079h,085h,079h,090h,079h,09ch,079h,0a7h,079h,0a7h,079h,0a7h,079h,0a7h,079h	; 795b  {y.y.y.y.y.y.y.y
 	defb 0a7h,079h,0a7h,079h	; 796b
 
@@ -7361,8 +7425,10 @@ L_79BB:
 	ret			;79cc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x79cd..0x79e7  (26 bytes)
-DATA_79CD:
+; DATOS iconos: Punteros a los dibujos de letras de los iconos de objetos
+;   (icono, 0x79B2) [b02:9D5E]
+;   0x79cd..0x79e7  (26 bytes)
+DATA_iconos:
 	defb 0e7h,079h,0eeh,079h,0f5h,079h,0fch,079h,003h,07ah,00ah,07ah,011h,07ah,018h,07ah	; 79cd  .y.y.y.y.z.z.z.z
 	defb 01fh,07ah,02dh,07ah,034h,07ah,03bh,07ah,026h,07ah	; 79dd  .z-z4z.z&z
 
@@ -7603,9 +7669,18 @@ sale_de_fase:		; El objeto 4: fase superada a medias (0xBD6C = 2), salvo en cont
 	ret			;7be0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7be1..0x7bea  (9 bytes)
-DATA_7BE1:
-	defb 00ah,00fh,00eh,007h,00ch,00ah,00ah,001h,00ah	; 7be1  .........
+; DATOS colores_tiros: Color de los tiros de cada tipo (0x10-0x14), L_6853
+;   [b02:9FA3]
+;   0x7be1..0x7be6  (5 bytes)
+DATA_colores_tiros:
+	defb 00ah,00fh,00eh,007h,00ch	; 7be1
+
+; ----------------------------------------------------------------------
+; DATOS usos_objetos: Usos de cada objeto (0-3) al cogerlo (coge_objeto,
+;   0x7BA8) [b02:9FA8]
+;   0x7be6..0x7bea  (4 bytes)
+DATA_usos_objetos:
+	defb 00ah,00ah,001h,00ah	; 7be6
 
 ; ======================================================================
 ; CODIGO 0x7bea..0x7cb3  (201 bytes)
@@ -7719,8 +7794,10 @@ L_7CA9:
 	ret			;7cb2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7cb3..0x8000  (845 bytes)
-DATA_7CB3:
+; DATOS sin_lectores_7cb3: Sin lectores (ni puntero ni lectura medida):
+;   bloques de 8 bytes 0xFF y 8 bytes de otra cosa
+;   0x7cb3..0x7e00  (333 bytes)
+DATA_sin_lectores_7cb3:
 	defb 044h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,080h,0a0h,082h,001h,048h,008h	; 7cb3  D.............H.
 	defb 01ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,084h,0a0h,0f0h,0a0h,00ch,0eeh,043h	; 7cc3  ...............C
 	defb 01ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,0a0h,0a0h,0a0h,003h,00dh,002h	; 7cd3  ................
@@ -7741,36 +7818,43 @@ DATA_7CB3:
 	defb 009h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e2h,002h,082h,060h,005h,08ch,000h	; 7dc3  ............`...
 	defb 029h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,0e0h,0a0h,0b2h,0a2h,020h,00fh	; 7dd3  )............. .
 	defb 022h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,0c0h,020h,0e0h,000h,0a0h,0aeh	; 7de3  ".......... ....
-	defb 028h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,080h,0a0h,0a0h,0a8h,02ch,000h	; 7df3  (.............,.
-	defb 08ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,052h,080h,0a0h,082h,02eh,00ah,086h	; 7e03  .........R......
-	defb 08ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,060h,0aah,090h,0a0h,02bh,04ah,08ch	; 7e13  .........`...+J.
-	defb 082h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e0h,080h,0e2h,0a2h,002h,008h,080h	; 7e23  ................
-	defb 0c8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,0c0h,083h,088h,09ah,088h,04ah	; 7e33  ...............J
-	defb 0edh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,0e0h,0a0h,080h,005h,00bh,089h	; 7e43  ................
-	defb 008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0e0h,0a0h,0c0h,0a9h,0c8h,061h	; 7e53  ...............a
-	defb 080h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,080h,0c0h,0e0h,0a8h,088h,089h,048h	; 7e63  ...............H
-	defb 0a8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,082h,082h,0c0h,01dh,022h,0a3h	; 7e73  ..............".
-	defb 082h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0c2h,0b0h,0c0h,008h,0e9h,020h	; 7e83  ...............
-	defb 08eh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e0h,020h,0e0h,0a0h,0c0h,002h,0aah	; 7e93  .......... .....
-	defb 008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,020h,080h,0f2h,06ah,032h,049h,008h	; 7ea3  ......... ..j2I.
-	defb 0f8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,080h,0b0h,072h,0f2h,006h,0aah,008h	; 7eb3  ...........r....
-	defb 088h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,0c0h,082h,0c0h,08ah,02ah,028h	; 7ec3  ..............*(
-	defb 021h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,060h,0a2h,0a0h,044h,0a0h,089h	; 7ed3  !.........`..D..
-	defb 00eh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0d2h,0c2h,0a0h,0c2h,0edh,084h,088h	; 7ee3  ................
-	defb 009h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,082h,0a0h,0a0h,048h,000h,084h	; 7ef3  .............H..
-	defb 088h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0a0h,0f2h,0a0h,000h,0f8h,028h	; 7f03  ...............(
-	defb 024h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0b4h,0a0h,0f0h,0e2h,02ah,063h,028h	; 7f13  $............*c(
-	defb 042h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0c0h,0a2h,0f0h,0ceh,067h,00eh	; 7f23  B.............g.
-	defb 008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0b2h,0e2h,0a0h,0e0h,0aeh,088h,08bh	; 7f33  ................
-	defb 080h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,080h,024h,0f0h,080h,008h,0e8h,068h	; 7f43  ..........$....h
-	defb 0a9h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e2h,0b2h,0a2h,0a2h,020h,00ah,06ch	; 7f53  ............. .l
-	defb 02ch,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0a0h,0c0h,0a0h,02ah,088h,008h	; 7f63  ,............*..
-	defb 028h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e0h,0b2h,080h,0e0h,029h,098h,088h	; 7f73  (............)..
-	defb 0a0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0f8h,080h,0a0h,0e0h,088h,03bh,098h	; 7f83  ................
-	defb 0a0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,0b2h,0a0h,0b2h,023h,0a1h,020h	; 7f93  .............#.
-	defb 0c8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0a0h,0a0h,0fah,002h,002h,024h	; 7fa3  ...............$
-	defb 08ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0f0h,080h,080h,0e2h,008h,022h,008h	; 7fb3  ..............".
-	defb 088h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,022h,022h,0a2h,0fah,002h,02ah,084h	; 7fc3  .........""...*.
-	defb 008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0b0h,0e0h,0a0h,0a2h,042h,04ah,08ah	; 7fd3  .............BJ.
-	defb 0a0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,080h,0b0h,0e0h,006h,086h,00bh	; 7fe3  ................
-	defb 02ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,002h,0d3h,020h,013h	; 7ff3  *.......... .
+	defb 028h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,080h,0a0h,0a0h	; 7df3  (............
+
+; ----------------------------------------------------------------------
+; DATOS bufer_demo: Donde elige_demo (0x5DD7) copia las pulsaciones de la demo
+;   que toca (sector 0x3C + demo): lo que trae el disco aqui se pisa antes de
+;   leerse
+;   0x7e00..0x8000  (512 bytes)
+DATA_bufer_demo:
+	defb 0a8h,02ch,000h,08ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,052h,080h,0a0h,082h	; 7e00  .,..........R...
+	defb 02eh,00ah,086h,08ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,060h,0aah,090h,0a0h	; 7e10  ............`...
+	defb 02bh,04ah,08ch,082h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e0h,080h,0e2h,0a2h	; 7e20  +J..............
+	defb 002h,008h,080h,0c8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,0c0h,083h,088h	; 7e30  ................
+	defb 09ah,088h,04ah,0edh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,0e0h,0a0h,080h	; 7e40  ..J.............
+	defb 005h,00bh,089h,008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0e0h,0a0h,0c0h	; 7e50  ................
+	defb 0a9h,0c8h,061h,080h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,080h,0c0h,0e0h,0a8h	; 7e60  ..a.............
+	defb 088h,089h,048h,0a8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0c0h,082h,082h,0c0h	; 7e70  ..H.............
+	defb 01dh,022h,0a3h,082h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0c2h,0b0h,0c0h	; 7e80  ."..............
+	defb 008h,0e9h,020h,08eh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e0h,020h,0e0h,0a0h	; 7e90  .. .......... ..
+	defb 0c0h,002h,0aah,008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,020h,080h,0f2h,06ah	; 7ea0  ............ ..j
+	defb 032h,049h,008h,0f8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,080h,0b0h,072h,0f2h	; 7eb0  2I............r.
+	defb 006h,0aah,008h,088h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,0c0h,082h,0c0h	; 7ec0  ................
+	defb 08ah,02ah,028h,021h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,060h,0a2h,0a0h	; 7ed0  .*(!.........`..
+	defb 044h,0a0h,089h,00eh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0d2h,0c2h,0a0h,0c2h	; 7ee0  D...............
+	defb 0edh,084h,088h,009h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,082h,0a0h,0a0h	; 7ef0  ................
+	defb 048h,000h,084h,088h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0a0h,0f2h,0a0h	; 7f00  H...............
+	defb 000h,0f8h,028h,024h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0b4h,0a0h,0f0h,0e2h	; 7f10  ..($............
+	defb 02ah,063h,028h,042h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0c0h,0a2h,0f0h	; 7f20  *c(B............
+	defb 0ceh,067h,00eh,008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0b2h,0e2h,0a0h,0e0h	; 7f30  .g..............
+	defb 0aeh,088h,08bh,080h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,080h,024h,0f0h,080h	; 7f40  .............$..
+	defb 008h,0e8h,068h,0a9h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e2h,0b2h,0a2h,0a2h	; 7f50  ..h.............
+	defb 020h,00ah,06ch,02ch,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0a0h,0c0h,0a0h	; 7f60   .l,............
+	defb 02ah,088h,008h,028h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0e0h,0b2h,080h,0e0h	; 7f70  *..(............
+	defb 029h,098h,088h,0a0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0f8h,080h,0a0h,0e0h	; 7f80  )...............
+	defb 088h,03bh,098h,0a0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,0b2h,0a0h,0b2h	; 7f90  ................
+	defb 023h,0a1h,020h,0c8h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a2h,0a0h,0a0h,0fah	; 7fa0  #. .............
+	defb 002h,002h,024h,08ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0f0h,080h,080h,0e2h	; 7fb0  ..$.............
+	defb 008h,022h,008h,088h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,022h,022h,0a2h,0fah	; 7fc0  ."..........""..
+	defb 002h,02ah,084h,008h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0b0h,0e0h,0a0h,0a2h	; 7fd0  .*..............
+	defb 042h,04ah,08ah,0a0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0a0h,080h,0b0h,0e0h	; 7fe0  BJ..............
+	defb 006h,086h,00bh,02ah,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,002h,0d3h,020h,013h	; 7ff0  ...*.......... .

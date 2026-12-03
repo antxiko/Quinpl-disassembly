@@ -1,0 +1,19 @@
+# Codigo del disco que no corre en la cobertura (restos del cartucho y trozos sin llamar): ver las notas
+0x4D15
+0x4FC7
+0x507F
+0x5092
+0x50A1
+0x532F
+0x5352
+0x537B
+0x537E
+0x5389
+0x5705
+0x57D7
+0x57E1
+0x74CC
+0x7155   # tabla_byte_bc12 (b02:938A)
+0x715F   # tabla_palabra_bc15 (b02:9394)
+0x66AA   # huerfano_66aa: codigo sin llamar (b02:88DF del cartucho)
+0x66BF   # el segundo trozo de huerfano_66aa

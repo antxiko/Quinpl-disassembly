@@ -28,9 +28,14 @@ def dsk():
 
 
 def lee_entradas(m):
-    ruta = os.path.join(RAIZ, "src", "disco", "%s.entries" % m)
+    # los modulos de musica de una clase comparten tambien src/disco/musica_<clase>.entries (el mismo motor)
+    rutas = [os.path.join(RAIZ, "src", "disco", "%s.entries" % m)]
+    if m.startswith("musica_"):
+        rutas.append(os.path.join(RAIZ, "src", "disco", "%s.entries" % m.rsplit("_", 1)[0]))
     ents, nocode = [], []
-    if os.path.exists(ruta):
+    for ruta in rutas:
+        if not os.path.exists(ruta):
+            continue
         for ln in open(ruta, encoding="utf-8"):
             ln = ln.split("#")[0].strip()
             if not ln:

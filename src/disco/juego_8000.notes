@@ -46,6 +46,29 @@ C 0x8190 CE a 0: acabo (Cy = 0)
 C 0x8194 TR: quiere otro byte
 C 0x82A4 SCREEN 5 por la SUB-ROM
 C 0x82AF R#25 = 0: sin YJK
+D 0x8034 0x803F orden_hmmc_letras La orden HMMC (R#36-R#46: a (0, 0x340), 256 x 64, 0xF0) que L_8012 copia en 0xBDA0; copia 15 bytes y los 4 ultimos ya son el codigo de detras
+D 0x81A7 0x81B2 orden_hmmc_imagen La orden HMMC de una imagen entera (R#36-R#46: a (0, 0), 256 x 212, 0xF0) que imagen (0x80E0) copia en 0xBDA0 (15 bytes: los 4 ultimos son el codigo de detras)
+L 0x81B2 disk_save_escribe DISK SAVE (b:5EC6): si el disco metido es de Quinpl (0x824B), la firma de 0x8441 y la partida (0xBD70, 26 bytes, y el modo) en 0xAC00 y al sector 0xF0 (PHYDIO con Cy); Cy = 1 si no se pudo
+L 0x8213 disk_load_lee DISK LOAD (b:5E42): si el disco es de Quinpl, el sector 0xF0 a 0xAC00; con la firma de 0x8441, la partida a 0xBD70 y el modo, y reparte_partida; Cy = 1 si no
+L 0x824B disco_es_quinpl El disco metido es de Quinpl? Lee su sector 0 en 0x9C00 y compara los bytes 0x20-0x2D con "QUINPL  -BIT2-" (0x826C, la firma del sector de arranque); Cy = 1 si no
+D 0x826C 0x827A firma_disco "QUINPL  -BIT2-" en ASCII: lo que disco_es_quinpl busca en el sector 0 (como el de arranque, 0xC020)
+L 0x83C5 borra_partida Borra la partida guardada en el FM-PAC (DEL al arrancar, b:40FA): firma de 0x8441 en 0x5600, fase 0 y 2 vidas, lo demas a 0 [b02:98D1]
+L 0x846D junta_partida La partida en 0xBD70: fase, vidas, tanda y vuelta (0xBC10, 4), objetos (0xBC20, 10) y puntuacion (0xBD00, 12); lo contrario de reparte_partida
+L 0x8489 guarda_partida Guarda la partida en el FM-PAC (b:4B92, al acabar cada fase): junta_partida y, con la SRAM, la firma y los 26 bytes a 0x5600 [b02:999F]
+D 0x84AA 0x8500 sin_lectores_84aa Sin lectores (ni puntero ni lectura medida) detras de guarda_partida
+D 0x88E9 0x8A7C resto_jefes Byte a byte (99 %) lo mismo que el modulo jefes en estas direcciones: restos en los sectores 0x34-0x37; y desde 0x8500 lo pisan partida o jefes al empezar la primera fase
+D 0x8AEA 0x8BE0 resto_jefes_2 Sigue la copia de jefes: sin lectores
+D 0x8F00 0x9000 resto_jefes_3 Sigue la copia de jefes (100 %): sin lectores
+C 0x8213 el disco metido es de Quinpl?
+C 0x8218 el sector 0xF0 a 0xAC00
+C 0x8225 su firma (16 bytes) contra la de 0x8441
+C 0x8235 la partida (26 bytes) a 0xBD70
+C 0x8240 y el modo (0xBC09)
+C 0x8244 y a sus sitios (fase, vidas, objetos, puntuacion)
+C 0x824B el sector 0 del disco metido a 0x9C00
+C 0x8258 sus bytes 0x20-0x2D contra "QUINPL  -BIT2-" (0x826C)
+C 0x8268 Cy = 0: es de Quinpl
+C 0x826A Cy = 1: no lo es (o no se pudo leer)
 B 0x8500 ===== La presentacion de Bit2 =====
 L 0x8500 presentacion El logotipo de Bit2 en SCREEN 2 con cuatro sprites que vuelan 128 pasos; un boton (A del jugador 1) la salta [b01:7600]
 C 0x8506 fondo y borde 0, tinta 0xFF
@@ -130,6 +153,8 @@ C 0x8345 cierra_sram: La cierra y vuelve a poner el cartucho en la pagina 1
 L 0x83a4 prueba_sram Abierta: si 0x5400 guarda 0x4D y 0x4F, es la SRAM (0xBC0E = 0x54, 0xBC0F = el slot) [b02:98B0]
 C 0x83bb 0xBC0F slot de la SRAM del FM-PAC
 C 0x83c0 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x83c5 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x83ca abre_sram: Pone la SRAM del FM-PAC en la pagina 1 y la abre
 L 0x83e8 abre_sram Pone la SRAM del FM-PAC en la pagina 1 y la abre (0x4D, 0x69) [b02:98F4]
 C 0x83e9 0xBC0E SRAM del FM-PAC (0x54 si la hay)
 C 0x83ee 0xBC0F slot de la SRAM del FM-PAC
@@ -145,6 +170,15 @@ C 0x8451 0xBD70 casilla del reloj
 C 0x8454 0xBC10 fase (0-0x33)
 C 0x845c 0xBC20 objetos que lleva el jugador (5)
 C 0x8464 0xBD00 puntuacion en cifras (8)
+C 0x846d 0xBD70 casilla del reloj
+C 0x8470 0xBC10 fase (0-0x33)
+C 0x8478 0xBC20 objetos que lleva el jugador (5)
+C 0x8480 0xBD00 puntuacion en cifras (8)
+C 0x8489 junta_partida: Lo contrario
+C 0x848c 0xBC0E SRAM del FM-PAC (0x54 si la hay)
+C 0x8491 abre_sram: Pone la SRAM del FM-PAC en la pagina 1 y la abre
+C 0x849f 0xBD70 casilla del reloj
+C 0x84a7 cierra_sram: La cierra y vuelve a poner el cartucho en la pagina 1
 L 0x839a sin_sram Ninguna: 0xBC0E = 0xBC0F = 0 [b02:98A6]
 C 0x839b 0xBC0E SRAM del FM-PAC (0x54 si la hay)
 C 0x839e 0xBC0F slot de la SRAM del FM-PAC
@@ -188,6 +222,11 @@ C 0x80dd 0xBDA0 orden del VDP (R#32-R#46)
 C 0x80e3 0xBDA0 orden del VDP (R#32-R#46)
 C 0x8126 silencio: Calla todo (juego)
 C 0x816e 0xBDA0 orden del VDP (R#32-R#46)
+C 0x81c5 0xBD70 casilla del reloj
+C 0x81d0 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x81ff 0xBC0B slot del cartucho (formato ENASLT)
+C 0x8238 0xBD70 casilla del reloj
+C 0x8241 0xBC09 modo: 0 = 1P, 1 = 2P
 C 0x80bd el puerto de datos del VDP (BIOS)
 C 0x80c0 +1: el de control
 C 0x80c1 en C
@@ -203,6 +242,10 @@ C 0x818a dato
 C 0x818c R#15
 C 0x81a3 Cy = 1
 C 0x81a5 Cy = 0
+C 0x820f Cy = 0
+C 0x8211 Cy = 1
+C 0x8247 Cy = 0
+C 0x8249 Cy = 1
 C 0x827a el puerto de datos del VDP (BIOS)
 C 0x827d +1: el de control
 C 0x827e en C

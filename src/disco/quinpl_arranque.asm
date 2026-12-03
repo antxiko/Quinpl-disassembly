@@ -27,8 +27,11 @@ arranque_entrada:		; La entrada de la BIOS del disco: `jr` al codigo
 	jr $+16		;c01e
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xc020..0xc02e  (14 bytes)
-DATA_C020:
+; DATOS firma_disco: "QUINPL  -BIT2-" en ASCII en el sector de arranque: la
+;   firma que DISK SAVE y DISK LOAD buscan (juego_8000:824B) para saber que el
+;   disco metido es de Quinpl
+;   0xc020..0xc02e  (14 bytes)
+DATA_firma_disco:
 	defb 051h,055h,049h,04eh,050h,04ch,020h,020h,02dh,042h,049h,054h,032h,02dh	; c020  QUINPL  -BIT2-
 
 ; ======================================================================

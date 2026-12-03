@@ -78,3 +78,51 @@ C 0x516E la tabla de patrones de sprites (VRAM 0xF000, 2 KB) a la RAM 0xC000
 C 0x5584 F2 (0xBD60, 0xBD61): como en el cartucho, se apunta y se borra en la misma interrupcion; no hace nada
 D 0x58B6 0x58E1 letreros_nyancle Los letreros del titulo de Gekiso Nyancle (Nyancle Racing, Bit2/Matsushita 1988), sin usar, como en el cartucho (b0:596A): "GEKISO NYANCLE", "(c)1988 BIT2", "(c)1988 MATSUSHITA"
 D 0x58E1 0x58FC letreros_titulo Letreros del titulo: 1P MODE (b:415A), 2P MODE (b:4163) y DISK LOAD (b:416C), que en el disco sustituye a CONTINUE; 0xFF al final de cada uno
+L 0x4D15 huerfano_r23_cero Codigo sin llamar (ni call, ni jp, ni puntero en el disco): R#23 = 0 [b00:4DB3]
+L 0x4FC7 huerfano_texto Codigo sin llamar (no esta en el cartucho): escribe el texto DE desde la casilla HL, una letra cada 8 cuadros (0xBD90), hasta 0xFF
+L 0x507F huerfano_borra_32 Codigo sin llamar: borra los 32 bytes de IY y quita sus dos sprites [b00:51E5]
+L 0x5092 huerfano_cerca_y Codigo sin llamar: Cy si (Y de IY - Y de IX) esta entre B y C [b00:51F8]
+L 0x50A1 huerfano_cerca_x Codigo sin llamar: lo mismo con la X [b00:5207]
+L 0x532F sprites_viejo Codigo saltado (el jr de 0x532D): ponia la Y de los cuatro primeros sprites con R#23 (0xBC78 - 0x14) [b00:549A]
+L 0x5352 sprites_fuera_viejo Codigo saltado (detras del jp de 0x534F, sin llamadas): rellenaba los 128 bytes de atributos de 0xFA00 con R#23 - 0x14
+L 0x537B bc_3 Codigo saltado: el jr de 0x5379 se salta este `ld bc,3` y entra en el ldir [b00:54E6]
+L 0x5389 colores_viejo Codigo sin llamar: 512 bytes de 0xC000 a la tabla de colores de los sprites (0xF800) [b00:54F4]
+L 0x5705 demo_cortar_viejo Codigo saltado (el jr de 0x5703): llamaba a demo_cortar y seguia en 0x5601
+L 0x57D7 psg_ruido_viejo Codigo sin llamar: R#7 del PSG con A [b00:588B]
+L 0x57E1 psg_r6_viejo Codigo sin llamar: R#6 del PSG (frecuencia del ruido) [b00:5895]
+L 0x74CC depura_puntero Codigo saltado (el jr de 0x74CA): escribia en la pantalla el puntero del mapa (0xBC47, 0xBC48) en hexadecimal; resto de la depuracion [b02:9672]
+L 0x7155 tabla_byte_bc12 A = (HL + 0xBC12): sin llamadas en el disco [b02:938A]
+L 0x715F tabla_palabra_bc15 DE = palabra 0xBC15 de la tabla HL: sin llamadas en el disco [b02:9394]
+D 0x5C15 0x5C18 resto_5c15 `inc hl` y `jr 0x5BFC` detras de un ret: nadie llega (ni salto ni puntero); un resto
+D 0x651A 0x651B ret_suelto_651a Un `ret` suelto al que no llega nadie
+D 0x66CD 0x66CE ret_suelto_66cd Un `ret` suelto al que no llega nadie
+D 0x4000 0x4010 sin_cabecera Ceros: el disco no lleva la cabecera "AB" del cartucho (el cargador salta directo a 0x4010)
+D 0x4C14 0x4C1A muneco_dibujos Los dibujos de sprite del muneco que habla (0x80, 0xB0, 0xC8 y 0x88, 0xB8, 0xD0), para muneco_habla
+D 0x723B 0x724D sectores_musica_psg Primer sector de los nueve modulos de musica del PSG (0x130, 0x13C ... 0x190): titulo, tandas 1-5, contrarreloj, especial, especial 6 (b:71F2)
+D 0x724D 0x725F sectores_musica_fm Los de MSX-MUSIC (0x19C ... 0x1FC), con 0xBC0C (b:71ED)
+D 0x43FF 0x4407 colores_comunes Ocho bytes de paleta que colores_de_fase copia en 0xBDB2 [b00:4413]
+D 0x4407 0x440B fases_demo Las fases de las cuatro demos (elige_demo, 0x5DC7); sus pulsaciones se leen del disco (sector 0x3C + demo) a 0x7E00
+D 0x53F3 0x53F9 registros_estado Lo que la interrupcion (0x53BE) manda a R#15 con outi: 1 (para leer S#1), 2 (S#2) y 0 (vuelve a S#0); cada valor con su 0x8F
+D 0x4BDB 0x4BE1 letrero_score Letrero "SCORE" (0xFF al final) de game over y de los resultados (0x45FA, 0x485E, 0x4AD0) [b00:4C79]
+D 0x4BE1 0x4BF1 celebra_dibujos Los 8 pasos de la animacion de fase superada: punteros a sus dibujos de letras (L_47C5) [b00:4C7F]
+D 0x4D8D 0x4F4D paletas_datos Los colores de las paletas (16 x 2 bytes: rojo*16 + azul, verde) [b00:4E4D]
+D 0x52D7 0x5307 piezas_punteros Donde esta cada pieza (24 punteros de 0xA280 a 0xBB00): L_514C copia de alli BC bytes
+D 0x5323 0x532D resto_5323 Cinco palabras 0x6806 detras de los colores de los sprites: sin lectores (ni puntero ni lectura medida)
+D 0x5768 0x57B4 letreros_continue Letreros de GAME OVER, CONTINUE y END (letras del juego, 0xFF al final), para game_over (0x45F1, 0x4613, 0x461C) [b00:581A]
+D 0x5CB0 0x5CC3 colores_quietos Los juegos de colores que no se encienden: punteros (w) y listas (cuantos, colores), L_5C44 [b00:5D63]
+D 0x6161 0x6200 sin_lectores_6161 159 bytes delante de jugador (0x6200), en grupos de cuatro iguales: ni puntero ni lectura medida
+L 0x66AA huerfano_66aa Codigo sin llamar (ni call, ni jp, ni puntero): llama a 0x643F y, si no hay acarreo, pone +9 = 1 y +0x0E con los bits 2-3 de 0xBD92; detras, otro trozo que pone +9, +8 = 0 y +0x1E = 8 [b02:88DF]
+D 0x6F01 0x6F07 familia_quieta La familia de casillas quieta de cada tanda (6), no_se_toca (0x6EEC) [b02:9136]
+D 0x6F07 0x6F4F dibujos_grieta Punteros a los dibujos 2 x 2 de las paredes agrietadas (por tipo de pared), pared_pisada (0x6D0A) [b02:913C]
+D 0x6F4F 0x6F5B juegos_borde Los juegos de bordes de cada decena de fases (6 punteros), L_6D6F [b02:9184]
+D 0x795B 0x796F nombres_tanda Punteros a los nombres de cada tanda de fases (L_774B) [b02:9CEC]
+D 0x79CD 0x79E7 iconos Punteros a los dibujos de letras de los iconos de objetos (icono, 0x79B2) [b02:9D5E]
+D 0x7BE1 0x7BE6 colores_tiros Color de los tiros de cada tipo (0x10-0x14), L_6853 [b02:9FA3]
+D 0x7BE6 0x7BEA usos_objetos Usos de cada objeto (0-3) al cogerlo (coge_objeto, 0x7BA8) [b02:9FA8]
+D 0x7CB3 0x7E00 sin_lectores_7cb3 Sin lectores (ni puntero ni lectura medida): bloques de 8 bytes 0xFF y 8 bytes de otra cosa
+D 0x7E00 0x8000 bufer_demo Donde elige_demo (0x5DD7) copia las pulsaciones de la demo que toca (sector 0x3C + demo): lo que trae el disco aqui se pisa antes de leerse
+C 0x5452 0xBC02: motor de musica parado (se pone a 1 antes de tocar el disco, b:40DE y b:5F12; carga_musica, b:7224, lo deja a 0)
+C 0x5458 0xBC14: el motor ya esta corriendo (no se reentra)
+C 0x5462 el motor del modulo de musica cargado en 0xA400
+D 0x4D6D 0x4D8B paletas Las paletas 0-14: punteros a sus 32 bytes (pon_paleta, 0x4D23) [b00:4E2D]
+D 0x4D8B 0x4D8D paleta_15 El puntero de la paleta 15, la de la presentacion (juego_8000:851F): 0x87C9, el principio de camino_presentacion; esos 32 bytes son a la vez la paleta y los primeros pasos del camino (como en el cartucho, b01:78C9)

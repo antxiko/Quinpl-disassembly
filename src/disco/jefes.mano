@@ -41,3 +41,49 @@ C 0x8FE6 8 puntos mas arriba
 C 0x9896 cada 8 cuadros (como b02:81D8)
 C 0x98A0 un paso mas
 C 0x9353 la 0x0C del cartucho, pero en la fase 0x33 el modulo de musica cargado es el 8 (b:71E7), que solo trae las canciones 1-5: el motor lee fuera de su tabla. Medido en openMSX (FS-A1GT): con PSG silencio; con MSX-MUSIC 9,5 s de algo que no es ninguna cancion y silencio. En el disco el final de la segunda vuelta se queda sin su musica
+D 0x8546 0x8584 tabla_enemigos_jefes La rutina de cada tipo de cosa en las fases de jefe (L_8538, 31 punteros): pieza_1b casi todas, pieza_18, pieza_1a y explosion_jefe (0x95D5) para 0x1D y 0x1E
+D 0x85AD 0x85BD tabla_objetos_jefes Los objetos en las fases de jefe (L_859F): los ocho a 0x86AF
+D 0x85CE 0x85DE tabla_jefes La rutina de cada jefe (L_85BD, 8 punteros): jefe_a, jefe_b (0x8B9B), jefe_c (0x8D6F) y jefe_final (0x9211)
+L 0x85DE huerfano_borra_ficha Codigo sin llamar en jefes (ni call, ni jp, ni puntero): borra los 16 bytes de IY y pone +0 = 0xEC; es una rutina de la partida que se quedo en este modulo
+L 0x864F huerfano_en_vista Codigo sin llamar en jefes: la cosa IY esta en las 24 filas que se ven (0xBC7B)? Cy = 1 si no; como objeto_en_vista de la partida [b03:BB21]
+L 0x95D5 explosion_jefe Cosa 0x1E (y 0x1D) en las fases de jefe: 16 trozos desde el centro del jefe vencido; no corre en la cobertura [b15:7F5A, la rutina cambia en el disco: pone +3 = 1 antes]
+D 0x9938 0x9A85 textos_jefe Los textos del jefe final (letras del juego, 0xFF salta de linea), con la errata de クインフ。ル (0x99D4); los escriben jefe_final_4 a jefe_final_texto_5 [b02:827A]
+D 0x9A85 0x9AF6 dibujos_jefe Dibujos de letras del final (cabecera 0xC0, alto, ancho y las letras): jefe_final y parpadeo_jefe (0x9ADC, 0x9AE3) [b02:8404]
+D 0x9E2E 0x9E4E resto_partida_2 Sigue la copia de partida (alli, los dibujos de las puertas): aqui sin lectores
+D 0x9E4E 0xA000 resto_partida_3 Sigue la copia de partida: sin lectores
+D 0xA000 0xA500 resto_juego Byte a byte lo mismo que el modulo juego en 0x7000-0x74FF: restos, sin lectores (y 0xA400-0xA4FF lo pisa la musica)
+D 0x96D0 0x9710 explosion_modos Los 32 modos de movimiento de los trozos de la explosion (+7 de la ficha): punteros a sus rutinas (0x9710-0x9882), el `jp (hl)` de 0x96C2
+L 0x8664 huerfano_en_vista_2 Codigo sin llamar en jefes: como huerfano_en_vista, con 2 puntos de margen arriba
+L 0x867C huerfano_en_vista_3 Codigo sin llamar en jefes: otra variante (0x15 de margen)
+L 0x85ED huerfano_borra_ficha_y_hueco Codigo sin llamar en jefes: lo mismo que partida:8622 (borra la ficha IY y copia la ficha borrada a su hueco de 0xDCE0)
+C 0x85ED +0x0F numero: el hueco es 0xDCE0 + numero * 32
+C 0x85FB los huecos de 0xDCE0
+C 0x8606 la ficha a cero
+C 0x8613 la ficha borrada al hueco (32 bytes)
+L 0x861B huerfano_borra_hueco Codigo sin llamar en jefes: lo mismo que partida:8650 (borra el hueco del numero de IY en 0xDCE0)
+C 0x861D +0x0F numero
+C 0x862B los huecos de 0xDCE0
+C 0x8634 a cero (32 bytes)
+C 0x8639 sus dos sprites fuera (Y 0xEC)
+C 0x867C la Y de la cosa (+0x08) contra la de la pantalla (0xBC7B) + 2
+C 0x868A + 0x15: por debajo de lo que se ve, Cy = 1
+C 0x9643 cuenta los cuadros (+0x05): uno si y uno no
+C 0x964D cuadro par: el sprite en la Y, X del trozo (+0x0A, +0x0B)
+C 0x965B cuadro impar, desde el paso 0x14 (+0x03): el sprite en la segunda posicion (+0x0C, +0x0D)
+C 0x96BD la palabra del modo en la tabla de 0x96D0
+C 0x96C2 a la rutina del modo
+C 0x9742 nibble bajo del paso: 0 = siguiente
+C 0x9747 X + E
+C 0x977E nibble alto del paso: 0 = siguiente
+C 0x9783 X + E
+C 0x97AE nibble bajo del paso: 0 = siguiente
+C 0x97B3 Y + E
+C 0x985A la tabla de pasos cortos (0x992E) segun +0x06
+C 0x9866 Y + 1 y X + 1
+C 0x986E la misma tabla
+C 0x987A Y + 1 y X - 1
+C 0x9882 la misma tabla
+C 0x988E Y - 1 y X - 1
+C 0x97DE nibble alto del paso: 0 = siguiente
+C 0x97E4 Y + E
+D 0x9AF6 0x9E2E resto_partida Desde aqui hasta 0x9FFF, byte a byte lo mismo que el modulo partida en estas direcciones: restos; las lecturas medidas en esta zona (tramo_guion, 0x7306) son del mapa de la fase cargado en 0x9C00, no de estos bytes

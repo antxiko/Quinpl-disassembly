@@ -1,0 +1,7 @@
+# Codigo de juego_8000 que no corre en la cobertura
+0x81B2   # DISK SAVE: escribe la partida (b:5EC6)
+0x8213   # DISK LOAD: lee la partida (b:5E42)
+0x824B   # error de disco (b:5EA6)
+0x83C5   # borra_partida (DEL al arrancar, b:40FA)
+0x846D   # guarda la partida en el FM-PAC (b:4B92 llama a 0x8489)
+0x8489

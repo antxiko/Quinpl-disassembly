@@ -172,7 +172,7 @@ C 0x4C17 pasada la fase 0x33 (52 fases): vuelta a la 0 con 0xE013 = 1, la segund
 C 0x4C30 b02:999F guarda la partida en el FM-PAC y a la fase
 D 0x4C36 0x4C6A musica_por_fase La tanda de musica de cada fase (0xE012) y 0xFF las fases especiales (b0:5F61)
 D 0x4C6A 0x4C79 letrero_tiempo Letrero de los resultados: el tiempo que sobra
-D 0x4C79 0x4C7F letrero_fase Letrero "STAGE" de los resultados
+D 0x4C79 0x4C7F letrero_score Letrero "SCORE" de los resultados (los bytes dicen SCORE: tools/textos.py)
 D 0x4C7F 0x4C8F celebra_dibujos Los 8 pasos de la animacion de fase superada: punteros a sus dibujos de letras
 F 0x4C7F w1
 D 0x4C8F 0x4CB2 celebra_textos Los textos de esos pasos
@@ -191,7 +191,7 @@ L 0x4DB3 huerfano_r23_cero Codigo sin llamar (igual que el de arriba): R#23 = 0
 L 0x4DC1 huerfano_vida_menos Codigo sin llamar: sonido 4 y una vida menos (0xE011, BCD); sin vidas, 0xE61B = 1
 L 0x4DD9 huerfano_vida_mas Codigo sin llamar: una vida mas (0xE011, BCD)
 L 0x4E10 manda_paleta Los 16 colores de 0xE660 al VDP (R#16 = 0 y 32 bytes por el puerto 0x9A)
-D 0x4E2D 0x4E4D paletas Las 16 paletas: punteros a sus 32 bytes
+D 0x4E2D 0x4E4D paletas Las 16 paletas: punteros a sus 32 bytes; la 15 (la de la presentacion) apunta a b01:78C9, el principio de camino_presentacion: esos 32 bytes son a la vez paleta y pasos del camino
 F 0x4E2D w1
 D 0x4E4D 0x500D paletas_datos Los colores de las paletas (16 x 2 bytes: rojo*16 + azul, verde)
 F 0x4E4D 2

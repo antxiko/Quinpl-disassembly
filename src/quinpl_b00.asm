@@ -1532,9 +1532,10 @@ DATA_letrero_tiempo:
 	defb 012h,01fh,01eh,025h,023h,010h,010h,010h,010h,010h,010h,00ch,003h,000h,0ffh	; 4c6a  ...%#..........
 
 ; ----------------------------------------------------------------------
-; DATOS letrero_fase: Letrero "STAGE" de los resultados
+; DATOS letrero_score: Letrero "SCORE" de los resultados (los bytes dicen
+;   SCORE: tools/textos.py)
 ;   0x4c79..0x4c7f  (6 bytes)
-DATA_letrero_fase:
+DATA_letrero_score:
 	defb 023h,013h,01fh,022h,015h,0ffh	; 4c79
 
 ; ----------------------------------------------------------------------
@@ -1782,7 +1783,9 @@ L_4E25:
 	ret			;4e2c
 
 ; ----------------------------------------------------------------------
-; DATOS paletas: Las 16 paletas: punteros a sus 32 bytes
+; DATOS paletas: Las 16 paletas: punteros a sus 32 bytes; la 15 (la de la
+;   presentacion) apunta a b01:78C9, el principio de camino_presentacion: esos
+;   32 bytes son a la vez paleta y pasos del camino
 ;   0x4e2d..0x4e4d  (32 bytes)
 DATA_paletas:
 	defw 04e4dh	; 4e2d  -> DATA_paletas_datos

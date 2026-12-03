@@ -30,3 +30,24 @@ C 0x858E la palabra de la tabla
 C 0x8592 y alli
 L 0x8594 despacha_objeto Salta a la rutina del objeto de tipo A (tabla 0x8599) [b03:A117, la rutina cambia en el disco: comparte la cola con despacha_enemigo]
 C 0x8594 la tabla de los objetos (17 palabras)
+D 0x8537 0x8569 tabla_enemigos La rutina de cada tipo de enemigo y cosa (despacha_enemigo, 25 punteros); la ultima, cosa_1d (0x9867) [b03:A0BC]
+D 0x8599 0x85BB tabla_objetos La rutina de cada objeto (despacha_objeto, 17 punteros)
+D 0x927B 0x927C ret_suelto_927b Un `ret` suelto al que no llega nadie
+L 0x9867 cosa_1d Tipo 0x1D, la marca voladora: aparece por un lado a la altura de un jugador (0x30 por encima o 0x33 por debajo) y cruza la pantalla; no sale en la cobertura [b03:B43B]
+D 0x9C04 0x9C05 ret_suelto_9c04 Un `ret` suelto al que no llega nadie
+D 0xA400 0xA500 pisado_por_la_musica Los 256 ultimos bytes del modulo: al empezar la fase, b:71E7 carga la musica en 0xA400-0xBBFF encima
+L 0x8622 borra_ficha_y_hueco Borra la ficha IY (32 bytes, sus dos sprites fuera) y copia esa ficha ya borrada al hueco de su numero (+0x0F) en 0xDCE0: quedan vacias las dos [b03:A1F6]
+C 0x8622 +0x0F numero: el hueco es 0xDCE0 + numero * 32
+C 0x8630 los huecos de 0xDCE0
+C 0x8635 la ficha (y en 0x8637, HL = ella)
+C 0x863B la ficha a cero (32 bytes)
+C 0x8640 sus dos sprites fuera (Y 0xEC)
+C 0x8648 HL = la ficha (ya borrada), DE = el hueco
+C 0x864A y al hueco: 32 bytes
+L 0x8650 borra_hueco_jefe Borra el hueco del numero de IY (0xDCE0 + numero * 32) y saca sus dos sprites [b03:A224]
+C 0x8652 +0x0F numero
+C 0x8660 los huecos de 0xDCE0
+C 0x8664 IY = el hueco
+C 0x8669 a cero (32 bytes)
+C 0x866E sus dos sprites fuera (Y 0xEC)
+D 0xA3D0 0xA400 sin_lectores_a3d0 Sus bytes no se leen: la unica lectura medida (tramo_guion, 0x7306) es con el mapa de la fase cargado en 0x9C00-0xBBFF (fase 0: 226 de 227 lecturas con otro contenido, work/prueba_bufer.py)

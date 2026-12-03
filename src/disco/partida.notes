@@ -29,6 +29,27 @@ C 0x858E la palabra de la tabla
 C 0x8592 y alli
 L 0x8594 despacha_objeto Salta a la rutina del objeto de tipo A (tabla 0x8599) [b03:A117, la rutina cambia en el disco: comparte la cola con despacha_enemigo]
 C 0x8594 la tabla de los objetos (17 palabras)
+D 0x8537 0x8569 tabla_enemigos La rutina de cada tipo de enemigo y cosa (despacha_enemigo, 25 punteros); la ultima, cosa_1d (0x9867) [b03:A0BC]
+D 0x8599 0x85BB tabla_objetos La rutina de cada objeto (despacha_objeto, 17 punteros)
+D 0x927B 0x927C ret_suelto_927b Un `ret` suelto al que no llega nadie
+L 0x9867 cosa_1d Tipo 0x1D, la marca voladora: aparece por un lado a la altura de un jugador (0x30 por encima o 0x33 por debajo) y cruza la pantalla; no sale en la cobertura [b03:B43B]
+D 0x9C04 0x9C05 ret_suelto_9c04 Un `ret` suelto al que no llega nadie
+D 0xA400 0xA500 pisado_por_la_musica Los 256 ultimos bytes del modulo: al empezar la fase, b:71E7 carga la musica en 0xA400-0xBBFF encima
+L 0x8622 borra_ficha_y_hueco Borra la ficha IY (32 bytes, sus dos sprites fuera) y copia esa ficha ya borrada al hueco de su numero (+0x0F) en 0xDCE0: quedan vacias las dos [b03:A1F6]
+C 0x8622 +0x0F numero: el hueco es 0xDCE0 + numero * 32
+C 0x8630 los huecos de 0xDCE0
+C 0x8635 la ficha (y en 0x8637, HL = ella)
+C 0x863B la ficha a cero (32 bytes)
+C 0x8640 sus dos sprites fuera (Y 0xEC)
+C 0x8648 HL = la ficha (ya borrada), DE = el hueco
+C 0x864A y al hueco: 32 bytes
+L 0x8650 borra_hueco_jefe Borra el hueco del numero de IY (0xDCE0 + numero * 32) y saca sus dos sprites [b03:A224]
+C 0x8652 +0x0F numero
+C 0x8660 los huecos de 0xDCE0
+C 0x8664 IY = el hueco
+C 0x8669 a cero (32 bytes)
+C 0x866E sus dos sprites fuera (Y 0xEC)
+D 0xA3D0 0xA400 sin_lectores_a3d0 Sus bytes no se leen: la unica lectura medida (tramo_guion, 0x7306) es con el mapa de la fase cargado en 0x9C00-0xBBFF (fase 0: 226 de 227 lecturas con otro contenido, work/prueba_bufer.py)
 L 0x8515 cosas Las cuatro cosas de 0xDCA0 (16 bytes), con la misma tabla [b03:A08C]
 C 0x8522 fichas de 16 bytes
 C 0x8525 la siguiente
@@ -55,18 +76,6 @@ C 0x85ed al azar (el registro R)
 C 0x85f3 0xBD43 segundos para la cosa siguiente (al azar)
 C 0x8602 fichas de 16 bytes
 C 0x8605 la siguiente
-L 0x8622 enemigo_a_jefe Copia el enemigo IY (32 bytes) al hueco del jefe de su numero (+0x0F) en 0xDCE0 y lo borra de aqui [b03:A1F6]
-C 0x8622 +0x0F numero
-C 0x8637 HL = la ficha
-C 0x8640 +0x00 Y del sprite
-C 0x8644 +0x10 Y del segundo sprite
-L 0x8650 borra_hueco_jefe Borra el hueco del jefe del numero de IY [b03:A224]
-C 0x8650 el hueco: numero (+0x0F) * 32 desde 0xDCE0
-C 0x8659 bits 0-2 x 32 en E
-C 0x865d bit 3 en D (256 mas)
-C 0x8652 +0x0F numero
-C 0x866e +0x00 Y del sprite
-C 0x8672 +0x10 Y del segundo sprite
 B 0x8684 ===== Los enemigos que andan =====
 L 0x8684 andador Enemigo que anda por el suelo y cae (tipos 0x10, 0x12, 0x13): estado 0 nace, 1 espera, 2 anda, 3 cae [b03:A258]
 C 0x868a 0x8ECE lo pone en su sitio; espera 3 cuadros y otros 0x10-0x2F al azar (+0x1D)
@@ -413,7 +422,7 @@ C 0x8de1 +0x0F numero
 C 0x8dfa HL = la ficha
 L 0x8e5b sale_de_pantalla Fuera de la vista: el 6 se guarda entero en su hueco (0x8622); los demas sueltan el hueco y vuelven a esperar (estado 0) [b03:AA2F]
 C 0x8e5b +0x04 tipo
-C 0x8e60 enemigo_a_jefe: Copia el enemigo IY
+C 0x8e60 enemigo_a_jefe: Borra la ficha IY
 C 0x8e63 borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 C 0x8e68 +0x00 Y del sprite
 C 0x8e6b +0x10 Y del segundo sprite
@@ -744,8 +753,8 @@ C 0x9768 a_su_hueco: Copia Y, X, dibujo, color y tipo
 L 0x976b aturdido_fin Al cuarto paso: el 0 y el 6 vuelven a su hueco (0x8622); los demas, a veces, sueltan una marca [b03:B33F]
 C 0x977b una marca (1 de 8) si es la primera vuelta, no es la fase 0x32 y hace mas de 10 segundos de la ultima (0xBD44)
 C 0x976f +0x1E tipo de antes
-C 0x9773 enemigo_a_jefe: Copia el enemigo IY
-C 0x9778 enemigo_a_jefe: Copia el enemigo IY
+C 0x9773 enemigo_a_jefe: Borra la ficha IY
+C 0x9778 enemigo_a_jefe: Borra la ficha IY
 C 0x9781 0xBC10 fase (0-0x33)
 C 0x9788 0xBD44 segundos desde la ultima cosa o marca
 C 0x978f al azar (el registro R)
@@ -788,6 +797,69 @@ C 0x9857 0xBC26 marca 0 cogida
 C 0x985a 0xBC27 marca 1 cogida
 C 0x985d 0xBC28 marca 2 cogida
 C 0x9860 0xBC29 marca 3 cogida
+B 0x9867 ===== La cosa que aparece al azar =====
+C 0x9867 +0x05 estado
+C 0x986d +0x0B X
+C 0x9871 +0x01 X del sprite
+C 0x9875 0xBC09 modo: 0 = 1P, 1 = 2P
+L 0x987b cosa_altura A la altura del jugador 1 [b03:B44F]
+C 0x987b +0x00 Y del sprite de arriba
+C 0x9888 +0x0A Y
+C 0x988b +0x01 X
+L 0x9890 cosa_j2 En 2P, a veces la del jugador 2 [b03:B464]
+C 0x9890 al azar (el registro R)
+C 0x9896 +0x20 jugador 2: Y
+C 0x98a3 +0x0A Y
+L 0x98b7 marca_voladora Una de las cuatro marcas por turno (0xBD41), colores 7 o 0x0C, 2 cuadros por paso [b03:B48B]
+C 0x98b7 +0x05 estado
+C 0x98ba +0x06 cuadros
+C 0x98be +0x09 cuadros (recarga)
+C 0x98cb +0x0E dibujo base
+C 0x98d3 +0x02 dibujo
+C 0x98e1 color_hueco: El color A en las 16 lineas del sprite del hueco IY
+C 0x98e4 +0x05 estado
+L 0x98e7 marca_vuela Cada paso: la ola (0x997F, 24 pasos arriba y 24 abajo) y un punto de lado; al salir por el otro lado se va [b03:B4BB]
+C 0x98e9 marca_hecha: Listo
+C 0x98ec +0x06 cuadros
+C 0x98f1 +0x09 cuadros (recarga)
+C 0x98f4 +0x06 cuadros
+C 0x98f7 +0x08 persigue
+C 0x98fd HL + A
+C 0x9900 acarreo
+C 0x9902 +0x0C fila en el mapa
+C 0x9909 +0x0A Y
+L 0x990e ola_arriba La otra mitad de la ola [b03:B4E2]
+C 0x990f +0x0A Y
+C 0x9913 +0x0A Y
+C 0x9916 +0x07 direccion (0 der, 0xFF izq)
+C 0x991c +0x0B X
+C 0x991f +0x0B X
+C 0x9922 +0x01 X del sprite
+C 0x9927 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+L 0x992c marca_derecha Hacia la derecha [b03:B500]
+C 0x992c +0x0B X
+C 0x992f +0x0B X
+C 0x9932 +0x01 X del sprite
+C 0x993b borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+L 0x993e ola_paso Paso de la ola; a los 24, cambia de sentido (+0x0C) [b03:B512]
+C 0x993e +0x08 persigue
+C 0x9942 +0x08 persigue
+C 0x9949 +0x0C fila en el mapa
+C 0x994d +0x0C fila en el mapa
+C 0x9950 +0x08 persigue
+L 0x9954 marca_voladora_coger Si sale por arriba o por abajo se va; si la toca un jugador, la coge (0x980C) [b03:B528]
+C 0x9954 +0x0A Y
+C 0x9957 +0x00 Y del sprite
+C 0x995c borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+C 0x9961 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+C 0x9964 coge_marca: El jugador IX a menos de 8 puntos
+C 0x9967 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+C 0x996a 0xBC09 modo: 0 = 1P, 1 = 2P
+C 0x9970 guarda IX
+C 0x9972 0xDC20 jugador 2
+C 0x9976 coge_marca: El jugador IX a menos de 8 puntos
+C 0x997b borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+L 0x997e marca_hecha Listo [b03:B552]
 B 0x99a4 ===== Los que reviven =====
 L 0x99a4 revive Tipo 0x16: el enemigo deshecho. Espera 7 x 60 cuadros (el 6 no), vuelve a salir parpadeando 64 cuadros (sonido 8) y es otra vez su tipo (+0x1E) [b03:B578]
 C 0x99a4 +0x05 estado
@@ -1034,23 +1106,6 @@ C 0x9f07 a menos de 8 puntos por un lado...
 C 0x9f0b ...o por el otro
 C 0x9f0f 0xE618 palanca del jugador que se mueve
 C 0x9f1c +0x0F grande
-L 0x9f52 objeto_en_vista El objeto esta en las 24 filas que se ven? Cy = 1 si no [b03:BB21]
-C 0x9f52 +0x08 fila
-C 0x9f56 0xBC7B scroll: fila de casillas de arriba
-C 0x9f63 Cy = 0
-L 0x9f67 objeto_cerca Esta cerca de la vista (2 filas de margen arriba, 0x1F abajo)? Cy = 1 si no [b03:BB36]
-C 0x9f67 +0x08 fila
-C 0x9f6b 0xBC7B scroll: fila de casillas de arriba
-L 0x9f8f entra_mira Dentro? [b03:BB5E]
-C 0x9f92 +0x05 estado
-C 0x9f95 0xBC7B scroll: fila de casillas de arriba
-C 0x9f99 +0x08 fila
-C 0x9f9f x2
-C 0x9fa0 x4
-C 0x9fa1 x8
-C 0x9fa7 0xBC43 lineas de scroll dentro de la casilla
-C 0x9fab +0x00 Y del sprite
-C 0x9fae Cy = 0
 B 0xa057 ===== Los objetos que se cogen =====
 L 0xa057 objeto_cogible Objetos 3-8 y 0x0C-0x0E: los que se cogen (iconos). Al nacer, su casilla de pantalla (0xA06A) [b03:BC26]
 C 0xa057 +0x05 estado
@@ -1182,9 +1237,6 @@ C 0xa3bc +0x01 X
 C 0xa3bf +0x01 X del sprite
 C 0xa3c3 a menos de 8 puntos por un lado...
 C 0xa3c7 ...o por el otro
-L 0x8613 borra_cosa Borra la ficha de 16 bytes IY y quita su sprite [b03:A1E7]
-C 0x8615 HL = la ficha
-C 0x861d +0x00 Y del sprite
 L 0x8679 borra_ficha Borra los 16 bytes de IY [b03:A24D]
 C 0x867b HL = la ficha
 L 0x86a5 andador_espera Estado 1: espera (0x8F16) y vuelve a nacer [b03:A279]
@@ -1405,6 +1457,13 @@ C 0x97e7 +0x09 cuadros (recarga)
 L 0x9804 marca_vista Si sale de la vista, se pierde [b03:B3D8]
 C 0x9804 sigue_en_vista: Sigue en la vista
 C 0x9809 aturdido_sprite: Un sprite solo, en su sitio
+L 0x9863 cogida Cy = 1 [b03:B437]
+C 0x9863 Cy = 1
+L 0x9865 no_cogida Cy = 0 [b03:B439]
+C 0x9865 Cy = 0
+L 0x98a9 cosa_lado Si el jugador esta a la izquierda, sale por la derecha (+7 = 0) y al reves [b03:B47D]
+C 0x98ad +0x07 direccion (0 der, 0xFF izq)
+C 0x98b3 +0x07 direccion (0 der, 0xFF izq)
 L 0x9997 color_hueco El color A en las 16 lineas del sprite del hueco IY (tabla 0xF8xx) [b03:B56B]
 C 0x999a HL = la ficha
 C 0x99a1 rellena_vram: DE bytes de la VRAM HL con A
@@ -1466,20 +1525,6 @@ L 0x9f48 no_entra Nada [b03:BB17]
 L 0x9f49 puerta_sale_vista Si sale de la vista: estado 1 (espera) [b03:BB18]
 C 0x9f49 objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
 C 0x9f4d +0x05 estado
-L 0x9f65 objeto_fuera Cy = 1 [b03:BB34]
-C 0x9f65 Cy = 1
-L 0x9f7a cerca_abajo Hasta 0x1F filas por debajo [b03:BB49]
-L 0x9f7f objeto_entra El objeto entra en la vista (fila 0xBC7B + 2 a + 0x17)? estado + 1 y su Y en pantalla; Cy = 1 si no [b03:BB4E]
-C 0x9f7f +0x08 fila
-C 0x9f83 0xBC7B scroll: fila de casillas de arriba
-L 0x9f8d entra_abajo Hasta 0x15 filas mas abajo [b03:BB5C]
-L 0x9fb0 objeto_no_entra Cy = 1 [b03:BB7F]
-C 0x9fb0 Cy = 1
-B 0x9fb2 ===== La salida del jugador =====
-L 0x9fb2 salida Objeto 2: donde sale el jugador. Sube la pantalla hasta que se vea su fila y pone alli al jugador (y al 2 al lado, segun +3); luego se borra [b03:BB81]
-C 0x9fb2 +0x05 estado
-C 0x9fb6 salida_borra: La salida se borra
-C 0x9fb9 +0x08 fila
 L 0xa048 salida_fuera_j2 El 2 fuera [b03:BC17]
 C 0xa04c +0x20 jugador 2: Y
 C 0xa050 +0x30 jugador 2: Y del segundo
@@ -1541,10 +1586,6 @@ L 0x852d enemigo_uno Un enemigo [b03:A0A4]
 C 0x852d despacha_enemigo: Salta a la rutina del tipo A
 L 0x8532 cosa_una Una cosa [b03:A0A9]
 C 0x8532 despacha_enemigo: Salta a la rutina del tipo A
-L 0x9863 cogida Cy = 1 [b03:B437]
-C 0x9863 Cy = 1
-L 0x9865 no_cogida Cy = 0 [b03:B439]
-C 0x9865 Cy = 0
 L 0x99e0 revive_sale Estado 2: al entrar en la vista sale (estado 3) [b03:B5B4]
 C 0x99e4 entra_en_vista: El enemigo esta en las 25 filas que se ven
 C 0x99e9 +0x05 estado
@@ -1552,13 +1593,6 @@ L 0x9a28 revive_hecho Se acabo el parpadeo [b03:B5FC]
 C 0x9a28 +0x05 estado
 C 0x9a2b borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 C 0x9a2e +0x05 estado
-L 0x9fc0 salida_sube Sube la pantalla fila a fila (0x4C1A, 0x7445) mientras quede tablero por arriba [b03:BB8F]
-C 0x9fc0 0xBC7B scroll: fila de casillas de arriba
-C 0x9fc4 0xBC4F fila de arriba del todo del tablero
-C 0x9fce sube_pantalla: Sube todo una linea
-C 0x9fd1 b02 pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de casillas 
-C 0x9fd6 +0x08 fila
-C 0x9fd9 0xBC7B scroll: fila de casillas de arriba
 L 0xa1db no_coge Nada [b03:BDAA]
 L 0xa1eb traje_2 Del 1 al 2 [b03:BDD5]
 C 0xa1f1 0xBC25 traje de los jugadores (0-2)
@@ -1595,6 +1629,7 @@ C 0x9a3f borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 C 0x9ea5 0xDC00 objetos-sprite (32 x 16 bytes)
 C 0x9ea9 entra_puerta: En el suelo, a menos de 8 puntos de la puerta y con la palanca arriba
 C 0x9eb3 0xBD35 turno en la fase especial
+C 0x9fb6 salida_borra: La salida se borra
 C 0xa1dc 0xBC25 traje de los jugadores (0-2)
 C 0xa1e8 borra_ficha: Borra los 16 bytes de IY
 C 0xa1fc borra_ficha: Borra los 16 bytes de IY
@@ -1615,6 +1650,16 @@ D 0x997f 0x9997 ola Los 24 pasos de la ola: puntos arriba o abajo [b03:B553]
 D 0x9e2e 0x9e4e dibujos_puerta Los dibujos de las puertas: pequena (0x9E2E), mitades de la grande (0x9E35/0x9E38/0x9E3C/0x9E3F) y la grande entera (0x9E43) [b03:B9FE]
 # --- AUTO (tools/anota_disco.py) ---
 C 0x9ede 0xBD6C fase superada
+C 0x9f56 0xBC7B scroll: fila de casillas de arriba
+C 0x9f6b 0xBC7B scroll: fila de casillas de arriba
+C 0x9f83 0xBC7B scroll: fila de casillas de arriba
+C 0x9f95 0xBC7B scroll: fila de casillas de arriba
+C 0x9fa7 0xBC43 lineas de scroll dentro de la casilla
+C 0x9fc0 0xBC7B scroll: fila de casillas de arriba
+C 0x9fc4 0xBC4F fila de arriba del todo del tablero
+C 0x9fce sube_pantalla: Sube todo una linea (juego)
+C 0x9fd1 pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de (juego)
+C 0x9fd9 0xBC7B scroll: fila de casillas de arriba
 C 0x9fe1 0xBC7B scroll: fila de casillas de arriba
 C 0x9ff3 0xBC43 lineas de scroll dentro de la casilla
 C 0xa000 0xBC09 modo: 0 = 1P, 1 = 2P
@@ -1626,6 +1671,16 @@ C 0xa1f9 pon_r6: R#6 (juego)
 C 0xa37d 0xBC13 segunda vuelta
 C 0x8589 x2: palabras
 C 0x858a HL + A
+C 0x8615 HL = la ficha
+C 0x861d sprite fuera (Y 0xEC)
+C 0x8637 HL = la ficha
+C 0x9f63 Cy = 0
+C 0x9f65 Cy = 1
+C 0x9f9f x2
+C 0x9fa0 x4
+C 0x9fa1 x8
+C 0x9fae Cy = 0
+C 0x9fb0 Cy = 1
 C 0x9feb x2
 C 0x9fec x4
 C 0x9fed x8

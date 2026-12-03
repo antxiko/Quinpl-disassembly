@@ -49,8 +49,10 @@ cosa_una:		; Una cosa [b03:A0A9]
 	jr L_8522		;8535
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8537..0x8569  (50 bytes)
-DATA_8537:
+; DATOS tabla_enemigos: La rutina de cada tipo de enemigo y cosa
+;   (despacha_enemigo, 25 punteros); la ultima, cosa_1d (0x9867) [b03:A0BC]
+;   0x8537..0x8569  (50 bytes)
+DATA_tabla_enemigos:
 	defb 0a8h,08bh,0a8h,08bh,0a8h,08bh,0a8h,08bh,0d4h,090h,030h,092h,0a8h,08bh,0a8h,08bh	; 8537  ..........0.....
 	defb 0a8h,08bh,0a8h,08bh,0a8h,08bh,0a8h,08bh,0a8h,08bh,0a8h,08bh,01bh,089h,01bh,089h	; 8547  ................
 	defb 084h,086h,018h,097h,084h,086h,084h,086h,0d6h,089h,030h,092h,0a4h,099h,02fh,09bh	; 8557  ..........0.../.
@@ -97,8 +99,9 @@ despacha_objeto:		; Salta a la rutina del objeto de tipo A (tabla 0x8599) [b03:A
 	jr despacha_tabla		;8597
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8599..0x85bb  (34 bytes)
-DATA_8599:
+; DATOS tabla_objetos: La rutina de cada objeto (despacha_objeto, 17 punteros)
+;   0x8599..0x85bb  (34 bytes)
+DATA_tabla_objetos:
 	defb 0d9h,09ch,0d9h,09ch,0b2h,09fh,057h,0a0h,057h,0a0h,057h,0a0h,057h,0a0h,057h,0a0h	; 8599  ......W.W.W.W.W.
 	defb 057h,0a0h,039h,0a2h,0cch,0a2h,039h,0a3h,057h,0a0h,057h,0a0h,057h,0a0h,0d9h,09ch	; 85a9  W.9...9.W.W.W...
 	defb 0cfh,0a3h	; 85b9
@@ -154,7 +157,7 @@ L_860A:
 	xor a			;860e
 	ld (0bd44h),a		;860f   ; 0xBD44 segundos desde la ultima cosa o marca
 	ret			;8612
-borra_cosa:		; Borra la ficha de 16 bytes IY y quita su sprite [b03:A1E7]
+L_8613:
 	push iy		;8613
 	pop hl			;8615   ; HL = la ficha
 	ld b,010h		;8616
@@ -162,10 +165,10 @@ L_8618:
 	ld (hl),000h		;8618
 	inc hl			;861a
 	djnz L_8618		;861b
-	ld (iy+000h),0ech		;861d   ; +0x00 Y del sprite
+	ld (iy+000h),0ech		;861d   ; sprite fuera (Y 0xEC)
 	ret			;8621
-enemigo_a_jefe:		; Copia el enemigo IY (32 bytes) al hueco del jefe de su numero (+0x0F) en 0xDCE0 y lo borra de aqui [b03:A1F6]
-	ld a,(iy+00fh)		;8622   ; +0x0F numero
+borra_ficha_y_hueco:		; Borra la ficha IY (32 bytes, sus dos sprites fuera) y copia esa ficha ya borrada al hueco de su numero (+0x0F) en 0xDCE0: quedan vacias las dos [b03:A1F6]
+	ld a,(iy+00fh)		;8622   ; +0x0F numero: el hueco es 0xDCE0 + numero * 32
 	rrca			;8625
 	rrca			;8626
 	rrca			;8627
@@ -175,47 +178,47 @@ enemigo_a_jefe:		; Copia el enemigo IY (32 bytes) al hueco del jefe de su numero
 	ld a,b			;862c
 	and 003h		;862d
 	ld d,a			;862f
-	ld hl,0dce0h		;8630
+	ld hl,0dce0h		;8630   ; los huecos de 0xDCE0
 	add hl,de			;8633
 	push hl			;8634
-	push iy		;8635
+	push iy		;8635   ; la ficha (y en 0x8637, HL = ella)
 	pop hl			;8637   ; HL = la ficha
 	push hl			;8638
 	ld b,020h		;8639
 L_863B:
-	ld (hl),000h		;863b
+	ld (hl),000h		;863b   ; la ficha a cero (32 bytes)
 	inc hl			;863d
 	djnz L_863B		;863e
-	ld (iy+000h),0ech		;8640   ; +0x00 Y del sprite
-	ld (iy+010h),0ech		;8644   ; +0x10 Y del segundo sprite
-	pop hl			;8648
+	ld (iy+000h),0ech		;8640   ; sus dos sprites fuera (Y 0xEC)
+	ld (iy+010h),0ech		;8644
+	pop hl			;8648   ; HL = la ficha (ya borrada), DE = el hueco
 	pop de			;8649
-	ld bc,00020h		;864a
+	ld bc,00020h		;864a   ; y al hueco: 32 bytes
 	ldir		;864d
 	ret			;864f
-borra_hueco_jefe:		; Borra el hueco del jefe del numero de IY [b03:A224]
-	push iy		;8650   ; el hueco: numero (+0x0F) * 32 desde 0xDCE0
+borra_hueco_jefe:		; Borra el hueco del numero de IY (0xDCE0 + numero * 32) y saca sus dos sprites [b03:A224]
+	push iy		;8650
 	ld a,(iy+00fh)		;8652   ; +0x0F numero
 	rrca			;8655
 	rrca			;8656
 	rrca			;8657
 	ld b,a			;8658
-	and 0e0h		;8659   ; bits 0-2 x 32 en E
+	and 0e0h		;8659
 	ld e,a			;865b
 	ld a,b			;865c
-	and 003h		;865d   ; bit 3 en D (256 mas)
+	and 003h		;865d
 	ld d,a			;865f
-	ld hl,0dce0h		;8660
+	ld hl,0dce0h		;8660   ; los huecos de 0xDCE0
 	add hl,de			;8663
-	push hl			;8664
+	push hl			;8664   ; IY = el hueco
 	pop iy		;8665
 	ld b,020h		;8667
 L_8669:
-	ld (hl),000h		;8669
+	ld (hl),000h		;8669   ; a cero (32 bytes)
 	inc hl			;866b
 	djnz L_8669		;866c
-	ld (iy+000h),0ech		;866e   ; +0x00 Y del sprite
-	ld (iy+010h),0ech		;8672   ; +0x10 Y del segundo sprite
+	ld (iy+000h),0ech		;866e   ; sus dos sprites fuera (Y 0xEC)
+	ld (iy+010h),0ech		;8672
 	pop iy		;8676
 	ret			;8678
 borra_ficha:		; Borra los 16 bytes de IY [b03:A24D]
@@ -1249,7 +1252,7 @@ golpe_aturde:		; Se aturde con los tiros [b03:AA2A]
 sale_de_pantalla:		; Fuera de la vista: el 6 se guarda entero en su hueco (0x8622); los demas sueltan el hueco y vuelven a esperar (estado 0) [b03:AA2F]
 	ld a,(iy+004h)		;8e5b   ; +0x04 tipo
 	cp 006h		;8e5e
-	jp z,enemigo_a_jefe		;8e60   ; enemigo_a_jefe: Copia el enemigo IY
+	jp z,borra_ficha_y_hueco		;8e60   ; enemigo_a_jefe: Borra la ficha IY
 	call borra_hueco_jefe		;8e63   ; borra_hueco_jefe: Borra el hueco del jefe del numero de IY
 	ld a,0ech		;8e66
 	ld (iy+000h),a		;8e68   ; +0x00 Y del sprite
@@ -1790,8 +1793,9 @@ trepador_nace:		; Esperas al azar, curva 0xFC, dibujo 0x80 [b03:AE31]
 	jp sprite_en_sitio		;9278   ; sprite_en_sitio: El sprite
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x927b..0x927c  (1 bytes)
-DATA_927B:
+; DATOS ret_suelto_927b: Un `ret` suelto al que no llega nadie
+;   0x927b..0x927c  (1 bytes)
+DATA_ret_suelto_927b:
 	defb 0c9h	; 927b
 
 ; ======================================================================
@@ -2377,7 +2381,7 @@ DATA_trepador_dibujos:
 	defb 000h,020h,030h,010h,020h,000h,030h,010h	; 9710  . 0. .0.
 
 ; ======================================================================
-; CODIGO 0x9718..0x9867  (335 bytes)
+; CODIGO 0x9718..0x997f  (615 bytes)
 ; ======================================================================
 
 
@@ -2423,9 +2427,9 @@ aturdido_fin:		; Al cuarto paso: el 0 y el 6 vuelven a su hueco (0x8622); los de
 	jr nz,marca_vida		;976d
 	ld a,(iy+01eh)		;976f   ; +0x1E tipo de antes
 	and a			;9772
-	jp z,enemigo_a_jefe		;9773   ; enemigo_a_jefe: Copia el enemigo IY
+	jp z,borra_ficha_y_hueco		;9773   ; enemigo_a_jefe: Borra la ficha IY
 	cp 006h		;9776
-	jp z,enemigo_a_jefe		;9778   ; enemigo_a_jefe: Copia el enemigo IY
+	jp z,borra_ficha_y_hueco		;9778   ; enemigo_a_jefe: Borra la ficha IY
 	ld a,(0bc13h)		;977b   ; una marca (1 de 8) si es la primera vuelta, no es la fase 0x32 y hace mas de 10 segundos de la ultima (0xBD44)
 	and a			;977e
 	jr nz,se_deshace		;977f
@@ -2543,26 +2547,146 @@ no_cogida:		; Cy = 0 [b03:B439]
 	ret			;9866
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9867..0x997f  (280 bytes)
-DATA_9867:
-	defb 0fdh,07eh,005h,0a7h,020h,07ah,0fdh,036h,00bh,0ffh,0fdh,036h,001h,0ffh,03ah,009h	; 9867  .~.. z.6...6..:.
-	defb 0bch,0a7h,020h,015h,0ddh,07eh,000h,0feh,070h,038h,004h,0d6h,033h,018h,002h,0c6h	; 9877  .. ..~..p8..3...
-	defb 030h,0fdh,077h,00ah,0ddh,07eh,001h,018h,019h,0edh,05fh,0e6h,004h,020h,0e5h,0ddh	; 9887  0.w..~...._.. ..
-	defb 07eh,020h,0feh,070h,038h,004h,0d6h,020h,018h,002h,0c6h,020h,0fdh,077h,00ah,0ddh	; 9897  ~ .p8.. ... .w..
-	defb 07eh,021h,0feh,080h,030h,006h,0fdh,036h,007h,000h,018h,004h,0fdh,036h,007h,0ffh	; 98a7  ~!..0..6.....6..
-	defb 0fdh,034h,005h,0fdh,036h,006h,002h,0fdh,036h,009h,002h,03ah,041h,0bdh,03ch,0e6h	; 98b7  .4..6...6..:A.<.
-	defb 003h,032h,041h,0bdh,0fdh,077h,00eh,047h,007h,007h,0c6h,060h,0fdh,077h,002h,078h	; 98c7  .2A..w.G...`.w.x
-	defb 0e6h,001h,028h,004h,03eh,007h,018h,002h,03eh,00ch,0cdh,097h,099h,0fdh,07eh,005h	; 98d7  ..(.>...>.....~.
-	defb 0feh,001h,0c2h,07eh,099h,0fdh,035h,006h,020h,063h,0fdh,07eh,009h,0fdh,077h,006h	; 98e7  ...~..5. c.~..w.
-	defb 0fdh,07eh,008h,021h,07fh,099h,085h,030h,001h,024h,06fh,0fdh,07eh,00ch,0a7h,07eh	; 98f7  .~.!...0.$o.~..~
-	defb 020h,005h,0fdh,086h,00ah,018h,005h,047h,0fdh,07eh,00ah,090h,0fdh,077h,00ah,0fdh	; 9907   ......G.~...w..
-	defb 07eh,007h,0a7h,020h,010h,0fdh,035h,00bh,0fdh,07eh,00bh,0fdh,077h,001h,0feh,004h	; 9917  ~.. ..5..~..w...
-	defb 0dah,013h,086h,018h,012h,0fdh,034h,00bh,0fdh,07eh,00bh,0fdh,077h,001h,0feh,0ffh	; 9927  ......4..~..w...
-	defb 028h,005h,0feh,0f8h,0d2h,013h,086h,0fdh,07eh,008h,03ch,0fdh,077h,008h,0feh,018h	; 9937  (.......~.<.w...
-	defb 038h,00bh,0fdh,07eh,00ch,02fh,0fdh,077h,00ch,0fdh,036h,008h,000h,0fdh,07eh,00ah	; 9947  8..~./.w..6...~.
-	defb 0fdh,077h,000h,0feh,0d8h,0d2h,013h,086h,0feh,010h,0dah,013h,086h,0cdh,00ch,098h	; 9957  .w..............
-	defb 0dah,013h,086h,03ah,009h,0bch,0a7h,028h,00eh,0ddh,0e5h,0ddh,021h,020h,0dch,0cdh	; 9967  ...:...(....! ..
-	defb 00ch,098h,0ddh,0e1h,0dah,013h,086h,0c9h	; 9977  ........
+; ===== La cosa que aparece al azar =====
+; ----------------------------------------------------------------------
+cosa_1d:		; Tipo 0x1D, la marca voladora: aparece por un lado a la altura de un jugador (0x30 por encima o 0x33 por debajo) y cruza la pantalla; no sale en la cobertura [b03:B43B]
+	ld a,(iy+005h)		;9867   ; +0x05 estado
+	and a			;986a
+	jr nz,marca_vuela		;986b
+	ld (iy+00bh),0ffh		;986d   ; +0x0B X
+	ld (iy+001h),0ffh		;9871   ; +0x01 X del sprite
+	ld a,(0bc09h)		;9875   ; 0xBC09 modo: 0 = 1P, 1 = 2P
+	and a			;9878
+	jr nz,cosa_j2		;9879
+cosa_altura:		; A la altura del jugador 1 [b03:B44F]
+	ld a,(ix+000h)		;987b   ; +0x00 Y del sprite de arriba
+	cp 070h		;987e
+	jr c,L_9886		;9880
+	sub 033h		;9882
+	jr L_9888		;9884
+L_9886:
+	add a,030h		;9886
+L_9888:
+	ld (iy+00ah),a		;9888   ; +0x0A Y
+	ld a,(ix+001h)		;988b   ; +0x01 X
+	jr cosa_lado		;988e
+cosa_j2:		; En 2P, a veces la del jugador 2 [b03:B464]
+	ld a,r		;9890   ; al azar (el registro R)
+	and 004h		;9892
+	jr nz,cosa_altura		;9894
+	ld a,(ix+020h)		;9896   ; +0x20 jugador 2: Y
+	cp 070h		;9899
+	jr c,L_98A1		;989b
+	sub 020h		;989d
+	jr L_98A3		;989f
+L_98A1:
+	add a,020h		;98a1
+L_98A3:
+	ld (iy+00ah),a		;98a3   ; +0x0A Y
+	ld a,(ix+021h)		;98a6
+cosa_lado:		; Si el jugador esta a la izquierda, sale por la derecha (+7 = 0) y al reves [b03:B47D]
+	cp 080h		;98a9
+	jr nc,L_98B3		;98ab
+	ld (iy+007h),000h		;98ad   ; +0x07 direccion (0 der, 0xFF izq)
+	jr marca_voladora		;98b1
+L_98B3:
+	ld (iy+007h),0ffh		;98b3   ; +0x07 direccion (0 der, 0xFF izq)
+marca_voladora:		; Una de las cuatro marcas por turno (0xBD41), colores 7 o 0x0C, 2 cuadros por paso [b03:B48B]
+	inc (iy+005h)		;98b7   ; +0x05 estado
+	ld (iy+006h),002h		;98ba   ; +0x06 cuadros
+	ld (iy+009h),002h		;98be   ; +0x09 cuadros (recarga)
+	ld a,(0bd41h)		;98c2
+	inc a			;98c5
+	and 003h		;98c6
+	ld (0bd41h),a		;98c8
+	ld (iy+00eh),a		;98cb   ; +0x0E dibujo base
+	ld b,a			;98ce
+	rlca			;98cf
+	rlca			;98d0
+	add a,060h		;98d1
+	ld (iy+002h),a		;98d3   ; +0x02 dibujo
+	ld a,b			;98d6
+	and 001h		;98d7
+	jr z,L_98DF		;98d9
+	ld a,007h		;98db
+	jr L_98E1		;98dd
+L_98DF:
+	ld a,00ch		;98df
+L_98E1:
+	call color_hueco		;98e1   ; color_hueco: El color A en las 16 lineas del sprite del hueco IY
+	ld a,(iy+005h)		;98e4   ; +0x05 estado
+marca_vuela:		; Cada paso: la ola (0x997F, 24 pasos arriba y 24 abajo) y un punto de lado; al salir por el otro lado se va [b03:B4BB]
+	cp 001h		;98e7
+	jp nz,marca_hecha		;98e9   ; marca_hecha: Listo
+	dec (iy+006h)		;98ec   ; +0x06 cuadros
+	jr nz,marca_voladora_coger		;98ef
+	ld a,(iy+009h)		;98f1   ; +0x09 cuadros (recarga)
+	ld (iy+006h),a		;98f4   ; +0x06 cuadros
+	ld a,(iy+008h)		;98f7   ; +0x08 persigue
+	ld hl,0997fh		;98fa
+	add a,l			;98fd   ; HL + A
+	jr nc,L_9901		;98fe
+	inc h			;9900   ; acarreo
+L_9901:
+	ld l,a			;9901
+	ld a,(iy+00ch)		;9902   ; +0x0C fila en el mapa
+	and a			;9905
+	ld a,(hl)			;9906
+	jr nz,ola_arriba		;9907
+	add a,(iy+00ah)		;9909   ; +0x0A Y
+	jr L_9913		;990c
+ola_arriba:		; La otra mitad de la ola [b03:B4E2]
+	ld b,a			;990e
+	ld a,(iy+00ah)		;990f   ; +0x0A Y
+	sub b			;9912
+L_9913:
+	ld (iy+00ah),a		;9913   ; +0x0A Y
+	ld a,(iy+007h)		;9916   ; +0x07 direccion (0 der, 0xFF izq)
+	and a			;9919
+	jr nz,marca_derecha		;991a
+	dec (iy+00bh)		;991c   ; +0x0B X
+	ld a,(iy+00bh)		;991f   ; +0x0B X
+	ld (iy+001h),a		;9922   ; +0x01 X del sprite
+	cp 004h		;9925
+	jp c,L_8613		;9927   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	jr ola_paso		;992a
+marca_derecha:		; Hacia la derecha [b03:B500]
+	inc (iy+00bh)		;992c   ; +0x0B X
+	ld a,(iy+00bh)		;992f   ; +0x0B X
+	ld (iy+001h),a		;9932   ; +0x01 X del sprite
+	cp 0ffh		;9935
+	jr z,ola_paso		;9937
+	cp 0f8h		;9939
+	jp nc,L_8613		;993b   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+ola_paso:		; Paso de la ola; a los 24, cambia de sentido (+0x0C) [b03:B512]
+	ld a,(iy+008h)		;993e   ; +0x08 persigue
+	inc a			;9941
+	ld (iy+008h),a		;9942   ; +0x08 persigue
+	cp 018h		;9945
+	jr c,marca_voladora_coger		;9947
+	ld a,(iy+00ch)		;9949   ; +0x0C fila en el mapa
+	cpl			;994c
+	ld (iy+00ch),a		;994d   ; +0x0C fila en el mapa
+	ld (iy+008h),000h		;9950   ; +0x08 persigue
+marca_voladora_coger:		; Si sale por arriba o por abajo se va; si la toca un jugador, la coge (0x980C) [b03:B528]
+	ld a,(iy+00ah)		;9954   ; +0x0A Y
+	ld (iy+000h),a		;9957   ; +0x00 Y del sprite
+	cp 0d8h		;995a
+	jp nc,L_8613		;995c   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	cp 010h		;995f
+	jp c,L_8613		;9961   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	call coge_marca		;9964   ; coge_marca: El jugador IX a menos de 8 puntos
+	jp c,L_8613		;9967   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	ld a,(0bc09h)		;996a   ; 0xBC09 modo: 0 = 1P, 1 = 2P
+	and a			;996d
+	jr z,marca_hecha		;996e
+	push ix		;9970   ; guarda IX
+	ld ix,0dc20h		;9972   ; 0xDC20 jugador 2
+	call coge_marca		;9976   ; coge_marca: El jugador IX a menos de 8 puntos
+	pop ix		;9979
+	jp c,L_8613		;997b   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+marca_hecha:		; Listo [b03:B552]
+	ret			;997e
 
 ; ----------------------------------------------------------------------
 ; DATOS ola: Los 24 pasos de la ola: puntos arriba o abajo [b03:B553]
@@ -2843,12 +2967,12 @@ bala_abajo:		; Abajo [b03:B74D]
 bala_choca:		; Pared o fuera: se va; si no, sprite y mira a los jugadores [b03:B76A]
 	ld a,(iy+00bh)		;9b9a   ; +0x0B X
 	cp 0f8h		;9b9d
-	jp nc,borra_cosa		;9b9f   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	jp nc,L_8613		;9b9f   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
 	ld bc,00808h		;9ba2
 	call casilla_enemigo		;9ba5   ; casilla_enemigo: La casilla del mapa en
-	jp nc,borra_cosa		;9ba8   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	jp nc,L_8613		;9ba8   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
 	call sigue_en_vista		;9bab   ; sigue_en_vista: Sigue en la vista
-	jp c,borra_cosa		;9bae   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
+	jp c,L_8613		;9bae   ; borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
 	ld a,(iy+00ah)		;9bb1   ; +0x0A Y
 	ld (iy+000h),a		;9bb4   ; +0x00 Y del sprite
 	ld a,(iy+00bh)		;9bb7   ; +0x0B X
@@ -2893,7 +3017,8 @@ bala_no:		; Nada [b03:B7D3]
 	ret			;9c03
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9c04..0x9c05  (1 bytes)
+; DATOS ret_suelto_9c04: Un `ret` suelto al que no llega nadie
+;   0x9c04..0x9c05  (1 bytes)
 ret_suelto_b7d4:		; `ret` sin llamar [b03:B7D4]
 	defb 0c9h	; 9c04
 
@@ -3066,7 +3191,7 @@ puerta_grande_dibujo:		; La grande, dos filas mas arriba [b03:B8FC]
 	ld de,09e43h		;9d30
 L_9D33:
 	call dibujo_en_mapa		;9d33   ; dibujo_en_mapa: Pone el dibujo DE
-	call objeto_cerca		;9d36   ; objeto_cerca: Esta cerca de la vista
+	call L_9F67		;9d36   ; objeto_cerca: Esta cerca de la vista
 	ret c			;9d39
 	ld l,(iy+00ah)		;9d3a   ; +0x0A casilla de pantalla (baja)
 	ld h,(iy+00bh)		;9d3d   ; +0x0B casilla de pantalla (alta)
@@ -3091,7 +3216,7 @@ puerta_estado:		; Estado 1: espera a que la abran (0x9F7F) [b03:B92D]
 L_9D60:
 	cp 001h		;9d60
 	jr nz,puerta_abierta		;9d62
-	call objeto_entra		;9d64   ; objeto_entra: El objeto entra en la vista
+	call L_9F7F		;9d64   ; objeto_entra: El objeto entra en la vista
 	ret c			;9d67
 	ld a,(iy+004h)		;9d68   ; +0x04 tipo
 	cp 001h		;9d6b
@@ -3359,28 +3484,28 @@ fase_hecha:		; La casilla de la puerta en 0xBD36 (para la animacion) y 0xBD6C = 
 no_entra:		; Nada [b03:BB17]
 	ret			;9f48
 puerta_sale_vista:		; Si sale de la vista: estado 1 (espera) [b03:BB18]
-	call objeto_en_vista		;9f49   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+	call L_9F52		;9f49   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
 	ret nc			;9f4c
 	ld (iy+005h),001h		;9f4d   ; +0x05 estado
 	ret			;9f51
-objeto_en_vista:		; El objeto esta en las 24 filas que se ven? Cy = 1 si no [b03:BB21]
-	ld a,(iy+008h)		;9f52   ; +0x08 fila
+L_9F52:
+	ld a,(iy+008h)		;9f52
 	ld b,a			;9f55
 	ld a,(0bc7bh)		;9f56   ; 0xBC7B scroll: fila de casillas de arriba
 	cp b			;9f59
 	jr z,L_9F5E		;9f5a
-	jr nc,objeto_fuera		;9f5c
+	jr nc,L_9F65		;9f5c
 L_9F5E:
 	add a,018h		;9f5e
 	cp b			;9f60
-	jr c,objeto_fuera		;9f61
+	jr c,L_9F65		;9f61
 	and a			;9f63   ; Cy = 0
 	ret			;9f64
-objeto_fuera:		; Cy = 1 [b03:BB34]
+L_9F65:
 	scf			;9f65   ; Cy = 1
 	ret			;9f66
-objeto_cerca:		; Esta cerca de la vista (2 filas de margen arriba, 0x1F abajo)? Cy = 1 si no [b03:BB36]
-	ld a,(iy+008h)		;9f67   ; +0x08 fila
+L_9F67:
+	ld a,(iy+008h)		;9f67
 	ld b,a			;9f6a
 	ld a,(0bc7bh)		;9f6b   ; 0xBC7B scroll: fila de casillas de arriba
 	ld c,a			;9f6e
@@ -3389,29 +3514,29 @@ objeto_cerca:		; Esta cerca de la vista (2 filas de margen arriba, 0x1F abajo)? 
 	ld a,000h		;9f73
 L_9F75:
 	cp b			;9f75
-	jr z,cerca_abajo		;9f76
-	jr nc,objeto_no_entra		;9f78
-cerca_abajo:		; Hasta 0x1F filas por debajo [b03:BB49]
+	jr z,L_9F7A		;9f76
+	jr nc,L_9FB0		;9f78
+L_9F7A:
 	ld a,c			;9f7a
 	add a,01fh		;9f7b
-	jr entra_mira		;9f7d
-objeto_entra:		; El objeto entra en la vista (fila 0xBC7B + 2 a + 0x17)? estado + 1 y su Y en pantalla; Cy = 1 si no [b03:BB4E]
-	ld a,(iy+008h)		;9f7f   ; +0x08 fila
+	jr L_9F8F		;9f7d
+L_9F7F:
+	ld a,(iy+008h)		;9f7f
 	ld b,a			;9f82
 	ld a,(0bc7bh)		;9f83   ; 0xBC7B scroll: fila de casillas de arriba
 	add a,002h		;9f86
 	cp b			;9f88
-	jr z,entra_abajo		;9f89
-	jr nc,objeto_no_entra		;9f8b
-entra_abajo:		; Hasta 0x15 filas mas abajo [b03:BB5C]
+	jr z,L_9F8D		;9f89
+	jr nc,L_9FB0		;9f8b
+L_9F8D:
 	add a,015h		;9f8d
-entra_mira:		; Dentro? [b03:BB5E]
+L_9F8F:
 	cp b			;9f8f
-	jr c,objeto_no_entra		;9f90
-	inc (iy+005h)		;9f92   ; +0x05 estado
+	jr c,L_9FB0		;9f90
+	inc (iy+005h)		;9f92
 	ld a,(0bc7bh)		;9f95   ; 0xBC7B scroll: fila de casillas de arriba
 	ld b,a			;9f98
-	ld a,(iy+008h)		;9f99   ; +0x08 fila
+	ld a,(iy+008h)		;9f99
 	sub b			;9f9c
 	and 01fh		;9f9d
 	rlca			;9f9f   ; x2
@@ -3423,24 +3548,20 @@ entra_mira:		; Dentro? [b03:BB5E]
 	ld b,a			;9fa6
 	ld a,(0bc43h)		;9fa7   ; 0xBC43 lineas de scroll dentro de la casilla
 	add a,b			;9faa
-	ld (iy+000h),a		;9fab   ; +0x00 Y del sprite
+	ld (iy+000h),a		;9fab
 	and a			;9fae   ; Cy = 0
 	ret			;9faf
-objeto_no_entra:		; Cy = 1 [b03:BB7F]
+L_9FB0:
 	scf			;9fb0   ; Cy = 1
 	ret			;9fb1
-
-; ----------------------------------------------------------------------
-; ===== La salida del jugador =====
-; ----------------------------------------------------------------------
-salida:		; Objeto 2: donde sale el jugador. Sube la pantalla hasta que se vea su fila y pone alli al jugador (y al 2 al lado, segun +3); luego se borra [b03:BB81]
-	ld a,(iy+005h)		;9fb2   ; +0x05 estado
+L_9FB2:
+	ld a,(iy+005h)		;9fb2
 	and a			;9fb5
 	jp nz,salida_borra		;9fb6   ; salida_borra: La salida se borra
-	ld a,(iy+008h)		;9fb9   ; +0x08 fila
+	ld a,(iy+008h)		;9fb9
 	cp 017h		;9fbc
 	jr c,L_9FE1		;9fbe
-salida_sube:		; Sube la pantalla fila a fila (0x4C1A, 0x7445) mientras quede tablero por arriba [b03:BB8F]
+L_9FC0:
 	ld a,(0bc7bh)		;9fc0   ; 0xBC7B scroll: fila de casillas de arriba
 	ld b,a			;9fc3
 	ld a,(0bc4fh)		;9fc4   ; 0xBC4F fila de arriba del todo del tablero
@@ -3448,14 +3569,14 @@ salida_sube:		; Sube la pantalla fila a fila (0x4C1A, 0x7445) mientras quede tab
 	jr c,L_9FE1		;9fc8
 	jr z,L_9FE1		;9fca
 	push iy		;9fcc
-	call 04c1ah		;9fce   ; sube_pantalla: Sube todo una linea
-	call 07445h		;9fd1   ; b02 pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de casillas
+	call 04c1ah		;9fce   ; sube_pantalla: Sube todo una linea (juego)
+	call 07445h		;9fd1   ; pinta_fila: Cada cuadro de scroll pinta una de las 8 tiras de la fila de (juego)
 	pop iy		;9fd4
-	ld b,(iy+008h)		;9fd6   ; +0x08 fila
+	ld b,(iy+008h)		;9fd6
 	ld a,(0bc7bh)		;9fd9   ; 0xBC7B scroll: fila de casillas de arriba
 	cp b			;9fdc
 	jr nc,L_9FE1		;9fdd
-	jr salida_sube		;9fdf
+	jr L_9FC0		;9fdf
 L_9FE1:
 	ld a,(0bc7bh)		;9fe1   ; 0xBC7B scroll: fila de casillas de arriba
 	ld b,a			;9fe4
@@ -3791,7 +3912,7 @@ nido:		; Objeto 9: suelta enemigos. Al entrar en la vista, cada 8 cuadros (+0x0A
 nido_espera:		; Estado 1: espera a entrar en la vista [b03:BE50]
 	cp 001h		;a24b
 	jr nz,nido_suelta		;a24d
-	call objeto_entra		;a24f   ; objeto_entra: El objeto entra en la vista
+	call L_9F7F		;a24f   ; objeto_entra: El objeto entra en la vista
 	ret c			;a252
 	ld a,(iy+005h)		;a253   ; +0x05 estado
 nido_suelta:		; Estado 2: cuenta y suelta [b03:BE5B]
@@ -3805,7 +3926,7 @@ nido_suelta:		; Estado 2: cuenta y suelta [b03:BE5B]
 	jr nc,nido_vista		;a268
 	ld (iy+009h),001h		;a26a
 nido_vista:		; Si sale de la vista, espera [b03:BE73]
-	call objeto_en_vista		;a26e   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+	call L_9F52		;a26e   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
 	ret nc			;a271
 	ld (iy+005h),001h		;a272   ; +0x05 estado
 nido_hecho:		; Nada [b03:BE7B]
@@ -3866,7 +3987,7 @@ pinchos:		; Objeto 0x0A: una franja que mata al jugador que se pone encima (de 8
 pinchos_espera:		; Espera a entrar en la vista [b03:BEDA]
 	cp 001h		;a2d5
 	jr nz,pinchos_mira		;a2d7
-	call objeto_entra		;a2d9   ; objeto_entra: El objeto entra en la vista
+	call L_9F7F		;a2d9   ; objeto_entra: El objeto entra en la vista
 	ret c			;a2dc
 	ld a,(iy+005h)		;a2dd   ; +0x05 estado
 pinchos_mira:		; Mira a los dos jugadores [b03:BEE5]
@@ -3881,7 +4002,7 @@ pinchos_mira:		; Mira a los dos jugadores [b03:BEE5]
 	call pinchos_toca		;a2f3   ; pinchos_toca: El jugador IX dentro
 	pop ix		;a2f6
 pinchos_vista:		; Si sale de la vista, espera [b03:BEFD]
-	call objeto_en_vista		;a2f8   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+	call L_9F52		;a2f8   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
 	ret nc			;a2fb
 	ld (iy+005h),001h		;a2fc   ; +0x05 estado
 	ret			;a300
@@ -3937,7 +4058,7 @@ entrada_nace:		; Estado 1 [b03:BF51]
 entrada_espera:		; Espera a entrar en la vista [b03:BF57]
 	cp 001h		;a352
 	jr nz,entrada_mira		;a354
-	call objeto_entra		;a356   ; objeto_entra: El objeto entra en la vista
+	call L_9F7F		;a356   ; objeto_entra: El objeto entra en la vista
 	ret c			;a359
 entrada_mira:		; Si la pared ya no esta y la toca un jugador... [b03:BF5F, la rutina cambia en el disco]
 	ld l,(iy+006h)		;a35a   ; +0x06 sitio en el mapa (bajo)
@@ -3977,7 +4098,7 @@ a_bonus:		; 0xBC19 = numero, fundido y fase superada [b03:BF9D]
 	ld (0bd6ch),a		;a39e   ; 0xBD6C fase superada
 	jp borra_ficha		;a3a1   ; borra_ficha: Borra los 16 bytes de IY
 entrada_vista:		; Si sale de la vista, espera [b03:BFAB]
-	call objeto_en_vista		;a3a4   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
+	call L_9F52		;a3a4   ; objeto_en_vista: El objeto esta en las 24 filas que se ven? Cy = 1 si no
 	ret nc			;a3a7
 	ld (iy+005h),001h		;a3a8   ; +0x05 estado
 	ret			;a3ac
@@ -4007,11 +4128,20 @@ objeto_nada:		; Objeto 0x10: nada [b03:BFD6, la rutina cambia en el disco]
 	ret			;a3cf
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa3d0..0xa500  (304 bytes)
-DATA_A3D0:
+; DATOS sin_lectores_a3d0: Sus bytes no se leen: la unica lectura medida
+;   (tramo_guion, 0x7306) es con el mapa de la fase cargado en 0x9C00-0xBBFF
+;   (fase 0: 226 de 227 lecturas con otro contenido, work/prueba_bufer.py)
+;   0xa3d0..0xa400  (48 bytes)
+DATA_sin_lectores_a3d0:
 	defb 000h,000h,000h,000h,020h,080h,000h,080h,010h,024h,000h,000h,000h,000h,000h,000h	; a3d0  .... ....$......
 	defb 000h,000h,000h,000h,080h,080h,080h,080h,004h,008h,001h,00ch,000h,000h,000h,000h	; a3e0  ................
 	defb 000h,000h,000h,000h,080h,020h,000h,000h,00dh,00ch,00dh,00ch,000h,000h,000h,000h	; a3f0  ..... ..........
+
+; ----------------------------------------------------------------------
+; DATOS pisado_por_la_musica: Los 256 ultimos bytes del modulo: al empezar la
+;   fase, b:71E7 carga la musica en 0xA400-0xBBFF encima
+;   0xa400..0xa500  (256 bytes)
+DATA_pisado_por_la_musica:
 	defb 000h,000h,000h,000h,080h,000h,039h,090h,004h,000h,000h,008h,000h,000h,000h,000h	; a400  ......9.........
 	defb 000h,000h,000h,010h,020h,000h,080h,090h,000h,000h,008h,000h,000h,000h,000h,000h	; a410  .... ...........
 	defb 000h,000h,000h,000h,020h,000h,000h,080h,004h,00ch,008h,000h,000h,000h,000h,000h	; a420  .... ...........

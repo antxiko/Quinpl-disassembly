@@ -76,6 +76,54 @@ C 0x516E la tabla de patrones de sprites (VRAM 0xF000, 2 KB) a la RAM 0xC000
 C 0x5584 F2 (0xBD60, 0xBD61): como en el cartucho, se apunta y se borra en la misma interrupcion; no hace nada
 D 0x58B6 0x58E1 letreros_nyancle Los letreros del titulo de Gekiso Nyancle (Nyancle Racing, Bit2/Matsushita 1988), sin usar, como en el cartucho (b0:596A): "GEKISO NYANCLE", "(c)1988 BIT2", "(c)1988 MATSUSHITA"
 D 0x58E1 0x58FC letreros_titulo Letreros del titulo: 1P MODE (b:415A), 2P MODE (b:4163) y DISK LOAD (b:416C), que en el disco sustituye a CONTINUE; 0xFF al final de cada uno
+L 0x4D15 huerfano_r23_cero Codigo sin llamar (ni call, ni jp, ni puntero en el disco): R#23 = 0 [b00:4DB3]
+L 0x4FC7 huerfano_texto Codigo sin llamar (no esta en el cartucho): escribe el texto DE desde la casilla HL, una letra cada 8 cuadros (0xBD90), hasta 0xFF
+L 0x507F huerfano_borra_32 Codigo sin llamar: borra los 32 bytes de IY y quita sus dos sprites [b00:51E5]
+L 0x5092 huerfano_cerca_y Codigo sin llamar: Cy si (Y de IY - Y de IX) esta entre B y C [b00:51F8]
+L 0x50A1 huerfano_cerca_x Codigo sin llamar: lo mismo con la X [b00:5207]
+L 0x532F sprites_viejo Codigo saltado (el jr de 0x532D): ponia la Y de los cuatro primeros sprites con R#23 (0xBC78 - 0x14) [b00:549A]
+L 0x5352 sprites_fuera_viejo Codigo saltado (detras del jp de 0x534F, sin llamadas): rellenaba los 128 bytes de atributos de 0xFA00 con R#23 - 0x14
+L 0x537B bc_3 Codigo saltado: el jr de 0x5379 se salta este `ld bc,3` y entra en el ldir [b00:54E6]
+L 0x5389 colores_viejo Codigo sin llamar: 512 bytes de 0xC000 a la tabla de colores de los sprites (0xF800) [b00:54F4]
+L 0x5705 demo_cortar_viejo Codigo saltado (el jr de 0x5703): llamaba a demo_cortar y seguia en 0x5601
+L 0x57D7 psg_ruido_viejo Codigo sin llamar: R#7 del PSG con A [b00:588B]
+L 0x57E1 psg_r6_viejo Codigo sin llamar: R#6 del PSG (frecuencia del ruido) [b00:5895]
+L 0x74CC depura_puntero Codigo saltado (el jr de 0x74CA): escribia en la pantalla el puntero del mapa (0xBC47, 0xBC48) en hexadecimal; resto de la depuracion [b02:9672]
+L 0x7155 tabla_byte_bc12 A = (HL + 0xBC12): sin llamadas en el disco [b02:938A]
+L 0x715F tabla_palabra_bc15 DE = palabra 0xBC15 de la tabla HL: sin llamadas en el disco [b02:9394]
+D 0x5C15 0x5C18 resto_5c15 `inc hl` y `jr 0x5BFC` detras de un ret: nadie llega (ni salto ni puntero); un resto
+D 0x651A 0x651B ret_suelto_651a Un `ret` suelto al que no llega nadie
+D 0x66CD 0x66CE ret_suelto_66cd Un `ret` suelto al que no llega nadie
+D 0x4000 0x4010 sin_cabecera Ceros: el disco no lleva la cabecera "AB" del cartucho (el cargador salta directo a 0x4010)
+D 0x4C14 0x4C1A muneco_dibujos Los dibujos de sprite del muneco que habla (0x80, 0xB0, 0xC8 y 0x88, 0xB8, 0xD0), para muneco_habla
+D 0x723B 0x724D sectores_musica_psg Primer sector de los nueve modulos de musica del PSG (0x130, 0x13C ... 0x190): titulo, tandas 1-5, contrarreloj, especial, especial 6 (b:71F2)
+D 0x724D 0x725F sectores_musica_fm Los de MSX-MUSIC (0x19C ... 0x1FC), con 0xBC0C (b:71ED)
+D 0x43FF 0x4407 colores_comunes Ocho bytes de paleta que colores_de_fase copia en 0xBDB2 [b00:4413]
+D 0x4407 0x440B fases_demo Las fases de las cuatro demos (elige_demo, 0x5DC7); sus pulsaciones se leen del disco (sector 0x3C + demo) a 0x7E00
+D 0x53F3 0x53F9 registros_estado Lo que la interrupcion (0x53BE) manda a R#15 con outi: 1 (para leer S#1), 2 (S#2) y 0 (vuelve a S#0); cada valor con su 0x8F
+D 0x4BDB 0x4BE1 letrero_score Letrero "SCORE" (0xFF al final) de game over y de los resultados (0x45FA, 0x485E, 0x4AD0) [b00:4C79]
+D 0x4BE1 0x4BF1 celebra_dibujos Los 8 pasos de la animacion de fase superada: punteros a sus dibujos de letras (L_47C5) [b00:4C7F]
+D 0x4D8D 0x4F4D paletas_datos Los colores de las paletas (16 x 2 bytes: rojo*16 + azul, verde) [b00:4E4D]
+D 0x52D7 0x5307 piezas_punteros Donde esta cada pieza (24 punteros de 0xA280 a 0xBB00): L_514C copia de alli BC bytes
+D 0x5323 0x532D resto_5323 Cinco palabras 0x6806 detras de los colores de los sprites: sin lectores (ni puntero ni lectura medida)
+D 0x5768 0x57B4 letreros_continue Letreros de GAME OVER, CONTINUE y END (letras del juego, 0xFF al final), para game_over (0x45F1, 0x4613, 0x461C) [b00:581A]
+D 0x5CB0 0x5CC3 colores_quietos Los juegos de colores que no se encienden: punteros (w) y listas (cuantos, colores), L_5C44 [b00:5D63]
+D 0x6161 0x6200 sin_lectores_6161 159 bytes delante de jugador (0x6200), en grupos de cuatro iguales: ni puntero ni lectura medida
+L 0x66AA huerfano_66aa Codigo sin llamar (ni call, ni jp, ni puntero): llama a 0x643F y, si no hay acarreo, pone +9 = 1 y +0x0E con los bits 2-3 de 0xBD92; detras, otro trozo que pone +9, +8 = 0 y +0x1E = 8 [b02:88DF]
+D 0x6F01 0x6F07 familia_quieta La familia de casillas quieta de cada tanda (6), no_se_toca (0x6EEC) [b02:9136]
+D 0x6F07 0x6F4F dibujos_grieta Punteros a los dibujos 2 x 2 de las paredes agrietadas (por tipo de pared), pared_pisada (0x6D0A) [b02:913C]
+D 0x6F4F 0x6F5B juegos_borde Los juegos de bordes de cada decena de fases (6 punteros), L_6D6F [b02:9184]
+D 0x795B 0x796F nombres_tanda Punteros a los nombres de cada tanda de fases (L_774B) [b02:9CEC]
+D 0x79CD 0x79E7 iconos Punteros a los dibujos de letras de los iconos de objetos (icono, 0x79B2) [b02:9D5E]
+D 0x7BE1 0x7BE6 colores_tiros Color de los tiros de cada tipo (0x10-0x14), L_6853 [b02:9FA3]
+D 0x7BE6 0x7BEA usos_objetos Usos de cada objeto (0-3) al cogerlo (coge_objeto, 0x7BA8) [b02:9FA8]
+D 0x7CB3 0x7E00 sin_lectores_7cb3 Sin lectores (ni puntero ni lectura medida): bloques de 8 bytes 0xFF y 8 bytes de otra cosa
+D 0x7E00 0x8000 bufer_demo Donde elige_demo (0x5DD7) copia las pulsaciones de la demo que toca (sector 0x3C + demo): lo que trae el disco aqui se pisa antes de leerse
+C 0x5452 0xBC02: motor de musica parado (se pone a 1 antes de tocar el disco, b:40DE y b:5F12; carga_musica, b:7224, lo deja a 0)
+C 0x5458 0xBC14: el motor ya esta corriendo (no se reentra)
+C 0x5462 el motor del modulo de musica cargado en 0xA400
+D 0x4D6D 0x4D8B paletas Las paletas 0-14: punteros a sus 32 bytes (pon_paleta, 0x4D23) [b00:4E2D]
+D 0x4D8B 0x4D8D paleta_15 El puntero de la paleta 15, la de la presentacion (juego_8000:851F): 0x87C9, el principio de camino_presentacion; esos 32 bytes son a la vez la paleta y los primeros pasos del camino (como en el cartucho, b01:78C9)
 L 0x440b fase_en_marcha Enciende la pantalla y entra en el bucle del cuadro [b00:442B]
 C 0x440e contrarreloj: 0xBD39 = 2, la animacion de entrada
 C 0x4420 0xBC17 = 1: la interrupcion ya mueve la partida
@@ -331,11 +379,15 @@ L 0x5055 borra_objetos A cero 0xDC40-0xE8FF y 0xCC00-0xCFFF, y los 32 sprites de
 C 0x5055 0xDC40 objetos del tablero
 C 0x5063 0xCC00 objetos (16 x 32 bytes)
 C 0x5071 0xDC00 objetos-sprite (32 x 16 bytes)
+C 0x5081 HL = la ficha
+C 0x5089 sprite fuera (Y 0xEC)
 L 0x51f9 colores_sprites Los colores de los 28 sprites (0x5307) en +3 de cada uno, y su tabla de colores de 16 lineas en 0xF800 [b00:5366]
 C 0x521f el color en las 16 lineas del sprite
 C 0x5223 siguiente objeto
 C 0x5228 la tabla de colores de 0xC000 a la VRAM 0xF800 (512 bytes)
 C 0x5211 0xDC00 objetos-sprite (32 x 16 bytes)
+C 0x532f 0xBC78 R#23: scroll vertical
+C 0x533a 0xBC80 atributos de los sprites
 L 0x5360 prepara_sprites Los 32 objetos de 0xDC00 (16 bytes) a la tabla de atributos de 0xBC80: Y + R#23, X y dibujo [b00:54CB]
 C 0x536d la Y 0xD8 apagaria los sprites de detras: 0xD7
 C 0x5379 se salta `ld bc,3`: copia dos bytes (X y dibujo), el color no
@@ -631,16 +683,23 @@ C 0x4f64 0xBDAE orden: Y de origen (letras)
 L 0x5040 borra_vram Las paginas 0 y 1 de la VRAM (0x0000-0x7FFF) a 0 [b00:51A6]
 L 0x504a borra_e900 Los 16 objetos de 0xCF00 a cero [b00:51B0]
 C 0x504a 0xCF00 objetos (16 x 16 bytes)
+C 0x509d Cy = 1
 L 0x523a jefe_20 El de la 20 (0xA000) [b00:53A7]
 L 0x523f jefe_30 El de la 30 (0xA400) [b00:53AC]
 L 0x5244 jefe_40 El de la 40 (0xA800) [b00:53B1]
 L 0x5249 jefe_50 El de la 50 (0xAC00) [b00:53B6]
+B 0x532d ===== Sprites a la VRAM =====
+L 0x532d manda_sprites Los atributos de 0xBC80 a la VRAM 0xFA00 (salta lo que hay debajo, de una version anterior) [b00:5498]
+L 0x5346 manda_sprites_de_verdad 128 bytes de 0xBC80 a VRAM 0xFA00 (0x5D0C) [b00:54B1]
+C 0x5349 0xBC80 atributos de los sprites
+C 0x534f copia_a_vram: BC bytes de HL a la VRAM DE
+C 0x5355 0xBC78 R#23: scroll vertical
+C 0x535d rellena_vram: DE bytes de la VRAM HL con A
 L 0x537e copia_xy X y dibujo [b00:54E9]
 C 0x537e X y dibujo
 C 0x5380 se salta el color
 C 0x5381 el resto de la ficha (13 bytes)
 C 0x5386 los 32
-L 0x5389 colores_viejo Codigo sin llamar: 512 bytes de 0xC000 a la tabla de colores de los sprites (0xF800) [b00:54F4]
 B 0x5560 ===== Teclado y mandos =====
 L 0x5560 mandos Lee teclas y mandos una vez por cuadro; en la demo, las pulsaciones grabadas (0x56BF) [b00:560A]
 C 0x5560 partida de verdad: los mandos; si no, la demo
@@ -648,7 +707,6 @@ C 0x5564 mandos_demo: En la demo
 L 0x57cb pide_musica Musica A (0xBDD2) si es mas importante que la que suena [b00:587F]
 C 0x57cc 0xBDD2 musica pedida
 C 0x57d3 0xBDD2 musica pedida
-L 0x57d7 psg_ruido_viejo Codigo saltado: R#7 del PSG con A [b00:588B]
 L 0x57e7 opll Registro C del OPLL (MSX-MUSIC, puertos 0x7C/0x7D) = A [b00:589B]
 C 0x57eb espera_opll: La espera entre los dos `out`
 L 0x57f3 espera_opll La espera entre los dos `out`: un `ret` solo [b00:58A7]
@@ -670,6 +728,9 @@ L 0x5cc3 borra_puntuacion 0xBD00-0xBD0B a cero [b00:5D76]
 C 0x5cc3 0xBD00 puntuacion en cifras (8)
 L 0x5cce pon_r6 R#6 (patrones de sprites) = A [b00:5D81]
 C 0x5cd0 0x0007 puerto del VDP de la BIOS
+C 0x4d16 0x0007 puerto del VDP de la BIOS
+C 0x4d19 +1: el de control
+C 0x4d1a en C
 L 0x5235 jefe_10 El jefe de la fase 10: banco 0x16 desde 0x9C00 [b00:53A2]
 L 0x524e jefe_33 El de la fase 0x33 (0xB000) [b00:53BB]
 B 0x6200 ===== El jugador =====
@@ -1465,6 +1526,17 @@ L 0x74bc pinta_techo Cuatro casillas de techo [b02:9662]
 C 0x74ca salta la depuracion
 C 0x74bd 0xBC32 Y de las letras en la pagina 3
 C 0x74c2 letra: La letra A en la casilla HL
+C 0x74cc orden_letras_98: La misma con la Y de origen 0x98
+C 0x74d0 0xBC32 Y de las letras en la pagina 3
+C 0x74d3 0xBC45 casilla de pantalla de arriba
+C 0x74df letra: La letra A en la casilla HL
+C 0x74e3 0xBC47 sitio en el mapa de arriba
+C 0x74e8 /2
+C 0x74ea /4
+C 0x74ec /8
+C 0x74f0 letra: La letra A en la casilla HL
+C 0x74f4 0xBC47 sitio en el mapa de arriba
+C 0x74f9 letra: La letra A en la casilla HL
 L 0x74fc fila_hecha Al acabar las 8 tiras: los punteros de arriba y abajo una fila (32 casillas) mas alla, dando la vuelta a los 0x400 de la pantalla [b02:96A2]
 C 0x74fc 0xBC33 tira de la fila que entra (0-8)
 C 0x7503 0xBC33 tira de la fila que entra (0-8)
@@ -1656,6 +1728,14 @@ C 0x70b4 0xBD75 alto del dibujo
 C 0x70b7 0xBD85 filas del dibujo que quedan
 C 0x70ba 0xBD77 principio del dibujo
 C 0x70be 0xBD83 fila del dibujo
+C 0x7155 0xBC12 tanda de musica de la fase
+L 0x7158 tabla_byte A = (HL + A) [b02:938D]
+C 0x7158 HL + A
+C 0x715b acarreo
+C 0x715f 0xBC15 tramo del mapa (3 abajo ... 0 arriba)
+L 0x7162 tabla_palabra DE = palabra A de la tabla HL [b02:9397]
+C 0x7162 x2: palabras
+C 0x7163 HL + A
 L 0x731e tramo_sub El guion llamado [b02:94C4]
 C 0x7324 tramo_pieza: Una pieza del tramo
 L 0x73d4 tramo_repite Repite el mosaico [b02:957A]
@@ -1785,7 +1865,6 @@ C 0x4b76 pasada la fase 0x33 (52 fases): vuelta a la 0 con 0xBC13 = 1, la segund
 C 0x4b92 0x8489 guarda la partida en el FM-PAC y a la fase
 L 0x4d50 manda_paleta Los 16 colores de 0xBDB0 al VDP (R#16 = 0 y 32 bytes por el puerto 0x9A) [b00:4E10, la rutina cambia en el disco]
 L 0x4fbc texto Las letras de DE en la casilla HL, seguidas, hasta 0xFF [b00:5129, la rutina cambia en el disco]
-L 0x4fe1 borra_todo Pantalla apagada y a cero 0xBC18-0xE067 y 0xC000-0xCFFF [b00:514E, la rutina cambia en el disco]
 L 0x501b quita_sprites Los 8 sprites de 0xDC00 fuera (Y = 0xEC), objetos a cero y pulsaciones borradas [b00:517B, la rutina cambia en el disco]
 C 0x50d9 0xF300 los dibujos de 0x5D33 (las bolas), 0xF380 y 0xF3A0 los de 0xA240 y 0xA1C0
 C 0x50fd las fases 10, 20, 30, 40, 50 y 0x33 traen su jefe entero del banco 0x16 (0x5235)
@@ -1793,14 +1872,13 @@ C 0x511e si no, los cuatro bloques de 256 bytes de los enemigos de la fase: 0x52
 C 0x513c las piezas 0x0B y 0x0C son de 512 bytes
 C 0x514c pieza n: su puntero en 0x52D7
 L 0x516e sprites_copia Copia la tabla de patrones de 0xF000 a 0xE800 (la otra mitad) y 0xBC00 para el doble bufer de sprites [b00:530E, la rutina cambia en el disco]
-B 0x532d ===== Sprites a la VRAM =====
-L 0x532d manda_sprites Los atributos de 0xBC80 a la VRAM 0xFA00 (salta lo que hay debajo, de una version anterior) [b00:5498, la rutina cambia en el disco]
 L 0x5439 retrazado La parte de arriba: R#23 (0xBC78) en la lista de 0xBD20 y fuera [b00:559D, la rutina cambia en el disco]
 C 0x5469 los mandos (0x5560)
 C 0x5473 solo en la primera interrupcion: la musica de la fase (0x4470)
-L 0x56bf mandos_demo En la demo: cualquier boton la corta (0xBD5A, b0:57BD); las pulsaciones salen del banco 0x10 (0xBC07) [b00:5769, la rutina cambia en el disco]
+L 0x56bf mandos_demo En la demo: cualquier boton la corta (0xBD5A, 0x570B); las pulsaciones salen del banco 0x10 (0xBC07) [b00:5769, la rutina cambia en el disco]
 C 0x56cc cada 16 cuadros un byte nuevo
 C 0x56d7 banco 0x10: el byte grabado de la demo (palanca en el nibble bajo; 0x10 boton A, 0x20 boton B, 0x30 los dos)
+C 0x5705 y los botones de verdad solo para cortar la demo
 L 0x570b demo_cortar Cualquier disparador 1 o ESPACIO -> 0xBD5A; disparador 2 o GRAPH -> 0xBD5B [b00:57BD, la rutina cambia en el disco]
 L 0x589b espera_orden Espera a que el VDP acabe (S#2 bit 0, CE) [b00:594F, la rutina cambia en el disco]
 L 0x5caa color_quieto Ese color no se toca: siguiente [b00:5D5D, la rutina cambia en el disco]
@@ -2062,7 +2140,6 @@ C 0x512f acarreo
 C 0x5151 HL + A
 C 0x5154 acarreo
 C 0x51dc 0xBC00 partida de verdad (1) o demo (0)
-C 0x5264 sprites_copia: Copia la tabla de patrones de 0xF000 a 0xE800
 C 0x5439 0xBC78 R#23: scroll vertical
 C 0x543c 0xBD24 R#23 en la lista del retrazado
 C 0x543f 0xBD20 lista de registros del retrazado
@@ -2105,8 +2182,6 @@ L 0x65a2 salto_paso Subiendo: los puntos de este cuadro (0x665B + paso); pasado 
 C 0x65b0 paso 0x1E: arriba del todo, a bajar
 L 0x668b gravedad Si no salta ni se agarra ni pisa al otro: cae (0x643F); +9 = en el aire [b02:88C0, la rutina cambia en el disco]
 L 0x6ee7 no_se_toca Cy = 1 si la casilla es de la familia (nibble alto) que esta tanda de musica deja quieta (b02:9136) [b02:911C, la rutina cambia en el disco]
-L 0x7158 tabla_byte A = (HL + A) [b02:938D, la rutina cambia en el disco]
-L 0x7162 tabla_palabra DE = palabra A de la tabla HL [b02:9397, la rutina cambia en el disco]
 B 0x7174 ===== El tablero =====
 L 0x7174 prepara_tablero Borra el estado del tablero, pone la fila de suelo (0x32) en 0xCB00 y construye las 29 filas de abajo [b02:93A1, la rutina cambia en el disco]
 C 0x7190 0x725F: el mapa de la fase
@@ -2215,10 +2290,6 @@ C 0x6eef HL + A
 C 0x6ef2 acarreo
 C 0x6efc Cy = 0
 C 0x6eff Cy = 1
-C 0x7158 HL + A
-C 0x715b acarreo
-C 0x7162 x2: palabras
-C 0x7163 HL + A
 C 0x717e el mapa: la fila de abajo del todo
 C 0x7196 0xBC45 casilla de pantalla de arriba
 C 0x7199 el mapa: la fila de abajo del todo
@@ -2411,12 +2482,15 @@ C 0x4b33 0xBC17 la interrupcion mueve la partida
 C 0x4b36 0xBC33 tira de la fila que entra (0-8)
 C 0x4b3c 0xBD6C fase superada
 C 0x4b3f 0xBD65 F1: rendirse (pulsado ahora)
+C 0x4fc8 0xBD90 contador de cuadros 0
+C 0x4fcb 0xBD90 contador de cuadros 0
+C 0x4fd3 0xBD90 contador de cuadros 0
 C 0x4fe5 0xBC10 fase (0-0x33)
 C 0x4fe8 0xBC13 segunda vuelta
+C 0x4feb 0xBC12 tanda de musica de la fase
 C 0x4fee 0xBC11 vidas de reserva (BCD)
 C 0x4ff1 0xBC17 la interrupcion mueve la partida
 C 0x5030 0xBD5A demo: corta (boton A)
-C 0x5349 0xBC80 atributos de los sprites
 C 0x547b 0xBD62 STOP, la pausa (pulsado ahora)
 C 0x5484 0xBD62 STOP, la pausa (pulsado ahora)
 C 0x5487 0xBC00 partida de verdad (1) o demo (0)
@@ -2465,6 +2539,7 @@ C 0x614e 0xF3E0 RG1SAV
 C 0x6153 0xF3E0 RG1SAV
 C 0x65bf 0xBD53 J1 boton B (cuadro anterior)
 C 0x65c4 0xBD57 J2 boton B (cuadro anterior)
+C 0x66b2 0xBD92 contador de cuadros 2
 C 0x71d1 0xBD34 fase especial
 C 0x71e4 lee_sectores: Lee B sectores desde DE a HL con PHYDIO (juego_8000)
 C 0x71e7 0xBC0C slot de MSX-MUSIC (0: no hay)
@@ -2472,6 +2547,7 @@ C 0x71f5 0xBC00 partida de verdad (1) o demo (0)
 C 0x71f9 0xBC05 la demo esta en marcha
 C 0x71ff 0xBC19 fase de bonificacion (contrarreloj)
 C 0x7205 0xBD34 fase especial
+C 0x720b 0xBC12 tanda de musica de la fase
 C 0x721d lee_sectores: Lee B sectores desde DE a HL con PHYDIO (juego_8000)
 C 0x78c4 0xBC25 traje de los jugadores (0-2)
 C 0x7ac8 0xBC80 atributos de los sprites

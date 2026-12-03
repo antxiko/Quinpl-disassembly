@@ -55,6 +55,16 @@ C 0xA98C guarda A
 C 0xA98D la tabla de duraciones
 C 0xA997 la del tempo actual
 C 0xA99A en HL
+L 0xADBD psg_escribe_mas1 Registro B + 1 = A: sin llamadas en el disco (el motor de sonido del cartucho lo trae igual, b14:7008)
+L 0xADCB psg_r6 R#6 del PSG (frecuencia del ruido) = A: sin llamadas en el disco
+D 0xADE6 0xAE19 tablas_tempo Las duraciones de cada tempo: tres punteros (0xADEC, 0xADFB, 0xAE0A) y sus tablas; psg_silencio (0xA997) y 0xAA26 [b14:65E5]
+D 0xAE28 0xAEE0 notas_psg Los periodos del PSG de las notas (doce por octava, dos bytes); psg_frecuencia_lee (0xAA65); 168 de los 184 bytes como el cartucho [b14:7040]
+D 0xAEE0 0xAF32 envolventes_tono Las envolventes de tono (punteros y pasos), envolvente_ptr (0xA8F9) [b14:70F8]
+D 0xAF32 0xAF4C tabla_af32 La tabla de psg_efecto_cero_bucle (0xAD3F): una palabra 0x0100 y doce punteros a las pistas
+D 0xAF4C 0xAF68 envolventes_volumen Los punteros de las envolventes de volumen de psg_nota (0xA9E5) [b14:77E8]
+D 0xAF68 0xAF7C efectos Los punteros de los efectos de sonido (psg_efecto_pista, 0xAC70) [b14:714A]
+D 0xAF7C 0xAF9A canciones Las canciones de este modulo: tres pistas cada una (psg_musica_cero, 0xAD6A); solo caben la 0-4: pedir la 5 lee lo que sigue [b14:7818]
+D 0xAF9A 0xBC00 pistas Las pistas de los efectos y de las canciones (cada modulo las suyas): ordenes de 0xF0 en adelante, notas y silencios
 D 0xae19 0xae28 ruido_tabla Frecuencias del ruido de las notas de ruido [b14:7031]
 L 0xa435 psg_pistas Las tres pistas: leer (0xA928) y la envolvente del tono (0xA8B8) [b14:6683]
 C 0xa436 0xBE20 canal A: estado
@@ -624,7 +634,6 @@ L 0xadb3 psg_volumen_pon Guarda [b14:6FFE]
 L 0xadb5 psg_registro_b Registro B [b14:7000]
 L 0xadb6 psg_wrtpsg WRTPSG (registro A, valor E) [b14:7001]
 L 0xadb9 psg_escribe Registro B = A [b14:7004]
-L 0xadbd psg_registro_mas_1 Sin llamar: registro B + 1 = A [b14:7008]
 L 0xadc2 psg_mezclador_pon R#7 = (A & 0x3F) | 0x80 [b14:700D]
 L 0xa759 psg_escribe_b_musica La musica del canal B [b14:69A7]
 C 0xa759 0xBE40 canal B: estado

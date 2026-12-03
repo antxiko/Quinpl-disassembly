@@ -1,0 +1,40 @@
+# Codigo de jefes que no corre en la cobertura
+0x95D5   # tabla de enemigos (0x8546): los ultimos tipos
+0x85DE   # copia de partida sin llamar
+0x864F   # copia de partida sin llamar
+0x85ED   # copia de partida sin llamar
+0x8664   # copia de partida sin llamar
+0x9710   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9714   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9718   # modo de movimiento de la explosion (tabla 0x96D0)
+0x971C   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9720   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9725   # modo de movimiento de la explosion (tabla 0x96D0)
+0x972A   # modo de movimiento de la explosion (tabla 0x96D0)
+0x975C   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9761   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9766   # modo de movimiento de la explosion (tabla 0x96D0)
+0x978C   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9791   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9796   # modo de movimiento de la explosion (tabla 0x96D0)
+0x97BC   # modo de movimiento de la explosion (tabla 0x96D0)
+0x97C1   # modo de movimiento de la explosion (tabla 0x96D0)
+0x97C6   # modo de movimiento de la explosion (tabla 0x96D0)
+0x97EE   # modo de movimiento de la explosion (tabla 0x96D0)
+0x97F3   # modo de movimiento de la explosion (tabla 0x96D0)
+0x97F8   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9801   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9806   # modo de movimiento de la explosion (tabla 0x96D0)
+0x980B   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9814   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9819   # modo de movimiento de la explosion (tabla 0x96D0)
+0x981E   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9827   # modo de movimiento de la explosion (tabla 0x96D0)
+0x982C   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9831   # modo de movimiento de la explosion (tabla 0x96D0)
+0x983A   # modo de movimiento de la explosion (tabla 0x96D0)
+0x985A   # modo de movimiento de la explosion (tabla 0x96D0)
+0x986E   # modo de movimiento de la explosion (tabla 0x96D0)
+0x9882   # modo de movimiento de la explosion (tabla 0x96D0)
+0x861B   # copia de partida sin llamar
+0x867C   # copia de partida sin llamar

@@ -49,3 +49,26 @@ C 0x8190 CE a 0: acabo (Cy = 0)
 C 0x8194 TR: quiere otro byte
 C 0x82A4 SCREEN 5 por la SUB-ROM
 C 0x82AF R#25 = 0: sin YJK
+D 0x8034 0x803F orden_hmmc_letras La orden HMMC (R#36-R#46: a (0, 0x340), 256 x 64, 0xF0) que L_8012 copia en 0xBDA0; copia 15 bytes y los 4 ultimos ya son el codigo de detras
+D 0x81A7 0x81B2 orden_hmmc_imagen La orden HMMC de una imagen entera (R#36-R#46: a (0, 0), 256 x 212, 0xF0) que imagen (0x80E0) copia en 0xBDA0 (15 bytes: los 4 ultimos son el codigo de detras)
+L 0x81B2 disk_save_escribe DISK SAVE (b:5EC6): si el disco metido es de Quinpl (0x824B), la firma de 0x8441 y la partida (0xBD70, 26 bytes, y el modo) en 0xAC00 y al sector 0xF0 (PHYDIO con Cy); Cy = 1 si no se pudo
+L 0x8213 disk_load_lee DISK LOAD (b:5E42): si el disco es de Quinpl, el sector 0xF0 a 0xAC00; con la firma de 0x8441, la partida a 0xBD70 y el modo, y reparte_partida; Cy = 1 si no
+L 0x824B disco_es_quinpl El disco metido es de Quinpl? Lee su sector 0 en 0x9C00 y compara los bytes 0x20-0x2D con "QUINPL  -BIT2-" (0x826C, la firma del sector de arranque); Cy = 1 si no
+D 0x826C 0x827A firma_disco "QUINPL  -BIT2-" en ASCII: lo que disco_es_quinpl busca en el sector 0 (como el de arranque, 0xC020)
+L 0x83C5 borra_partida Borra la partida guardada en el FM-PAC (DEL al arrancar, b:40FA): firma de 0x8441 en 0x5600, fase 0 y 2 vidas, lo demas a 0 [b02:98D1]
+L 0x846D junta_partida La partida en 0xBD70: fase, vidas, tanda y vuelta (0xBC10, 4), objetos (0xBC20, 10) y puntuacion (0xBD00, 12); lo contrario de reparte_partida
+L 0x8489 guarda_partida Guarda la partida en el FM-PAC (b:4B92, al acabar cada fase): junta_partida y, con la SRAM, la firma y los 26 bytes a 0x5600 [b02:999F]
+D 0x84AA 0x8500 sin_lectores_84aa Sin lectores (ni puntero ni lectura medida) detras de guarda_partida
+D 0x88E9 0x8A7C resto_jefes Byte a byte (99 %) lo mismo que el modulo jefes en estas direcciones: restos en los sectores 0x34-0x37; y desde 0x8500 lo pisan partida o jefes al empezar la primera fase
+D 0x8AEA 0x8BE0 resto_jefes_2 Sigue la copia de jefes: sin lectores
+D 0x8F00 0x9000 resto_jefes_3 Sigue la copia de jefes (100 %): sin lectores
+C 0x8213 el disco metido es de Quinpl?
+C 0x8218 el sector 0xF0 a 0xAC00
+C 0x8225 su firma (16 bytes) contra la de 0x8441
+C 0x8235 la partida (26 bytes) a 0xBD70
+C 0x8240 y el modo (0xBC09)
+C 0x8244 y a sus sitios (fase, vidas, objetos, puntuacion)
+C 0x824B el sector 0 del disco metido a 0x9C00
+C 0x8258 sus bytes 0x20-0x2D contra "QUINPL  -BIT2-" (0x826C)
+C 0x8268 Cy = 0: es de Quinpl
+C 0x826A Cy = 1: no lo es (o no se pudo leer)

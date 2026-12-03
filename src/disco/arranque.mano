@@ -15,3 +15,4 @@ L 0xC096 error_lectura El mensaje de error de disco (b:C0A5) y se queda parado
 D 0xC0A5 0xC0C2 texto_error El mensaje de error de lectura, cifrado
 L 0xC0C2 escribe_texto Escribe los bytes de HL con CHPUT (0x00A2) hasta 0xFF
 D 0xC0CE 0xC200 relleno_arranque Ceros hasta el final del sector
+D 0xC020 0xC02E firma_disco "QUINPL  -BIT2-" en ASCII en el sector de arranque: la firma que DISK SAVE y DISK LOAD buscan (juego_8000:824B) para saber que el disco metido es de Quinpl

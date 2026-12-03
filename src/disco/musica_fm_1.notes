@@ -55,6 +55,15 @@ C 0xA6C2 la del tempo actual
 C 0xA6CB la nota
 C 0xA6CC su duracion (nibble bajo)
 C 0xA6D0 la tabla de los silencios
+D 0xA9E2 0xAA49 tablas_tempo Las duraciones de cada tempo: bateria, silencios y notas (bateria 0xA566, bateria_paso 0xA58E) [b14:65E5]
+D 0xAA49 0xAA55 efectos Los efectos de sonido: dos bytes cada uno desde el 1 (fm_empieza_efecto, 0xA93D)
+D 0xAA55 0xAA9B canciones Las canciones de este modulo: 14 bytes cada una desde la 1 (seis pistas y la bateria), fm_empieza_musica (0xA8B9); caben la 1-5 [b14:7156]
+D 0xAA9B 0xAAA5 instrumentos_por_cancion Puntero a los seis instrumentos de cada cancion (0xA88A): cinco palabras, canciones 0-4; la 5 toma la palabra que sigue [b14:721A]
+D 0xAAA5 0xAB31 bateria_frases Las frases de bateria del OPLL: punteros y golpes (bateria_nueva, 0xA5CE) [b14:723C]
+D 0xAB31 0xAB47 instrumento_propio_cancion Puntero al instrumento propio (8 bytes, R#0-R#7 del OPLL) de cada cancion (0xA8A3) [b14:72C8]
+D 0xAB47 0xBC00 instrumentos_y_pistas Los instrumentos propios, 8 bytes cada uno (fm_instrumento_resta, 0xA811), y las pistas de efectos y canciones (cada modulo las suyas) [b14:730E]
+D 0xA46E 0xA46F ret_suelto_a46e Un `ret` suelto delante de los tonos de la bateria: sin lectores [b14:6075]
+D 0xA46F 0xA475 bateria_tonos Las frecuencias de los tres canales de bateria (tono bajo, alto) que opll_bateria_tonos (0xA47A) escribe [b14:6076]
 D 0xa496 0xa4ae frecuencias_fm Los F-Number del OPLL de las doce notas (palabras de 9 bits: 0x157, 0x2B5 ... 0x343) [b14:609D]
 L 0xa403 opll_instrumento_propio Los 8 registros del instrumento propio del OPLL (R#0-R#7) desde 0xBE10 [b14:600A]
 C 0xa403 0xBE10 instrumento propio (8 bytes)
