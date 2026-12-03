@@ -254,3 +254,27 @@ C 0x8126 silencio: Calla todo (juego)
 C 0x816e 0xBDA0 orden del VDP (R#32-R#46)
 C 0x839b 0xBC0E SRAM del FM-PAC (0x54 si la hay)
 C 0x839e 0xBC0F slot de la SRAM del FM-PAC
+C 0x80bd el puerto de datos del VDP (BIOS)
+C 0x80c0 +1: el de control
+C 0x80c1 en C
+C 0x815f el puerto de datos del VDP (BIOS)
+C 0x8162 +1: el de control
+C 0x8163 en C
+C 0x8179 el puerto de datos del VDP (BIOS)
+C 0x817c +1: el de control
+C 0x817d en C
+C 0x8181 dato
+C 0x8183 R#15
+C 0x818a dato
+C 0x818c R#15
+C 0x81a3 Cy = 1
+C 0x81a5 Cy = 0
+C 0x827a el puerto de datos del VDP (BIOS)
+C 0x827d +1: el de control
+C 0x827e en C
+C 0x8281 dato
+C 0x8283 R#15
+C 0x828a dato
+C 0x828c R#15
+C 0x82b2 +1: el de control
+C 0x82b3 en C

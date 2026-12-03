@@ -2549,3 +2549,20 @@ C 0x7af1 0xBD54 J2 boton A (pulsado ahora)
 C 0x7af7 0xBD56 J2 boton B (pulsado ahora)
 C 0x7bc9 0xBD9A J2: objeto en la mano
 C 0x7bcd 0xBD9B J2: usos que le quedan
+C 0x421a sprite fuera (Y 0xEC)
+C 0x5ce3 +1: el de control
+C 0x5ce4 en C
+C 0x5dcd acarreo
+C 0x5e20 Cy = 0
+C 0x5e7f Cy = 1
+C 0x5f03 Cy = 1
+C 0x60e7 Cy = 1
+C 0x60f2 Cy = 0
+C 0x6149 el puerto de datos del VDP (BIOS)
+C 0x614c +1: el de control
+C 0x614d en C
+C 0x64b4 Cy = 1
+C 0x6a75 Cy = 1
+C 0x6a77 Cy = 0
+C 0x720f x2: palabras
+C 0x7210 HL + A

@@ -17,6 +17,44 @@ C 0xA79C la frase
 C 0xA793 las veces
 C 0xA798 la frase (baja)
 C 0xA79D la frase (alta)
+C 0xA41F guarda la cuenta
+C 0xA420 el volumen del canal
+C 0xA425 canal siguiente
+C 0xA426 su registro siguiente
+C 0xA427 los siete
+C 0xA429 la bateria: 2
+C 0xA42B desde R#0x36
+C 0xA431 el nibble bajo...
+C 0xA433 ...arriba
+C 0xA43B y abajo tambien: los dos tambores del registro
+C 0xA7DE el numero de instrumento
+C 0xA7E0 de 0x10 en adelante, uno propio
+C 0xA7E4 los de la ROM del OPLL: el numero en el nibble alto
+C 0xA7ED con el volumen del canal (+0x27)
+C 0xA7F3 guarda
+C 0xA7F6 byte siguiente
+C 0xA800 instrumento y volumen
+C 0xA8CC la pista (baja)
+C 0xA8D5 la pista (alta)
+C 0xA8DD su primer byte
+C 0xA8DE 0xFF: el canal no suena
+C 0xA8E6 guarda HL
+C 0xA8EF el instrumento y volumen de la cancion
+C 0xA8F0 en +0x27
+C 0xA8F3 el volumen
+C 0xA8F5 en +0x20
+C 0xA8FD canal siguiente (48 bytes)
+C 0xA905 la pista de bateria (baja)
+C 0xA90E la alta
+C 0xA916 su primer byte
+C 0xA917 0xFF: sin bateria
+C 0xA91F el tempo de la bateria
+C 0xA6B7 guarda A y DE
+C 0xA6BC la tabla de duraciones de las notas
+C 0xA6C2 la del tempo actual
+C 0xA6CB la nota
+C 0xA6CC su duracion (nibble bajo)
+C 0xA6D0 la tabla de los silencios
 L 0xa403 opll_instrumento_propio Los 8 registros del instrumento propio del OPLL (R#0-R#7) desde 0xBE10 [b14:600A]
 C 0xa403 0xBE10 instrumento propio (8 bytes)
 C 0xa40d opll_espera: La espera entre los dos `out`
@@ -272,8 +310,40 @@ C 0xa4d0 0xBDD0 efecto pedido
 C 0xa4d6 0xBDD0 efecto pedido
 C 0xa4d9 0xBDD1 efecto sonando
 C 0xa4dd 0xBDD0 efecto pedido
+C 0xa61a +0x02 pista (alta)
+C 0xa71f +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa725 +0x01 pista (baja)
+C 0xa729 +0x02 pista (alta)
+C 0xa738 +0x0C veces de la frase
+C 0xa73e +0x0D frase (baja)
+C 0xa741 +0x01 pista (baja)
+C 0xa744 +0x0E frase (alta)
+C 0xa747 +0x02 pista (alta)
+C 0xa750 +0x01 pista (baja)
+C 0xa753 +0x0B vuelta de la frase (alta)
+C 0xa756 +0x02 pista (alta)
+C 0xa75d +0x10 repetir
+C 0xa781 +0x08 principio (bajo)
+C 0xa784 +0x01 pista (baja)
+C 0xa789 +0x09 principio (alto)
+C 0xa78c +0x02 pista (alta)
+C 0xa7a3 +0x0A vuelta de la frase (baja)
+C 0xa7a7 +0x0B vuelta de la frase (alta)
+C 0xa7ad +0x0C veces de la frase
+C 0xa7b3 +0x01 pista (baja)
+C 0xa7b6 +0x0D frase (baja)
+C 0xa7bc +0x02 pista (alta)
+C 0xa7bf +0x0E frase (alta)
+C 0xa7c2 +0x10 repetir
+C 0xa84f +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
+C 0xa856 +0x04 tecla (1 dentro, 2 fuera)
 C 0xa992 0xBE00 estado del motor de sonido
 C 0xa9ac 0xBDD2 musica pedida
 C 0xa9af 0xBDD3 musica sonando
 C 0xa9b2 0xBDD0 efecto pedido
 C 0xa9b5 0xBDD1 efecto sonando
+C 0xa778 HL = la ficha
+C 0xa981 HL + A
+C 0xa984 acarreo
+C 0xa988 x2: palabras
+C 0xa989 HL + A

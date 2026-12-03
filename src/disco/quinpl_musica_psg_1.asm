@@ -571,7 +571,7 @@ L_A827:
 	ld a,(0be0bh)		;a830
 	ld h,a			;a833
 	ld e,(iy+01ah)		;a834   ; menos el vibrato
-	ld d,(iy+01bh)		;a837
+	ld d,(iy+01bh)		;a837   ; +0x1B vibrato (alto)
 	ld a,(iy+01ch)		;a83a
 	and a			;a83d
 	jr nz,L_A843		;a83e
@@ -685,7 +685,7 @@ envolvente_valor:		; El valor de este paso (nibble alto: cuanto; bajo: veces) [b
 	ld a,(iy+019h)		;a8fd   ; +0x19 paso de la envolvente de tono
 	add a,l			;a900   ; HL + el paso
 	jr nc,L_A904		;a901
-	inc h			;a903
+	inc h			;a903   ; acarreo
 L_A904:
 	ld l,a			;a904
 	ld a,(hl)			;a905
@@ -724,33 +724,33 @@ fm_pista:		; Si toca (+0 = 1), lee la pista (+1, +2): ordenes de 0xF7 en adelant
 	ld e,(iy+001h)		;a932   ; +0x01 pista (baja)
 	ld d,(iy+002h)		;a935   ; +0x02 pista (alta)
 psg_orden:		; Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD dos bytes de volumen, 0xFC tempo, 0xFB vibrato, 0xFA eco, 0xF9 envolvente de tono, 0xF8 fundido [b14:6B83]
-	ld a,(de)			;a938
-	cp 0ffh		;a939
+	ld a,(de)			;a938   ; el byte de la pista
+	cp 0ffh		;a939   ; 0xFF fin
 	jp z,fm_fin		;a93b   ; psg_fin: 0xFF
-	cp 0feh		;a93e
+	cp 0feh		;a93e   ; 0xFE punto de vuelta
 	jp z,fm_vuelta		;a940   ; psg_salta: 0xFE nn nn
-	cp 0fdh		;a943
+	cp 0fdh		;a943   ; 0xFD volumen
 	jp z,fm_frase		;a945   ; psg_volumen_orden: Orden con dos bytes de volumen
-	cp 0fch		;a948
+	cp 0fch		;a948   ; 0xFC tempo
 	jp z,fm_tempo		;a94a   ; psg_tempo: Tempo
-	cp 0fbh		;a94d
+	cp 0fbh		;a94d   ; 0xFB vibrato
 	jp z,psg_vibrato		;a94f   ; psg_vibrato: Vibrato
-	cp 0fah		;a952
+	cp 0fah		;a952   ; 0xFA eco
 	jp z,psg_eco		;a954   ; psg_eco: Eco
-	cp 0f9h		;a957
+	cp 0f9h		;a957   ; 0xF9 envolvente de tono
 	jp z,psg_envolvente_orden		;a959   ; psg_envolvente_orden: Envolvente de tono
-	cp 0f8h		;a95c
+	cp 0f8h		;a95c   ; 0xF8 fundido
 	jp z,psg_fundido_orden		;a95e   ; psg_fundido_orden: El fundido
-	push af			;a961
+	push af			;a961   ; una nota: guarda el byte
 	ld (iy+01ah),000h		;a962   ; +0x1A vibrato (bajo)
 	ld (iy+01bh),000h		;a966   ; +0x1B vibrato (alto)
 	ld (iy+018h),000h		;a96a
 	ld a,(iy+014h)		;a96e   ; +0x14 velocidad del vibrato
 	ld (iy+017h),a		;a971   ; +0x17 cuenta del vibrato
 	pop af			;a974
-	and 0f0h		;a975
+	and 0f0h		;a975   ; nibble alto 0: silencio
 	and a			;a977
-	jr nz,psg_ruido_nota		;a978
+	jr nz,psg_ruido_nota		;a978   ; 1: ruido
 	ld (iy+004h),a		;a97a   ; +0x04 envolvente de volumen (alta)
 	ld (iy+00fh),000h		;a97d   ; +0x0F volumen
 	ld a,(de)			;a981
@@ -761,17 +761,17 @@ psg_orden:		; Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vu
 	ld a,(de)			;a989
 	jr psg_silencio_pon		;a98a
 psg_silencio:		; Silencio: su duracion de la tabla del tempo (0xBE19) [b14:6BD7]
-	push af			;a98c
-	ld hl,0ade6h		;a98d
+	push af			;a98c   ; guarda A
+	ld hl,0ade6h		;a98d   ; la tabla de duraciones
 	ld a,(0be19h)		;a990   ; 0xBE19 tempo
 	add a,a			;a993   ; x2: palabras
 	add a,l			;a994   ; HL + A
 	ld l,a			;a995
 	push de			;a996
-	ld e,(hl)			;a997
+	ld e,(hl)			;a997   ; la del tempo actual
 	inc hl			;a998
 	ld d,(hl)			;a999
-	ex de,hl			;a99a
+	ex de,hl			;a99a   ; en HL
 	pop de			;a99b
 	pop af			;a99c
 	add a,l			;a99d   ; HL + A
@@ -802,9 +802,9 @@ psg_ruido_nota:		; Nota de ruido (nibble alto 1): la frecuencia del ruido de b14
 	jp psg_octava		;a9c7   ; psg_octava: La octava
 L_A9CA:
 	ld hl,0ae19h		;a9ca
-	add a,l			;a9cd
+	add a,l			;a9cd   ; HL + A
 	jr nc,psg_ruido_pon		;a9ce
-	inc h			;a9d0
+	inc h			;a9d0   ; acarreo
 psg_ruido_pon:		; Guarda [b14:6C1C]
 	ld l,a			;a9d1
 	ld a,(hl)			;a9d2
@@ -855,8 +855,8 @@ L_AA1B:
 	push af			;aa1b   ; la duracion de la tabla del tempo (como b14:6C66)
 	ld hl,0ade6h		;aa1c
 	ld a,(0be19h)		;aa1f   ; el tempo x 2
-	add a,a			;aa22
-	add a,l			;aa23
+	add a,a			;aa22   ; x2: palabras
+	add a,l			;aa23   ; HL + A
 	ld l,a			;aa24
 	push de			;aa25
 	ld e,(hl)			;aa26   ; la tabla de ese tempo
@@ -865,28 +865,28 @@ L_AA1B:
 	ex de,hl			;aa29
 	pop de			;aa2a
 	pop af			;aa2b
-	add a,l			;aa2c
+	add a,l			;aa2c   ; HL + A
 	jr nc,L_AA30		;aa2d
-	inc h			;aa2f
+	inc h			;aa2f   ; acarreo
 L_AA30:
 	ld l,a			;aa30
 	ld a,(hl)			;aa31
 L_AA32:
-	ld (iy+005h),a		;aa32
+	ld (iy+005h),a		;aa32   ; +0x05 duracion
 psg_octava:		; La octava (byte siguiente) y la frecuencia de la nota (b14:7040) [b14:6C80]
-	inc de			;aa35
+	inc de			;aa35   ; el byte de la octava
 	ld a,(de)			;aa36
-	and 0f0h		;aa37
+	and 0f0h		;aa37   ; la octava (nibble alto)
 	rrca			;aa39
 	rrca			;aa3a
 	rrca			;aa3b
 	and a			;aa3c
-	jr nz,L_AA5D		;aa3d
-	ld a,(de)			;aa3f
+	jr nz,L_AA5D		;aa3d   ; distinta de 0: de la tabla
+	ld a,(de)			;aa3f   ; 0x0F: la frecuencia viene en la pista
 	and 00fh		;aa40
 	cp 00fh		;aa42
 	jr nz,psg_frecuencia_directa		;aa44
-	inc de			;aa46
+	inc de			;aa46   ; dos bytes de frecuencia
 	ld a,(de)			;aa47
 	ld (iy+006h),a		;aa48   ; +0x06 frecuencia (baja)
 	ld (0be1ah),a		;aa4b   ; 0xBE1A el ruido cambio
@@ -899,9 +899,9 @@ psg_frecuencia_directa:		; Frecuencia dada en la pista [b14:6CA0]
 	jp psg_frecuencia_pon		;aa5a   ; psg_frecuencia_pon: En +6, +7
 L_AA5D:
 	ld hl,0ae28h		;aa5d
-	add a,l			;aa60
+	add a,l			;aa60   ; HL + A
 	jr nc,psg_frecuencia_lee		;aa61
-	inc h			;aa63
+	inc h			;aa63   ; acarreo
 psg_frecuencia_lee:		; Lee [b14:6CAF]
 	ld l,a			;aa64
 	ld a,(hl)			;aa65
@@ -1161,24 +1161,24 @@ psg_volumen_env_pon:		; Guarda [b14:6E84]
 	ret			;ac44
 psg_efecto_pista:		; La pista del canal de efectos (0xBE80) [b14:6E90]
 	ld a,(iy+000h)		;ac45   ; +0x00 estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)
-	and a			;ac48
+	and a			;ac48   ; efecto libre: nada
 	ret z			;ac49
-	cp 001h		;ac4a
+	cp 001h		;ac4a   ; sonando: la duracion
 	jp nz,psg_duracion_ruido		;ac4c   ; psg_duracion_ruido: Cuenta atras de la nota de ruido
 	ld e,(iy+001h)		;ac4f   ; +0x01 pista (baja)
 	ld d,(iy+002h)		;ac52   ; +0x02 pista (alta)
-	ld a,(de)			;ac55
-	cp 0ffh		;ac56
+	ld a,(de)			;ac55   ; el byte de la pista del efecto
+	cp 0ffh		;ac56   ; 0xFF fin
 	jp z,L_AC9D		;ac58   ; psg_efecto_fin: Fin del efecto
-	cp 0feh		;ac5b
+	cp 0feh		;ac5b   ; 0xFE vuelta
 	jp z,L_ACE7		;ac5d   ; psg_efecto_vuelta: 0xFE en el efecto
-	cp 0fdh		;ac60
+	cp 0fdh		;ac60   ; 0xFD volumen
 	jp z,L_ACFA		;ac62   ; psg_efecto_volumen_orden: 0xFD en el efecto
-	cp 0f0h		;ac65
+	cp 0f0h		;ac65   ; 0xF0: nota de ruido
 	jr nz,L_AC9A		;ac67
 	inc de			;ac69
 	ld a,(de)			;ac6a
-	and 0f0h		;ac6b
+	and 0f0h		;ac6b   ; la nota (nibble alto)
 	rrca			;ac6d
 	rrca			;ac6e
 	rrca			;ac6f
@@ -1196,15 +1196,15 @@ L_AC77:
 	ld hl,(0be10h)		;ac81   ; su envolvente
 	ld a,(hl)			;ac84
 	and 0f0h		;ac85
-	rrca			;ac87
+	rrca			;ac87   ; nibble alto
 	rrca			;ac88
 	rrca			;ac89
-	rrca			;ac8a
-	ld (iy+00fh),a		;ac8b
+	rrca			;ac8a   ; abajo
+	ld (iy+00fh),a		;ac8b   ; +0x0F volumen
 	ld a,(0be10h)		;ac8e
-	ld (iy+003h),a		;ac91
+	ld (iy+003h),a		;ac91   ; +0x03 envolvente de volumen (baja)
 	ld a,(0be11h)		;ac94
-	ld (iy+004h),a		;ac97
+	ld (iy+004h),a		;ac97   ; +0x04 envolvente de volumen (alta)
 L_AC9A:
 	jp psg_duracion		;ac9a
 L_AC9D:
@@ -1213,21 +1213,21 @@ L_AC9D:
 	jr z,psg_efecto_acaba		;aca1
 	ld a,(iy+00ch)		;aca3   ; vueltas - 1
 	sub 001h		;aca6
-	ld (iy+00ch),a		;aca8
+	ld (iy+00ch),a		;aca8   ; +0x0C vueltas que quedan
 	and a			;acab
 	jr z,L_ACBD		;acac   ; a 0: acaba
 	ld a,(iy+00dh)		;acae
-	ld (iy+001h),a		;acb1
+	ld (iy+001h),a		;acb1   ; +0x01 pista (baja)
 	ld a,(iy+00eh)		;acb4
-	ld (iy+002h),a		;acb7
+	ld (iy+002h),a		;acb7   ; +0x02 pista (alta)
 	jp psg_efecto_pista		;acba
 L_ACBD:
 	ld a,(iy+00ah)		;acbd   ; al principio guardado (como b14:6F08)
-	ld (iy+001h),a		;acc0
-	ld a,(iy+00bh)		;acc3
-	ld (iy+002h),a		;acc6
+	ld (iy+001h),a		;acc0   ; +0x01 pista (baja)
+	ld a,(iy+00bh)		;acc3   ; +0x0B vuelta (alta)
+	ld (iy+002h),a		;acc6   ; +0x02 pista (alta)
 	ld (iy+000h),001h		;acc9   ; a leer
-	ld (iy+010h),000h		;accd
+	ld (iy+010h),000h		;accd   ; +0x10 repetir
 	jp psg_efecto_pista		;acd1
 psg_efecto_acaba:		; Efecto acabado (0xBDD1 = 0) y el canal B vuelve a la musica (0xBE15) [b14:6F1F]
 	xor a			;acd4
@@ -1245,12 +1245,12 @@ L_ACE1:
 L_ACE7:
 	inc de			;ace7   ; 0xFE en el efecto: nuevo principio (como b14:6F32)
 	ld a,(de)			;ace8
-	ld (iy+008h),a		;ace9
-	ld (iy+001h),a		;acec
+	ld (iy+008h),a		;ace9   ; +0x08 principio (bajo)
+	ld (iy+001h),a		;acec   ; +0x01 pista (baja)
 	inc de			;acef   ; y sigue alli
 	ld a,(de)			;acf0
-	ld (iy+009h),a		;acf1
-	ld (iy+002h),a		;acf4
+	ld (iy+009h),a		;acf1   ; +0x09 principio (alto)
+	ld (iy+002h),a		;acf4   ; +0x02 pista (alta)
 	jp psg_efecto_pista		;acf7
 L_ACFA:
 	inc de			;acfa   ; 0xFD en el efecto: dos bytes de volumen (como b14:6F45)
@@ -1264,18 +1264,18 @@ L_ACFA:
 	ld (0be14h),a		;ad06
 	inc de			;ad09
 	ld a,e			;ad0a
-	ld (iy+00ah),a		;ad0b
+	ld (iy+00ah),a		;ad0b   ; +0x0A vuelta (baja)
 	ld a,d			;ad0e
-	ld (iy+00bh),a		;ad0f
+	ld (iy+00bh),a		;ad0f   ; +0x0B vuelta (alta)
 	ld a,(0be12h)		;ad12
-	ld (iy+00ch),a		;ad15
+	ld (iy+00ch),a		;ad15   ; +0x0C vueltas que quedan
 	ld a,(0be13h)		;ad18
-	ld (iy+001h),a		;ad1b
+	ld (iy+001h),a		;ad1b   ; +0x01 pista (baja)
 	ld (iy+00dh),a		;ad1e
 	ld a,(0be14h)		;ad21
-	ld (iy+002h),a		;ad24
+	ld (iy+002h),a		;ad24   ; +0x02 pista (alta)
 	ld (iy+00eh),a		;ad27
-	ld (iy+010h),001h		;ad2a
+	ld (iy+010h),001h		;ad2a   ; +0x10 repetir
 	jp psg_efecto_pista		;ad2e
 L_AD31:
 	ld hl,0be80h		;ad31

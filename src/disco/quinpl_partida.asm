@@ -156,13 +156,13 @@ L_860A:
 	ret			;8612
 L_8613:
 	push iy		;8613
-	pop hl			;8615
+	pop hl			;8615   ; HL = la ficha
 	ld b,010h		;8616
 L_8618:
 	ld (hl),000h		;8618
 	inc hl			;861a
 	djnz L_8618		;861b
-	ld (iy+000h),0ech		;861d
+	ld (iy+000h),0ech		;861d   ; sprite fuera (Y 0xEC)
 	ret			;8621
 enemigo_a_jefe:		; Copia el enemigo IY (32 bytes) al hueco del jefe de su numero (+0x0F) en 0xDCE0 y lo borra de aqui [b03:A1F6]
 	ld a,(iy+00fh)		;8622   ; +0x0F numero
@@ -463,7 +463,7 @@ L_884D:
 	jr nz,L_8888		;8866
 	jr L_886A		;8868
 L_886A:
-	scf			;886a
+	scf			;886a   ; Cy = 1
 	ret			;886b
 enemigo_izq:		; Yendo a la izquierda: el tiro tiene que ir a la derecha (+7 = 1) [b03:A440]
 	ld a,(ix+00bh)		;886c   ; +0x0B X
@@ -1334,7 +1334,7 @@ L_8EEC:
 	and a			;8f12   ; Cy = 0
 	ret			;8f13
 L_8F14:
-	scf			;8f14
+	scf			;8f14   ; Cy = 1
 	ret			;8f15
 sigue_en_vista:		; Sigue en la vista (las filas 0xBC7B a +0x1B, con 2 de margen)? Cy = 1 si no [b03:AAEA]
 	ld a,(iy+00ch)		;8f16   ; +0x0C fila en el mapa
@@ -1351,7 +1351,7 @@ L_8F24:
 	and a			;8f29   ; Cy = 0
 	ret			;8f2a
 L_8F2B:
-	scf			;8f2b
+	scf			;8f2b   ; Cy = 1
 	ret			;8f2c
 hueco_sprite:		; Busca hueco entre los 9 de 0xDCE0 (32 bytes): numero en +0x0F; Cy = 1 si no hay [b03:AB01]
 	push iy		;8f2d
@@ -2147,7 +2147,7 @@ trepador_arriba_esq_mira:		; Casilla y tiros [b03:B10D]
 	add hl,de			;954f
 L_9550:
 	ld a,(hl)			;9550   ; la casilla de al lado: pared?
-	cp 050h		;9551
+	cp 050h		;9551   ; pared? (las casillas de 0x50 en adelante)
 	jr nc,trepador_arriba_esq_gira		;9553
 	ld bc,01010h		;9555   ; y los tiros clavados (como b03:AB77)
 	call tiro_en		;9558
@@ -2181,7 +2181,7 @@ trepador_arriba_esq_3_mira:		; Casilla y tiros [b03:B155]
 	add hl,de			;9598
 L_9599:
 	ld a,(hl)			;9599   ; la casilla: pared?
-	cp 050h		;959a
+	cp 050h		;959a   ; pared? (las casillas de 0x50 en adelante)
 	jr nc,trepador_arriba_esq_gira_2		;959c
 	ld bc,01000h		;959e   ; y los tiros clavados
 	call tiro_en		;95a1
@@ -2532,10 +2532,10 @@ L_983F:
 	ld (0bc28h),a		;985d   ; 0xBC28 marca 2 cogida
 	ld (0bc29h),a		;9860   ; 0xBC29 marca 3 cogida
 L_9863:
-	scf			;9863
+	scf			;9863   ; Cy = 1
 	ret			;9864
 L_9865:
-	and a			;9865
+	and a			;9865   ; Cy = 0
 	ret			;9866
 
 ; ----------------------------------------------------------------------
@@ -2780,7 +2780,7 @@ bala_derecha:		; Direccion 1 [b03:B6F7]
 	ld (ix+007h),001h		;9b27   ; +0x07 paso del salto
 L_9B2B:
 	pop ix		;9b2b
-	and a			;9b2d
+	and a			;9b2d   ; Cy = 0
 	ret			;9b2e
 
 ; ----------------------------------------------------------------------
@@ -3009,10 +3009,10 @@ L_9CC6:
 	cp 008h		;9cd1   ; ...o por el otro
 	jr nc,L_9CD7		;9cd3
 L_9CD5:
-	scf			;9cd5
+	scf			;9cd5   ; Cy = 1
 	ret			;9cd6
 L_9CD7:
-	and a			;9cd7
+	and a			;9cd7   ; Cy = 0
 	ret			;9cd8
 
 ; ----------------------------------------------------------------------
@@ -3372,7 +3372,7 @@ L_9F5E:
 	and a			;9f63   ; Cy = 0
 	ret			;9f64
 L_9F65:
-	scf			;9f65
+	scf			;9f65   ; Cy = 1
 	ret			;9f66
 objeto_cerca:		; Esta cerca de la vista (2 filas de margen arriba, 0x1F abajo)? Cy = 1 si no [b03:BB36]
 	ld a,(iy+008h)		;9f67   ; +0x08 fila
@@ -3422,7 +3422,7 @@ entra_mira:		; Dentro? [b03:BB5E]
 	and a			;9fae   ; Cy = 0
 	ret			;9faf
 L_9FB0:
-	scf			;9fb0
+	scf			;9fb0   ; Cy = 1
 	ret			;9fb1
 
 ; ----------------------------------------------------------------------
@@ -3752,8 +3752,8 @@ L_A20B:
 	jp borra_icono		;a211
 L_A214:
 	ld a,(0bc11h)		;a214   ; 0xBC11 vidas de reserva (BCD)
-	add a,001h		;a217
-	daa			;a219
+	add a,001h		;a217   ; + 1
+	daa			;a219   ; en BCD
 	jr nc,vida_pon		;a21a
 	ld a,099h		;a21c
 vida_pon:		; En 0xBC11 y la cara en la casilla 0x0472 + vidas [b03:BE23]
@@ -3828,7 +3828,7 @@ L_A294:
 	djnz L_A294		;a29c
 L_A29E:
 	pop ix		;a29e
-	scf			;a2a0
+	scf			;a2a0   ; Cy = 1
 	ret			;a2a1
 nido_nuevo:		; El nuevo [b03:BEA7]
 	ld a,(iy+003h)		;a2a2   ; +0x03 color
@@ -3954,7 +3954,7 @@ L_A37D:
 	ld a,(0bc13h)		;a37d   ; 0xBC13 segunda vuelta
 	and a			;a380
 	jr z,entrada_reloj		;a381
-	ld a,r		;a383
+	ld a,r		;a383   ; al azar (el registro R)
 	and 00fh		;a385
 	cp 00ah		;a387
 	jr c,a_bonus		;a389
@@ -3993,10 +3993,10 @@ L_A3BC:
 	cp 008h		;a3c7   ; ...o por el otro
 	jr nc,L_A3CD		;a3c9
 L_A3CB:
-	and a			;a3cb
+	and a			;a3cb   ; Cy = 0
 	ret			;a3cc
 L_A3CD:
-	scf			;a3cd
+	scf			;a3cd   ; Cy = 1
 	ret			;a3ce
 objeto_nada:		; Objeto 0x10: nada [b03:BFD6, la rutina cambia en el disco]
 	ret			;a3cf

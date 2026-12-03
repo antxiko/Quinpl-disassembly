@@ -287,7 +287,7 @@ sale_de_bonificacion:		; 0xBC19 = 0, fundido [b03:BAF1]
 ; ----------------------------------------------------------------------
 empieza:		; Borra el estado de la partida (0xBC10-0xE08F, 0xE100-0xE1FF) y prepara la fase [b00:4252, la rutina cambia en el disco]
 	call 00041h		;4217   ; BIOS DISSCR - Inhibits the screen display
-	ld (iy+000h),0ech		;421a
+	ld (iy+000h),0ech		;421a   ; sprite fuera (Y 0xEC)
 	call L_532D		;421e
 	call borra_vram		;4221   ; borra_vram: Las paginas 0 y 1 de la VRAM
 	call silencio		;4224   ; silencio: Calla todo
@@ -3562,8 +3562,8 @@ rellena_vram:		; Rellena BC bytes de la VRAM desde HL (17 bits: H y L con R#14) 
 	push bc			;5cde
 	push af			;5cdf
 	ld a,(00007h)		;5ce0   ; C = el puerto de control
-	inc a			;5ce3
-	ld c,a			;5ce4
+	inc a			;5ce3   ; +1: el de control
+	ld c,a			;5ce4   ; en C
 	ld a,h			;5ce5   ; bits 14-15 de la direccion en R#14
 	and 0c0h		;5ce6   ; bits 14-15 de la direccion
 	rlca			;5ce8
@@ -3661,7 +3661,7 @@ elige_demo:		; En la demo: 0xBC05 = 1 y la siguiente de las cuatro (0xE004): fas
 	ld hl,04407h		;5dc7
 	add a,l			;5dca   ; HL + A
 	jr nc,L_5DCE		;5dcb
-	inc h			;5dcd
+	inc h			;5dcd   ; acarreo
 L_5DCE:
 	ld l,a			;5dce
 	ld a,(hl)			;5dcf
@@ -3708,7 +3708,7 @@ L_5E14:
 	ret			;5e1c
 L_5E1D:
 	ld a,(0bd50h)		;5e1d
-	and a			;5e20
+	and a			;5e20   ; Cy = 0
 	ret			;5e21
 disk_load:		; DISK LOAD: el letrero de meter el disco de partida, espera el boton, lee (b:8213) y, si vale, el de cargada; si no, el de error
 	call borra_vram		;5e22
@@ -3750,7 +3750,7 @@ disk_load_confirma:		; Boton A: otra vez al principio; boton B: sale con la part
 	xor a			;5e78
 	ld (0bd52h),a		;5e79
 	call disk_error		;5e7c
-	scf			;5e7f
+	scf			;5e7f   ; Cy = 1
 	ret			;5e80
 disk_load_otra:		; Borra y vuelve a empezar
 	call borra_vram		;5e81
@@ -3811,7 +3811,7 @@ disk_save_confirma:		; Boton A: otra vez; boton B: sale (Cy = 1)
 	xor a			;5efc
 	ld (0bd52h),a		;5efd
 	call disk_error		;5f00
-	scf			;5f03
+	scf			;5f03   ; Cy = 1
 	ret			;5f04
 L_5F05:
 	call borra_vram		;5f05
@@ -3939,14 +3939,14 @@ L_60D0:
 	pop bc			;60e0
 	call 00041h		;60e1   ; BIOS DISSCR - Inhibits the screen display
 	call silencio		;60e4
-	scf			;60e7
+	scf			;60e7   ; Cy = 1
 	ret			;60e8
 L_60E9:
 	pop bc			;60e9
 	djnz L_60CB		;60ea
 	call 00041h		;60ec   ; BIOS DISSCR - Inhibits the screen display
 	call silencio		;60ef
-	and a			;60f2
+	and a			;60f2   ; Cy = 0
 	ret			;60f3
 L_60F4:
 	xor a			;60f4
@@ -3985,9 +3985,9 @@ L_60F4:
 	out (c),a		;6143
 	ld a,08bh		;6145
 	out (c),a		;6147
-	ld a,(00007h)		;6149
-	inc a			;614c
-	ld c,a			;614d
+	ld a,(00007h)		;6149   ; el puerto de datos del VDP (BIOS)
+	inc a			;614c   ; +1: el de control
+	ld c,a			;614d   ; en C
 	ld a,(0f3e0h)		;614e   ; 0xF3E0 RG1SAV
 	set 1,a		;6151
 	ld (0f3e0h),a		;6153   ; 0xF3E0 RG1SAV
@@ -4361,7 +4361,7 @@ L_64B2:
 	xor a			;64b2
 	ret			;64b3
 L_64B4:
-	scf			;64b4
+	scf			;64b4   ; Cy = 1
 	ret			;64b5
 hay_suelo:		; Hay suelo? las casillas bajo los pies (Y + 1, X + 3 y X + 12); Cy si es pared [b02:86F6]
 	ld a,(ix+00ah)		;64b6   ; +0x0A Y de los pies
@@ -5138,10 +5138,10 @@ L_6A68:
 	jr c,L_6A75		;6a71
 	jr L_6A57		;6a73
 L_6A75:
-	scf			;6a75
+	scf			;6a75   ; Cy = 1
 	ret			;6a76
 L_6A77:
-	and a			;6a77
+	and a			;6a77   ; Cy = 0
 	ret			;6a78
 pared_delante:		; La casilla B, C del tiro: Cy = 0 si es pared (>= 0x50) [b02:8CAE]
 	push ix		;6a79
@@ -6273,8 +6273,8 @@ L_71F5:
 	ld a,(0bc12h)		;720b
 	inc a			;720e
 L_720F:
-	add a,a			;720f
-	add a,l			;7210
+	add a,a			;720f   ; x2: palabras
+	add a,l			;7210   ; HL + A
 	jr nc,carga_musica		;7211
 	inc h			;7213
 carga_musica:		; El modulo de musica (12 sectores) de la tabla HL + A a 0xA400 (b:8116), silencio y 0xBC02 = 0

@@ -36,8 +36,8 @@ L_8521:
 	and a			;8525
 	jr nz,L_8533		;8526
 L_8528:
-	ld de,00010h		;8528
-	add iy,de		;852b
+	ld de,00010h		;8528   ; fichas de 16 bytes
+	add iy,de		;852b   ; la siguiente
 	pop bc			;852d
 	djnz L_8521		;852e
 	jp L_8584		;8530
@@ -80,8 +80,8 @@ L_858A:
 	and a			;858e
 	jr nz,L_859A		;858f
 L_8591:
-	ld de,00010h		;8591
-	add iy,de		;8594
+	ld de,00010h		;8591   ; fichas de 16 bytes
+	add iy,de		;8594   ; la siguiente
 	pop bc			;8596
 	djnz L_858A		;8597
 	ret			;8599
@@ -90,8 +90,8 @@ L_859A:
 	jr L_8591		;859d
 L_859F:
 	ld hl,085adh		;859f
-	add a,a			;85a2
-	add a,l			;85a3
+	add a,a			;85a2   ; x2: palabras
+	add a,l			;85a3   ; HL + A
 	jr nc,L_85A7		;85a4
 	inc h			;85a6
 L_85A7:
@@ -146,7 +146,7 @@ DATA_85CE:
 
 L_8644:
 	push iy		;8644
-	pop hl			;8646
+	pop hl			;8646   ; HL = la ficha
 	ld b,010h		;8647
 L_8649:
 	ld (hl),000h		;8649
@@ -198,9 +198,9 @@ L_86DE:
 	ld a,(iy+008h)		;86e2
 	sub b			;86e5
 	and 01fh		;86e6
-	rlca			;86e8
-	rlca			;86e9
-	rlca			;86ea
+	rlca			;86e8   ; x2
+	rlca			;86e9   ; x4
+	rlca			;86ea   ; x8
 	ld b,a			;86eb
 	ld a,0d0h		;86ec
 	sub b			;86ee
@@ -227,10 +227,10 @@ L_8711:
 	ld (ix+02ah),a		;8717
 	ld a,b			;871a
 	and 00fh		;871b   ; el bajo: en X
-	rrca			;871d
+	rrca			;871d   ; nibble alto
 	rrca			;871e
 	rrca			;871f
-	rrca			;8720
+	rrca			;8720   ; abajo
 	add a,(ix+00bh)		;8721
 	ld (ix+02bh),a		;8724
 	ld a,(0bd34h)		;8727   ; 0xBD34 fase especial
@@ -242,7 +242,7 @@ L_8711:
 	and a			;8734
 	jr z,L_8745		;8735
 	ld (ix+00ah),0dch		;8737
-	ld (ix+000h),0ech		;873b
+	ld (ix+000h),0ech		;873b   ; sprite fuera (Y 0xEC)
 	ld (ix+010h),0ech		;873f
 	jr L_8751		;8743
 L_8745:
@@ -252,22 +252,22 @@ L_8745:
 L_8751:
 	jp L_8644		;8751
 L_8754:
-	add a,l			;8754
+	add a,l			;8754   ; HL + A
 	jr nc,L_8758		;8755
-	inc h			;8757
+	inc h			;8757   ; acarreo
 L_8758:
 	ld l,a			;8758
 	ld a,(hl)			;8759
 	ret			;875a
 L_875B:
 	push iy		;875b
-	pop hl			;875d
+	pop hl			;875d   ; HL = la ficha
 	ld b,010h		;875e
 L_8760:
 	ld (hl),000h		;8760
 	inc hl			;8762
 	djnz L_8760		;8763
-	ld (iy+000h),0ech		;8765
+	ld (iy+000h),0ech		;8765   ; sprite fuera (Y 0xEC)
 	ret			;8769
 jefe_vencido:		; El jefe vencido: las cosas de 0xDCA0 a cero (0x878A) y en su sitio la explosion (una cosa 0x1E, b15:7F5A) [b15:70EF]
 	ld b,(iy+00ah)		;876a   ; +0x0A Y
@@ -529,11 +529,11 @@ L_897F:
 L_898F:
 	ld (ix+004h),016h		;898f
 	ld (ix+006h),000h		;8993
-	scf			;8997
+	scf			;8997   ; Cy = 1
 	ret			;8998
 L_8999:
 	ld (ix+004h),000h		;8999
-	ld (ix+000h),0ech		;899d
+	ld (ix+000h),0ech		;899d   ; sprite fuera (Y 0xEC)
 L_89A1:
 	xor a			;89a1
 	ret			;89a2
@@ -573,7 +573,7 @@ L_89E0:
 	ld a,(iy+004h)		;89ed   ; el 2, con pausa al azar
 	cp 002h		;89f0
 	jr nz,jefe_a_dibujo		;89f2
-	ld a,r		;89f4
+	ld a,r		;89f4   ; al azar (el registro R)
 	and 003h		;89f6
 	and a			;89f8
 	jr nz,L_89FD		;89f9
@@ -718,7 +718,7 @@ L_8B73:
 	and a			;8b76
 	jr z,suelta_pon		;8b77
 	ld de,00010h		;8b79   ; siguiente (16 bytes)
-	add iy,de		;8b7c
+	add iy,de		;8b7c   ; la siguiente
 	djnz L_8B73		;8b7e
 	pop bc			;8b80
 	pop iy		;8b81
@@ -881,11 +881,11 @@ jefe_b_golpe:		; El tiro IX le da [b15:7626]
 L_8CD7:
 	ld (ix+004h),016h		;8cd7
 	ld (ix+006h),000h		;8cdb
-	scf			;8cdf
+	scf			;8cdf   ; Cy = 1
 	ret			;8ce0
 L_8CE1:
 	ld (ix+004h),000h		;8ce1
-	ld (ix+000h),0ech		;8ce5
+	ld (ix+000h),0ech		;8ce5   ; sprite fuera (Y 0xEC)
 L_8CE9:
 	xor a			;8ce9
 	ret			;8cea
@@ -1091,7 +1091,7 @@ jefe_c_golpe_si:		; Volando: rebota (Cy); clavado: se pierde [b15:77FB]
 L_8E87:
 	ld (ix+004h),016h		;8e87
 	ld (ix+006h),000h		;8e8b
-	scf			;8e8f
+	scf			;8e8f   ; Cy = 1
 	ret			;8e90
 jefe_c_baja:		; Estado 3: baja hasta 0xAF [b15:7816]
 	ld a,(iy+00ah)		;8e91   ; +0x0A Y
@@ -1146,12 +1146,12 @@ L_8F18:
 L_8F29:
 	ld (iy+00bh),010h		;8f29
 	ld (iy+007h),0ffh		;8f2d
-	scf			;8f31
+	scf			;8f31   ; Cy = 1
 	ret			;8f32
 L_8F33:
 	ld (iy+00bh),0dfh		;8f33
 	ld (iy+007h),000h		;8f37
-	scf			;8f3b
+	scf			;8f3b   ; Cy = 1
 	ret			;8f3c
 L_8F3D:
 	ld de,0f8d8h		;8f3d

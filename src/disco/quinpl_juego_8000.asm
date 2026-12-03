@@ -130,9 +130,9 @@ imagen:		; Una imagen de SCREEN 12 desde el sector DE: pantalla apagada, SCREEN 
 	ld ix,001b5h		;80b4
 	call 0015fh		;80b8   ; BIOS EXTROM - Calls a routine in SUB-ROM. Most common way
 	pop ix		;80bb
-	ld a,(00007h)		;80bd
-	inc a			;80c0
-	ld c,a			;80c1
+	ld a,(00007h)		;80bd   ; el puerto de datos del VDP (BIOS)
+	inc a			;80c0   ; +1: el de control
+	ld c,a			;80c1   ; en C
 	ld a,008h		;80c2   ; R#25 = 8: YJK
 	out (c),a		;80c4
 	ld a,099h		;80c6
@@ -227,9 +227,9 @@ hmmc_empieza_2:		; Como b:805C: la orden de 0xBDA0 y su primer byte
 	ld (0bda8h),a		;815a
 	inc hl			;815d
 	push hl			;815e
-	ld a,(00007h)		;815f
-	inc a			;8162
-	ld c,a			;8163
+	ld a,(00007h)		;815f   ; el puerto de datos del VDP (BIOS)
+	inc a			;8162   ; +1: el de control
+	ld c,a			;8163   ; en C
 	ld a,024h		;8164   ; R#17 = 0x24: desde R#36
 	out (c),a		;8166
 	ld a,091h		;8168
@@ -242,19 +242,19 @@ hmmc_empieza_2:		; Como b:805C: la orden de 0xBDA0 y su primer byte
 	pop hl			;8175
 	ld de,00fffh		;8176
 hmmc_4k:		; Manda DE bytes de HL; Cy = 1 si el VDP aun quiere mas al acabarlos
-	ld a,(00007h)		;8179
-	inc a			;817c
-	ld c,a			;817d
+	ld a,(00007h)		;8179   ; el puerto de datos del VDP (BIOS)
+	inc a			;817c   ; +1: el de control
+	ld c,a			;817d   ; en C
 hmmc_4k_bucle:		; Espera a que el VDP pida (TR) o acabe (CE)
 	di			;817e
 	ld a,002h		;817f   ; R#15 = 2
-	out (c),a		;8181
-	ld a,08fh		;8183
+	out (c),a		;8181   ; dato
+	ld a,08fh		;8183   ; R#15
 	out (c),a		;8185
 	in b,(c)		;8187   ; S#2
 	xor a			;8189   ; R#15 = 0
-	out (c),a		;818a
-	ld a,08fh		;818c
+	out (c),a		;818a   ; dato
+	ld a,08fh		;818c   ; R#15
 	out (c),a		;818e
 	bit 0,b		;8190   ; CE a 0: acabo (Cy = 0)
 	jr z,L_81A5		;8192
@@ -267,10 +267,10 @@ hmmc_4k_bucle:		; Espera a que el VDP pida (TR) o acabe (CE)
 	ld a,d			;819f
 	or e			;81a0
 	jr nz,hmmc_4k_bucle		;81a1
-	scf			;81a3
+	scf			;81a3   ; Cy = 1
 	ret			;81a4
 L_81A5:
-	and a			;81a5
+	and a			;81a5   ; Cy = 0
 	ret			;81a6
 
 ; ----------------------------------------------------------------------
@@ -297,17 +297,17 @@ DATA_81A7:
 
 
 es_msx2_mas:		; El numero del VDP en S#1 (bits 1-5): 2 es el V9958 de los MSX2+ -> 0xBC0A = 1 (si no, 0)
-	ld a,(00007h)		;827a
-	inc a			;827d
-	ld c,a			;827e
+	ld a,(00007h)		;827a   ; el puerto de datos del VDP (BIOS)
+	inc a			;827d   ; +1: el de control
+	ld c,a			;827e   ; en C
 	ld a,001h		;827f   ; R#15 = 1
-	out (c),a		;8281
-	ld a,08fh		;8283
+	out (c),a		;8281   ; dato
+	ld a,08fh		;8283   ; R#15
 	out (c),a		;8285
 	in b,(c)		;8287   ; S#1
 	xor a			;8289
-	out (c),a		;828a
-	ld a,08fh		;828c
+	out (c),a		;828a   ; dato
+	ld a,08fh		;828c   ; R#15
 	out (c),a		;828e
 	ld a,b			;8290
 	and 03eh		;8291   ; bits 1-5: 0 V9938, 2 V9958
@@ -327,8 +327,8 @@ vuelve_a_screen5:		; Despues de una imagen: SCREEN 5 (CHGMDP con A = 5), R#25 = 
 	call 0015fh		;82aa   ; BIOS EXTROM - Calls a routine in SUB-ROM. Most common way
 	pop ix		;82ad
 	ld a,(00007h)		;82af   ; R#25 = 0: sin YJK
-	inc a			;82b2
-	ld c,a			;82b3
+	inc a			;82b2   ; +1: el de control
+	ld c,a			;82b3   ; en C
 	xor a			;82b4
 	out (c),a		;82b5
 	ld a,099h		;82b7

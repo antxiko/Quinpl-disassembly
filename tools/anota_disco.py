@@ -69,6 +69,7 @@ def main():
         nom = nombres(m)
         asm = os.path.join(RAIZ, "src", "disco", "quinpl_%s.asm" % m)
         auto = []
+        lin = []
         if os.path.exists(asm):
             for ln in open(asm, encoding="utf-8"):
                 mm = RE_INS.match(ln)
@@ -76,6 +77,7 @@ def main():
                     continue
                 ins, ad = re.sub(r"\s+", " ", mm.group(1)), int(mm.group(2), 16)
                 if ad in hechos:
+                    lin.append((ad, ins))
                     continue
                 txt = None
                 s = RE_SALTO.match(ins)
@@ -92,8 +94,32 @@ def main():
                         if v in variables and not ins.startswith(("jp", "call", "jr", "djnz")):
                             txt = "0x%04X %s" % (v, variables[v])
                             break
+                if txt is None and m.startswith("musica_"):
+                    # el motor de sonido: IY apunta a la ficha de un canal (la del cartucho, b14)
+                    f = re.search(r"\(iy\+0?([0-9a-f]+)h\)", ins)
+                    ficha = V.CANAL_FM if m.startswith("musica_fm") else V.CANAL_PSG
+                    if f and int(f.group(1), 16) in ficha:
+                        txt = "+0x%02X %s" % (int(f.group(1), 16), ficha[int(f.group(1), 16)])
                 if txt:
                     auto.append("C %#06x %s" % (ad, txt))
+                    hechos.add(ad)
+                lin.append((ad, ins))
+        # modismos (los mismos de tools/variables.py): secuencias que hacen siempre lo mismo
+        i = 0
+        while i < len(lin):
+            for pat in V.MODISMOS:
+                if i + len(pat) > len(lin):
+                    continue
+                if all(re.fullmatch(rx, lin[i + k][1]) for k, (rx, _) in enumerate(pat)):
+                    for k, (rx, com) in enumerate(pat):
+                        a2 = lin[i + k][0]
+                        if com and a2 not in hechos:
+                            g = re.fullmatch(rx, lin[i + k][1])
+                            auto.append("C %#06x %s" % (a2, com.format(*g.groups()) if g.groups() else com))
+                            hechos.add(a2)
+                    i += len(pat) - 1
+                    break
+            i += 1
         with open(os.path.join(RAIZ, "src", "disco", m + ".notes"), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(compuestas + ["# --- AUTO (tools/anota_disco.py) ---"] + auto) + "\n")
         print("%-14s %5d notas, %5d automaticas" % (m, len(compuestas), len(auto)))

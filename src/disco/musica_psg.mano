@@ -27,3 +27,32 @@ C 0xACFA 0xFD en el efecto: dos bytes de volumen (como b14:6F45)
 C 0xAD04 y otro
 C 0xACFB primer byte de volumen
 C 0xAD00 segundo
+C 0xA938 el byte de la pista
+C 0xA939 0xFF fin
+C 0xA93E 0xFE punto de vuelta
+C 0xA943 0xFD volumen
+C 0xA948 0xFC tempo
+C 0xA94D 0xFB vibrato
+C 0xA952 0xFA eco
+C 0xA957 0xF9 envolvente de tono
+C 0xA95C 0xF8 fundido
+C 0xA961 una nota: guarda el byte
+C 0xA975 nibble alto 0: silencio
+C 0xA978 1: ruido
+C 0xAC48 efecto libre: nada
+C 0xAC4A sonando: la duracion
+C 0xAC55 el byte de la pista del efecto
+C 0xAC56 0xFF fin
+C 0xAC5B 0xFE vuelta
+C 0xAC60 0xFD volumen
+C 0xAC65 0xF0: nota de ruido
+C 0xAC6B la nota (nibble alto)
+C 0xAA35 el byte de la octava
+C 0xAA37 la octava (nibble alto)
+C 0xAA3D distinta de 0: de la tabla
+C 0xAA3F 0x0F: la frecuencia viene en la pista
+C 0xAA46 dos bytes de frecuencia
+C 0xA98C guarda A
+C 0xA98D la tabla de duraciones
+C 0xA997 la del tempo actual
+C 0xA99A en HL
