@@ -121,10 +121,17 @@ class Partida(Msx):
     def sub_rom(self, ix):
         self.extrom.append(ix)
         if ix == 0x01B5:                                  # CHGMDP: modo y paleta
-            if self.a == 5:
-                for r, x in ((0, 0x06), (1, 0x60), (2, 0x1F), (5, 0xEF), (6, 0x0F),
-                             (8, 0x08), (9, 0x00), (11, 0x00)):
-                    self.pon_registro(r, x)
+            modos = {
+                # SCREEN 5
+                5: ((0, 0x06), (1, 0x60), (2, 0x1F), (5, 0xEF), (6, 0x0F), (8, 0x08), (9, 0x00), (11, 0x00)),
+                # SCREEN 2 (la presentacion de Bit2, b01:7617)
+                2: ((0, 0x02), (1, 0x60), (2, 0x06), (3, 0xFF), (4, 0x03), (5, 0x36), (6, 0x07), (8, 0x08),
+                    (9, 0x00), (11, 0x00)),
+                # SCREEN 8 (las imagenes del disquete, que luego ponen YJK con R#25)
+                8: ((0, 0x0E), (1, 0x60), (2, 0x1F), (5, 0xF7), (6, 0x1E), (8, 0x08), (9, 0x00), (11, 0x01)),
+            }
+            for r, x in modos.get(self.a, ()):
+                self.pon_registro(r, x)
         elif ix == 0x014D:                                # SETPLT: color D, A = R*16+B, E = G
             self.vdp.pal[self.d & 15] = ((self.a >> 4) & 7, self.e & 7, self.a & 7)
         elif ix in (0x00F5, 0x0141):

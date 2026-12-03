@@ -98,9 +98,9 @@ class V9938:
             if s == 0:                    # F: hubo VBLANK (se borra al leerlo)
                 v, self.f = self.f, 0
                 return v
-            if s == 1:                    # FH: hubo interrupcion de linea
+            if s == 1:                    # FH: hubo interrupcion de linea; bits 1-5, el numero del VDP (V9958: 2)
                 v, self.fh = self.fh, 0
-                return v
+                return v | getattr(self, "ident", 0)
             return 0
         return 0xFF
 
@@ -161,13 +161,14 @@ class V9938:
         ix = -1 if arg & 4 else 1
         iy = -1 if arg & 8 else 1
         self._tiempo(cmd, nx, ny, dx, ix)
+        paso = 1 if self.g7() else 2          # puntos por byte: 1 en G7, 2 en SCREEN 5
         if cmd == 0xD:                      # HMMM: bytes
             for j in range(ny):
-                for i in range(0, nx, 2):
+                for i in range(0, nx, paso):
                     self.pon_byte(dx + ix * i, dy + iy * j, self.byte(sx + ix * i, sy + iy * j))
         elif cmd == 0xC:                    # HMMV
             for j in range(ny):
-                for i in range(0, nx, 2):
+                for i in range(0, nx, paso):
                     self.pon_byte(dx + ix * i, dy + iy * j, self.r[44])
         elif cmd == 0xE:                    # YMMM: de DX al borde
             fin = 256 if ix > 0 else -1
@@ -212,11 +213,20 @@ class V9938:
         else:
             raise ParadaZ80("orden del VDP 0x%02X sin hacer" % v)
 
+    def g7(self):
+        """SCREEN 8 / 10-12 (G7): un byte por punto, 256 bytes por linea (R#0 con M5-M3 = 111)."""
+        return (self.r[0] & 0x0E) == 0x0E
+
+    def _dir_byte(self, x, y):
+        if self.g7():
+            return ((y & 511) * 256 + (x & 255)) & 0x1FFFF
+        return ((y & 1023) * 128 + ((x & 255) >> 1)) & 0x1FFFF
+
     def byte(self, x, y):
-        return self.vram[((y & 1023) * 128 + ((x & 255) >> 1)) & 0x1FFFF]
+        return self.vram[self._dir_byte(x, y)]
 
     def pon_byte(self, x, y, v):
-        self.vram[((y & 1023) * 128 + ((x & 255) >> 1)) & 0x1FFFF] = v
+        self.vram[self._dir_byte(x, y)] = v
 
     def _lmmc_punto(self, v):
         dx, dy, nx, ny, i, ix, iy, op = self.hmmc
@@ -232,9 +242,10 @@ class V9938:
         if len(self.hmmc) == 8:
             return self._lmmc_punto(v)
         dx, dy, nx, ny, i, ix, iy = self.hmmc
-        por_fila = (nx + 1) // 2
+        paso = 1 if self.g7() else 2
+        por_fila = (nx + paso - 1) // paso
         j, k = divmod(i, por_fila)
-        self.pon_byte(dx + ix * 2 * k, dy + iy * j, v)
+        self.pon_byte(dx + ix * paso * k, dy + iy * j, v)
         i += 1
         if i >= por_fila * ny:
             self.hmmc = None
