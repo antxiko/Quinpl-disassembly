@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quinpl (Bit2, 1988) contra Gryzor / Contra (Konami, 1989, MSX2): hay codigo comun? (la sospecha de Manuel Pazos).
+"""Quinpl (Bit2, 1988) contra Gryzor / Contra (Konami, 1989, MSX2): las coincidencias que descubrio Manuel Pazos, medidas.
 Se mide con el desensamblado de Contra de la serie (../CONTRA_DISAM: contra.rom y sus listados contra_pNN.asm, 16
 paginas de 8 KB con su org y la direccion de cada instruccion).
 

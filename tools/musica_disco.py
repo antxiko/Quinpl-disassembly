@@ -108,17 +108,17 @@ def mide():
 # Las que el cartucho no tiene (huellas distintas de todas las suyas, work/huellas_rom.py): (clase, modulo, numero,
 # fichero, es, en)
 NUEVAS = [
-    ("psg", 0, 2, "disco-intro-2", "Introduccion, imagen 2", "Intro, picture 2"),
-    ("psg", 0, 3, "disco-intro-3", "Introduccion, imagen 3", "Intro, picture 3"),
-    ("psg", 0, 4, "disco-intro-4", "Introduccion, imagen 4", "Intro, picture 4"),
+    ("psg", 0, 2, "disco-intro-2", "Introducción, imagen 2", "Intro, picture 2"),
+    ("psg", 0, 3, "disco-intro-3", "Introducción, imagen 3", "Intro, picture 3"),
+    ("psg", 0, 4, "disco-intro-4", "Introducción, imagen 4", "Intro, picture 4"),
     ("psg", 5, 1, "disco-tanda-5", "Fases de la tanda 5", "Stages, set 5"),
-    ("fm", 0, 2, "disco-intro-2", "Introduccion, imagen 2", "Intro, picture 2"),
-    ("fm", 0, 3, "disco-intro-3", "Introduccion, imagen 3", "Intro, picture 3"),
-    ("fm", 0, 4, "disco-intro-4", "Introduccion, imagen 4", "Intro, picture 4"),
+    ("fm", 0, 2, "disco-intro-2", "Introducción, imagen 2", "Intro, picture 2"),
+    ("fm", 0, 3, "disco-intro-3", "Introducción, imagen 3", "Intro, picture 3"),
+    ("fm", 0, 4, "disco-intro-4", "Introducción, imagen 4", "Intro, picture 4"),
     ("fm", 5, 1, "disco-tanda-5", "Fases de la tanda 5", "Stages, set 5"),
     ("fm", 1, 2, "disco-vida-perdida", "Vida perdida", "Life lost"),
     ("fm", 1, 3, "disco-fase-superada", "Fase superada", "Stage clear"),
-    ("fm", 8, 5, "disco-final", "El final (con la imagen SCREEN 12)", "The ending (with the SCREEN 12 picture)"),
+    ("fm", 8, 5, "disco-final", "El final (con la imagen de SCREEN 12)", "The ending (with the SCREEN 12 picture)"),
 ]
 
 

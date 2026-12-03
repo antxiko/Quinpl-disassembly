@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(RAIZ, "..", "..", "comun", "MUSICA_COMUN"))
 MAXIMO = 60 * 300
 # (numero, fichero, es, en, donde la pide el juego)
 CANCIONES = [
-    (0x01, "01-titulo", "El titulo", "The title", "b0:4206"),
+    (0x01, "01-titulo", "El título", "The title", "b0:4206"),
     (0x02, "02-tanda-1", "Fases de la tanda 1", "Stages, set 1", "b0:455A (0xE012 + 2)"),
     (0x03, "03-tanda-2", "Fases de la tanda 2", "Stages, set 2", "b0:455A"),
     (0x04, "04-tanda-3", "Fases de la tanda 3", "Stages, set 3", "b0:455A"),
