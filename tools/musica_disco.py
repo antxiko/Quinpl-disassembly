@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Las canciones del disquete: nueve modulos de musica para el PSG (sectores 0x130 + 12 k) y nueve para MSX-MUSIC
+(0x19C + 12 k), cada uno con su motor y sus canciones en 0xA400. b:71E7 carga el que toca antes de cada fase
+(tablas b:723B sin MSX-MUSIC y b:724D con ella): 0 el titulo y la demo, 1-5 las tandas (0xBC12 + 1), 6 la
+contrarreloj, 7 la fase especial, 8 la especial 6. La interrupcion (b:5452) llama a 0xA400 una vez por cuadro.
+
+Cada modulo renumera sus canciones: la 1 es la principal (b:41AE el titulo, b:4480 la de la fase) y las demas las
+pide el juego en b:44F1 (2), b:4748 (3), b:4659 (4), b:6065 (5) y b:448C/4497 (3 y 5 en las fases especiales).
+
+Como tools/musica.py: arranca el disco hasta el bucle del titulo (b:41B3), pone el modulo en 0xA400, calla
+(b:57F4), pide (b:57CB) y corre el motor; la vuelta, por el estado de 0xBE00-0xBFFF (del +0x11 de los canales del
+PSG solo el bit 0, como en el cartucho).
+
+Uso:  musica_disco.py mide            que canciones suenan en cada modulo, su duracion y su vuelta
+      musica_disco.py psg <carpeta>   los MP3 del PSG
+"""
+import hashlib
+import json
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+sys.path.insert(0, AQUI)
+sys.path.insert(0, os.path.join(RAIZ, "..", "..", "comun", "MUSICA_COMUN"))
+
+MAXIMO = 60 * 300
+MODULOS = ["titulo", "tanda-1", "tanda-2", "tanda-3", "tanda-4", "tanda-5", "contrarreloj", "especial",
+           "especial-6"]
+
+
+def rutina(d, pc, **regs):
+    """Como Quinpl.rutina: llama a pc con las interrupciones cerradas y deja la maquina como estaba."""
+    guarda = (d.pc, d.sp, d.iff)
+    d.iff = False
+    d.llama(pc, **regs)
+    d.pc, d.sp, d.iff = guarda
+
+
+def maquina():
+    from disco_run import Disco
+    import musica as MU
+    d = Disco()
+    d.arranca()
+    for k in range(400):
+        d.teclas = {8: 0xFE} if k % 20 < 3 else {}
+        d.cuadros(10)
+        if (None, 0x41B3) in d.ejecutado:
+            break
+    d.teclas = {}
+    return d, MU.Grabadora(d)
+
+
+def pon_modulo(d, clase, k):
+    import disco as D
+    import disco_modulos as DM
+    s, n, o = DM.MODULOS["musica_%s_%d" % (clase, k)][:3]
+    datos = D.dsk()[s * D.SECTOR:(s + n) * D.SECTOR]
+    d.mem[o:o + len(datos)] = datos
+    d.mem[0xBC0C] = 0x80 if clase == "fm" else 0
+
+
+def toca(d, gr, n, maximo=MAXIMO):
+    rutina(d, 0x57F4)                 # silencio
+    d.mem[0xBDD2] = 0
+    rutina(d, 0x57CB, a=n)            # pide_musica
+    cuadros, vistos = [], {}
+    for k in range(maximo):
+        gr.cuadro = []
+        d.psg_escrito = []
+        rutina(d, 0xA400)
+        cuadros.append([(r, v) for r, v in d.psg_escrito] + gr.cuadro)
+        if k > 2 and d.mem[0xBDD3] == 0:
+            return cuadros, None, True
+        estado = bytearray(d.mem[0xBE00:0xC000])
+        if not d.mem[0xBC0C]:
+            for c in (0xBE31, 0xBE51, 0xBE71):
+                estado[c - 0xBE00] &= 1
+        h = hashlib.md5(bytes(estado)).digest()
+        if h in vistos:
+            return cuadros[:k + 1], vistos[h] + 1, False
+        vistos[h] = k
+    return cuadros, None, False
+
+
+def mide():
+    import motor_musica as M
+    d, gr = maquina()
+    out = {}
+    for clase in ("psg", "fm"):
+        for k, nom in enumerate(MODULOS):
+            pon_modulo(d, clase, k)
+            for n in range(1, 6):
+                cuadros, vuelta, parado = toca(d, gr, n)
+                mudo = not any(c for c in cuadros) or (clase == "psg" and M.sonido_mudo(cuadros))
+                h = hashlib.md5(repr(cuadros).encode()).hexdigest()[:8]
+                out["%s_%d_%d" % (clase, k, n)] = dict(cuadros=len(cuadros), vuelta=vuelta, parado=parado,
+                                                      mudo=mudo, huella=h)
+                print("%-3s %d %-12s %d %5d cuadros (%6.1f s) %-14s %s %s" % (
+                    clase, k, nom, n, len(cuadros), len(cuadros) / 60.0,
+                    ("vuelta en %d" % vuelta) if vuelta is not None else ("acaba" if parado else "SIN VUELTA"),
+                    "MUDA" if mudo else "", h), flush=True)
+    os.makedirs(os.path.join(RAIZ, "work", "musica"), exist_ok=True)
+    json.dump(out, open(os.path.join(RAIZ, "work", "musica", "canciones_disco.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a and a[0] == "mide":
+        mide()
+    else:
+        sys.exit(__doc__)
