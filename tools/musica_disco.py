@@ -12,6 +12,7 @@ Como tools/musica.py: arranca el disco hasta el bucle del titulo (b:41B3), pone 
 PSG solo el bit 0, como en el cartucho).
 
 Uso:  musica_disco.py mide            que canciones suenan en cada modulo, su duracion y su vuelta
+      musica_disco.py mp3 <carpeta>   los MP3 de las que el cartucho no tiene (NUEVAS)
       musica_disco.py coteja <carpetas>  grabaciones de openMSX (tools/lanza_musica_disco.ps1) contra el motor
 """
 import hashlib
@@ -104,6 +105,55 @@ def mide():
     json.dump(out, open(os.path.join(RAIZ, "work", "musica", "canciones_disco.json"), "w"), indent=1)
 
 
+# Las que el cartucho no tiene (huellas distintas de todas las suyas, work/huellas_rom.py): (clase, modulo, numero,
+# fichero, es, en)
+NUEVAS = [
+    ("psg", 0, 2, "disco-intro-2", "Introduccion, imagen 2", "Intro, picture 2"),
+    ("psg", 0, 3, "disco-intro-3", "Introduccion, imagen 3", "Intro, picture 3"),
+    ("psg", 0, 4, "disco-intro-4", "Introduccion, imagen 4", "Intro, picture 4"),
+    ("psg", 5, 1, "disco-tanda-5", "Fases de la tanda 5", "Stages, set 5"),
+    ("fm", 0, 2, "disco-intro-2", "Introduccion, imagen 2", "Intro, picture 2"),
+    ("fm", 0, 3, "disco-intro-3", "Introduccion, imagen 3", "Intro, picture 3"),
+    ("fm", 0, 4, "disco-intro-4", "Introduccion, imagen 4", "Intro, picture 4"),
+    ("fm", 5, 1, "disco-tanda-5", "Fases de la tanda 5", "Stages, set 5"),
+    ("fm", 1, 2, "disco-vida-perdida", "Vida perdida", "Life lost"),
+    ("fm", 1, 3, "disco-fase-superada", "Fase superada", "Stage clear"),
+    ("fm", 8, 5, "disco-final", "El final (con la imagen SCREEN 12)", "The ending (with the SCREEN 12 picture)"),
+]
+
+
+def mp3(carpeta):
+    """PSG: sintetizado de nuestro motor; FM: el sonido de openMSX (work/musica/disco_fm_<k>_<n>/sonido.wav)."""
+    import wave
+    import numpy as np
+    import lameenc
+    import motor_musica as M
+    os.makedirs(carpeta, exist_ok=True)
+    d, gr = maquina()
+    for clase, k, n, f, es, en in NUEVAS:
+        pon_modulo(d, clase, k)
+        cuadros, vuelta, parado = toca(d, gr, n)
+        ruta = os.path.join(carpeta, "%s-%s.mp3" % (f, clase))
+        if clase == "psg":
+            total, fundido = M.desarrolla(cuadros, vuelta)
+            M.a_mp3(M.sintetiza(total), ruta, fundido)
+        else:
+            w = wave.open(os.path.join(RAIZ, "work", "musica", "disco_fm_%d_%d" % (k, n), "sonido.wav"))
+            hz, ca = w.getframerate(), w.getnchannels()
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, ca).mean(axis=1)
+            x = x[:int((len(cuadros) / 60.0 + (8.0 if vuelta is not None else 0.5)) * hz)].astype(float)
+            if vuelta is not None:
+                kk = min(int(8.0 * hz), len(x))
+                x[-kk:] *= np.linspace(1.0, 0.0, kk)
+            enc = lameenc.Encoder()
+            enc.set_bit_rate(64)
+            enc.set_in_sample_rate(hz)
+            enc.set_channels(1)
+            enc.set_quality(2)
+            open(ruta, "wb").write(enc.encode(np.clip(x, -32768, 32767).astype(np.int16).tobytes()) + enc.flush())
+        print(ruta, len(cuadros), "cuadros", flush=True)
+
+
 def coteja(carpeta):
     """Una grabacion de tools/lanza_musica_disco.ps1 (work/musica/disco_<clase>_<k>_<n>) contra nuestro motor."""
     import coteja_musica as CM
@@ -126,6 +176,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "mide":
         mide()
+    elif len(a) > 1 and a[0] == "mp3":
+        mp3(a[1])
     elif len(a) > 1 and a[0] == "coteja":
         for c in a[1:]:
             coteja(c)
