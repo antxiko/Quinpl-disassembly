@@ -30,7 +30,10 @@ RESTO = [
     (0x19C, 0x1A8, "la musica del titulo con MSX-MUSIC (el modulo musica_fm_0): la lee la turbo R GT en openMSX"
                    " (tools/lanza_disco.ps1, work/omsx_disco/lecturas.txt: 19C A400)"),
     (0x208, 0x210, "sin lectores en la cobertura (datos con estructura, ceros y 0xFF)"),
-    (0x4B0, 0x570, "restos de imagenes YJK (trozos de las de la introduccion y otras): sin lectores en la cobertura"),
+    (0x4B0, 0x4C0, "copia de 0x490-0x49F (un trozo de la imagen del final de la segunda vuelta): sin lectores"),
+    (0x4C0, 0x500, "64 sectores sin lectores que, pintados como YJK, no forman imagen"),
+    (0x500, 0x570, "una imagen de SCREEN 12 entera que el juego no usa: el gato de NYANCLE (Gekiso Nyancle, el otro juego"
+                   " de Bit2 de 1988); ni codigo que pida 0x500 ni lectura en la cobertura (tools/imagenes_disco.py)"),
     (0x570, 0x580, "ceros"),
     (0x580, 0x590, "dibujos de 1 bit (como de sprites): sin lectores en la cobertura"),
     (0x590, 0x5A0, "relleno (0x40 y 0xFF)"),

@@ -22,7 +22,11 @@ proc lectura {} {
     set de [reg DE]
     puts $::log [format "%X %X" $de [reg HL]]
     flush $::log
-    if {[lsearch -exact $::sectores [format %X $de]] >= 0} { vuelca [format s%X $de] }
+    if {[lsearch -exact $::sectores [format %X $de]] >= 0} {
+        # la primera vez s<sector>; las siguientes s<sector>_2, _3... (el mismo sector se lee varias veces)
+        set k [format s%X $de]
+        if {[info exists ::visto($k)]} { incr ::visto($k); vuelca "${k}_$::visto($k)" } else { set ::visto($k) 1; vuelca $k }
+    }
 }
 debug set_bp 0x8139 {} lectura
 after time $::env(QUINPL_FIN) { vuelca fin; puts $::log [format "PC %X" [reg PC]]; close $::log; exit }
