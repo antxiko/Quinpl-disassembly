@@ -243,7 +243,6 @@ C 0x9A95 la cara (0x7B), y la del jugador 2 (0x45)
 C 0x9AB1 "PLAYER", el otro letrero (b02:9CE0) y "SCORE" (b02:9CE7)
 C 0x9ADA el nombre de la tanda de fases (b02:9CEC, de 0xE012) o "BONUS STAGE" en contrarreloj
 C 0x9B02 la puntuacion y las vidas (BCD)
-C 0x9B35 b02:9CBD y los cinco objetos con cuantos lleva (b02:9BFE)
 C 0x9B95 los objetos de 0xE026-0xE029 que ya tiene (las llaves): b02:9BF7
 L 0x9BF1 pausa_fin El cursor (b02:9DD3)
 L 0x9BF7 icono_sin_cuenta El icono A (0xE634) sin numero
@@ -346,30 +345,248 @@ C 0x93FE fase 0x33: como la 0x31; fase 0x32: banco 1, la 0x0B
 L 0x941C contrarreloj_mapa Fase de bonificacion: banco 1 (A = 1 se queda por debajo de 8), la del numero que se eligio - 1
 L 0x9422 decena_banco Banco = 8 + decena (la quinta, 7 + 8), y de 8 en adelante + 8: 0x10, 0x11, 0x12, 0x13, 0x17 (el 1 se queda)
 L 0x93F8 mapa_de_fase Monta el mapa de la fase en 0xC000: el banco de su decena (0x10-0x13, 0x17; bonificacion y fase 0x32 el 1) y hasta cuatro tramos de 22 filas
+C 0x81D8 cada 8 cuadros (0xE643)
+C 0x81E2 un paso mas de +0x15
+C 0x81E8 paso par: el dibujo de b02:8420; impar: el de b02:8427
+C 0x8743 x 4 con el acarreo en D
+C 0x8748 la parte de fila: x 32
+C 0x874B 0xC800 - eso: la fila de arriba en el mapa
+C 0x8753 las lineas de scroll dentro de la casilla (0-7)
+C 0x877B fila x 32 en DE
+C 0x8783 HL + fila
+C 0x8C49 0: a la izquierda
+C 0x8C4C 1: a la derecha
+C 0x8C50 2: arriba
+C 0x8C54 3: abajo
+C 0x9049 la casilla de encima (32 menos)
+C 0x904D el dibujo + 4: los del borde de arriba
+C 0x91C8 el puntero al guion llamado
+C 0x91CE guarda donde sigue este
+C 0x9280 0: hueco, no se pinta
+C 0x9287 la casilla de la pantalla
+C 0x928E vuelve
+C 0x9291 letra siguiente del dibujo y casilla siguiente
+C 0x929C quedan columnas?
+C 0x929F mas del dibujo en esta fila?
+C 0x92BD donde sigue el dibujo
+C 0x92C1 filas de la repeticion
+C 0x92C8 acabadas: vuelve a empezar el dibujo
+C 0x92CB fila siguiente: 32 casillas mas en el mapa...
+C 0x92D7 ...y en la pantalla
+C 0x92FA el mapa empieza en 0xC000
+C 0x92FE A filas x 32
+C 0x9311 + la columna
+C 0x9313 la casilla de pantalla: la pagina (0xE62C) en H
+C 0x931B + filas x 32
+C 0x9372 letra y casilla siguientes
+C 0x9374 el ancho
+C 0x9379 fila siguiente (32 casillas)
+C 0x937D sin salirse de los 0x400 de la pantalla
+C 0x9381 con la pagina de 0xE62E
+C 0x9468 3 - tramos: las filas que sobran por arriba
+C 0x946E 22 filas cada tramo
+C 0x9486 casilla de techo
+C 0x9489 y su Y de letras a 0 (0x1000 mas alla)
+C 0x948D las 0xC0
+C 0x94BC el puntero al guion llamado
+C 0x94C2 guarda donde sigue este
+C 0x9550 0: hueco
+C 0x9554 la letra al mapa
+C 0x955A y su Y de letras 0x1000 mas alla
+C 0x9563 siguiente
+C 0x956E quedan columnas?
+C 0x9571 mas del dibujo en esta fila?
+C 0x958F donde sigue
+C 0x9593 filas de la repeticion
+C 0x959A acabadas: el dibujo otra vez
+C 0x959D fila siguiente en el mapa...
+C 0x95A9 ...y en el sitio
+C 0x963C HL = casilla de la pantalla
+C 0x963F IX = su Y de letras (0x1000 mas alla)
+C 0x9647 cuatro casillas
+C 0x964A fuera del mapa?
+C 0x976B + la columna (byte siguiente)
+C 0x9770 el sitio en el mapa (+6, +7)
+C 0x9776 objeto siguiente (16 bytes)
+C 0x9792 0xFF: no hay mas enemigos
+C 0x9797 tipo
+C 0x979B color
+C 0x97A0 Y
+C 0x97A5 X
+C 0x97AA su numero
+C 0x97B8 la pieza del jefe: tipo A
+C 0x97BF el 6 tiene otra pieza, la 7, 0x60 mas alla
+C 0x97F8 el slot siguiente
+C 0x97FA pasado el 0x8F, ninguno
+C 0x97FF el secundario: de 0 a 3, luego el primario siguiente
+C 0x9806 del 0x0F... al 0x80 (expandido)
+C 0x983A el slot siguiente
+C 0x983C pasado el 0x8F, ninguno
+C 0x9841 secundario de 0 a 3
+C 0x9848 expandido
+C 0x9890 deja 0x5FFE, 0x5FFF como estaban
+C 0x9895 el slot siguiente
+C 0x9896 pasado el 0x8F, no hay SRAM
+C 0x989B secundario de 0 a 3
+C 0x9C31 la casilla de la ventana + DE
+C 0x9C35 dando la vuelta a los 0x400
+C 0x9E22 los 32 sprites fuera (Y en la parte de abajo)
+C 0x9E2B la flecha: color 0, dibujo 0
+C 0x9F31 fila 1 de la ventana: 3 filas de casillas mas abajo
+C 0x9FAF en fase de jefe no hay ventana
+C 0x9FB4 sin palanca: nada
+C 0x9FB7 1 arriba; 2-4 derecha; 5 abajo; 6-8 izquierda
+C 0x9FD8 la fila de la flecha: el byte de color del primer sprite (+3)
+C 0x9FDB ya en la 0
+C 0x9FDE fila 0
+C 0x9FE2 24 puntos mas arriba
+C 0x8F00 paso 3: agrietar; 4: romper
+C 0x8F07 sin pisar, nada
+C 0x8F0C el 0x12 no
+C 0x8F1C la casilla clavada
+C 0x8F1E el tipo de pared (casilla - 0x50)
+C 0x8F21 + 2 si el bit 7 de su Y de letras (otro juego)
+C 0x8F2E las cuatro casillas del bloque, + 0x10: el dibujo agrietado
+C 0x8F32 la de la derecha + 1
+C 0x8F47 el puntero al dibujo agrietado de este tipo
+C 0x8F4E la casilla de la pantalla: 0x340 - (0xCB00 - sitio)
+C 0x8F5D sin salirse de los 0x400
+C 0x8F62 pagina 0
+C 0x8FB5 la casilla de arriba a la izquierda
+C 0x8FBE la de arriba
+C 0x8FC6 la de arriba a la derecha
+C 0x8FCE fila siguiente: 30 mas (la de la izquierda)
+C 0x8FD9 la del centro
+C 0x8FE1 la de la derecha
+C 0x8FE9 fila siguiente: abajo a la izquierda
+C 0x8FF4 abajo
+C 0x8FFC abajo a la derecha
+C 0x99E8 la Y de los 32 sprites
+C 0x99EF la orden de b02:9CC2 (guardar la parte de la pantalla de la ventana)
+C 0x99FA desde R#32
+C 0x9A05 4 filas y 8 casillas por debajo de la de arriba
+C 0x9A19 la Y de la flecha: (casilla / 32) * 8
+C 0x9A26 - 8 y el scroll
+C 0x9B0D las 8 cifras de la puntuacion
+C 0x9B15 la casilla de las vidas
+C 0x9B1F decenas de las vidas
+C 0x9B29 unidades
+C 0x9B2F la casilla de b02:9CBD
+C 0x9B3D los objetos 0-4 con su cifra
+C 0x9BFE icono A en IY
+C 0x9C06 letras de 0xC0
+C 0x9C0B la "x" dos filas mas abajo y dos casillas a la derecha
+C 0x9C17 0x0C: la "x"
+C 0x9C1D la cifra (nibble bajo)
+C 0x9C20 una casilla mas
+C 0x9E25 siguiente sprite
+C 0x9E2C colores de los primeros sprites a 0 (y +3/+7: fila y columna de la flecha)
+C 0x9E41 la flecha: casilla de la pantalla de arriba + 0x260
+C 0x9E48 su Y
+C 0x9E54 X 0x30
+C 0x9B11 siguiente cifra y casilla
+C 0x9B1E las vidas en BCD
+C 0x9B3B guarda IY
+C 0x9B46 IY = la casilla del icono
+C 0x9B49 objeto 0
+C 0x9B51 la casilla del objeto 1
+C 0x9B5A objeto 1 y su cuenta (0xE021)
+C 0x8FB6 guarda la casilla
+C 0x8FB8 y el juego
+C 0x8FD1 + 30: la fila de abajo, a la izquierda
+C 0x973E 0xFF: no hay mas objetos
+C 0x9745 tipo
+C 0x974A color
+C 0x974F fila
+C 0x9753 columna (5 bits) * 8 = X
+C 0x9760 las filas hacia arriba desde la de abajo del todo
+C 0x9763 fila
+C 0x9E2F columna 0 de la flecha
+C 0x9E4F una linea mas arriba
+C 0x9E50 Y de la flecha
+C 0x9E5B en 2P la del jugador 2 al lado (X 0x38)
+C 0x9B62 la casilla del objeto 2
+C 0x9B6B objeto 2
+C 0x9B6D su cuenta
+C 0x9B73 la casilla del objeto 3
+C 0x9B7C objeto 3
+C 0x9B7E su cuenta
+C 0x9B84 la casilla del objeto 4
+C 0x9B8D objeto 4
+C 0x9B8F su cuenta
+C 0x9B9B su casilla
+C 0x9BA4 el icono 0x0C, sin cuenta
+C 0x9BB2 su casilla
+C 0x9BBB el icono 6
+C 0x9BC9 su casilla
+C 0x9A3A 19 filas
+C 0x9A3C de 18 casillas
+C 0x9A5E arriba: 17 casillas
+C 0x9A68 derecha: 18
+C 0x9A79 abajo: 17, hacia la izquierda
+C 0x9A83 izquierda: 18, hacia arriba
+C 0x9A85 una fila menos
+C 0x9A9B la cara del jugador 1
+C 0x9AA7 y la del 2
+C 0x9AB7 "PLAYER"
+C 0x9AC8 el otro letrero
+C 0x9AD4 "SCORE"
+C 0x9AE0 "BONUS STAGE"
+C 0x9AE8 el nombre de la tanda
+C 0x9AFF escrito
+C 0x9B08 la puntuacion
+C 0x9B35 el letrero de b02:9CBD
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x8014 0xE61C fase superada
 C 0x8018 0xE239 fundido de la paleta (1 apaga, 2/3 enciende)
+C 0x801b b15 cosas_a_cero: Las 16 cosas de 0xE7A0 a cero y sus sprites fuera
+C 0x8021 +0x07 direccion (0 der, 0xFF izq)
 C 0x8024 tabla_palabra: DE = palabra A de la tabla HL
 C 0x8030 mueve_por_tabla: Mueve la pieza IY segun su modo
+C 0x8078 +0x0A Y
+C 0x807c +0x0A Y
+C 0x8082 +0x0B X
+C 0x8086 +0x0B X
+C 0x808c +0x0A Y
+C 0x8094 +0x0B X
+C 0x80aa +0x06 cuadros
 C 0x80ad tabla_byte: A =
 C 0x80b5 y_mas_d: Y + D
 C 0x80bd x_mas_e: X + E
+C 0x80c0 +0x06 cuadros
+C 0x80c3 +0x06 cuadros
+C 0x80c9 +0x06 cuadros
+C 0x80de +0x06 cuadros
 C 0x80e1 tabla_byte: A =
 C 0x80e9 y_mas_d: Y + D
+C 0x8103 +0x06 cuadros
 C 0x8106 tabla_byte: A =
 C 0x810e x_mas_d: X + D
 C 0x8116 y_mas_e: Y + E
+C 0x812b +0x06 cuadros
 C 0x812e tabla_byte: A =
 C 0x8136 x_mas_d: X + D
 C 0x813c curva_siguiente: Paso siguiente, de 0 a 39
 C 0x8151 curva_paso_jefe: Un paso de la curva
 C 0x8164 curva_paso_2: Nibble bajo en Y, alto en X
+C 0x8190 +0x06 cuadros
 C 0x8193 tabla_byte: A =
 C 0x8196 Cy = 0
 C 0x8198 paso_corto: El paso +6 de la curva corta de b02
+C 0x819d +0x0A Y
+C 0x81a0 +0x0B X
+C 0x81a3 +0x06 cuadros
+C 0x81a6 +0x06 cuadros
+C 0x81ad +0x06 cuadros
 C 0x81b1 paso_corto: El paso +6 de la curva corta de b02
+C 0x81b6 +0x0A Y
+C 0x81b9 +0x0B X
 C 0x81be paso_corto: El paso +6 de la curva corta de b02
+C 0x81c3 +0x0A Y
+C 0x81c6 +0x0B X
 C 0x81cb paso_corto: El paso +6 de la curva corta de b02
+C 0x81d0 +0x0A Y
+C 0x81d3 +0x0B X
 C 0x81f5 dibujo_letras: Un dibujo de letras en la casilla HL
 C 0x844f 0xE235 turno en la fase especial
 C 0x8452 +0x1F es el jugador 2
@@ -621,62 +838,218 @@ C 0x8a2e +0x1D pisa al otro (1) o lo lleva (2)
 C 0x8a36 +0x09 en el aire
 C 0x8a3c +0x1D pisa al otro (1) o lo lleva (2)
 C 0x8a43 0xE740 objetos del tablero
+C 0x8a4c +0x04 tipo (0x10 + objeto)
+C 0x8a53 +0x0E se puede pisar
 C 0x8a58 fichas de 16 bytes
 C 0x8a5b la siguiente
+C 0x8a5f +0x1C agarrado
+C 0x8a62 +0x09 en el aire
 C 0x8a69 explosion: Tipos 0x15
 C 0x8a6e explosion: Tipos 0x15
 C 0x8a73 tiro_rebota: Tipo 0x17
+C 0x8a7c +0x0F paso de la curva
+C 0x8a80 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8a83 +0x04 tipo (0x10 + objeto)
 C 0x8a8b HL + A
 C 0x8a8e acarreo
 C 0x8a93 HL = la ficha
 C 0x8a94 0xE700 objetos-sprite (32 x 16 bytes)
 C 0x8aa1 rellena_vram: DE bytes de la VRAM HL con A
+C 0x8aa4 +0x04 tipo (0x10 + objeto)
+C 0x8abb +0x02 dibujo
 C 0x8ac0 tiro_clavado_paso: Clavado
 C 0x8ac3 0xE235 turno en la fase especial
+C 0x8ac9 +0x1F es el jugador 2
+C 0x8ae1 +0x0A Y
 C 0x8ae7 tiro_choca: Fuera de la pantalla, se acaba
+C 0x8aea +0x0A Y
+C 0x8aed +0x0A Y
 C 0x8af3 tiro_choca: Fuera de la pantalla, se acaba
+C 0x8af6 +0x04 tipo (0x10 + objeto)
+C 0x8afd +0x0F paso de la curva
 C 0x8b07 HL + A
 C 0x8b0a acarreo
+C 0x8b0d +0x0A Y
+C 0x8b10 +0x0A Y
+C 0x8b13 +0x0F paso de la curva
+C 0x8b16 +0x0B X
+C 0x8b19 +0x0B X
 C 0x8b29 pared_delante: La casilla B, C del tiro
 C 0x8b2c tiro_fuera: El tiro se acaba
+C 0x8b34 +0x0F paso de la curva
+C 0x8b3c +0x0F paso de la curva
+C 0x8b44 +0x04 tipo (0x10 + objeto)
+C 0x8b4b +0x0F paso de la curva
 C 0x8b56 HL + A
 C 0x8b59 acarreo
+C 0x8b5c +0x0A Y
+C 0x8b5f +0x0A Y
+C 0x8b62 +0x0F paso de la curva
+C 0x8b65 +0x0B X
+C 0x8b68 +0x0B X
 C 0x8b78 pared_delante: La casilla B, C del tiro
 C 0x8b7b tiro_fuera: El tiro se acaba
+C 0x8b81 +0x0A Y
 C 0x8b86 tiro_fuera: El tiro se acaba
 C 0x8b8b tiro_fuera: El tiro se acaba
+C 0x8b8e +0x00 Y del sprite
+C 0x8b91 +0x0B X
 C 0x8b96 tiro_fuera: El tiro se acaba
+C 0x8b99 +0x01 X del sprite
 C 0x8ba2 casilla_en: Casilla del mapa en
 C 0x8ba9 tiro_contra_tiro: Con el traje 2, un tiro que alcanza a otro clavado en la misma direcci
+C 0x8bb2 +0x04 tipo (0x10 + objeto)
+C 0x8bb6 +0x06 cuadros
+C 0x8bc1 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8bc8 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8bcb +0x03 casilla clavada (alta)
+C 0x8bd1 +0x0C casilla clavada (baja)
+C 0x8bd4 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8bd7 +0x02 dibujo
+C 0x8bdc +0x02 dibujo
+C 0x8bdf +0x08 vida
+C 0x8be3 +0x09 vida (copia)
+C 0x8be7 +0x06 cuadros
+C 0x8beb +0x04 tipo (0x10 + objeto)
+C 0x8bf7 +0x06 cuadros
+C 0x8bfe +0x06 cuadros
 C 0x8c05 0xE025 traje de los jugadores (0-2)
 C 0x8c0e 0xE740 objetos del tablero
+C 0x8c1a +0x05 paso de la animacion
+C 0x8c21 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
+C 0x8c24 +0x07 paso del salto
 C 0x8c2a cerca_segun_direccion: Cy = 0 si el tiro IY esta pegado al IX en su direccion
+C 0x8c2f +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 C 0x8c35 HL = la ficha
+C 0x8c36 +0x0C casilla clavada (baja)
 C 0x8c3d fichas de 16 bytes
 C 0x8c40 la siguiente
+C 0x8c58 +0x0B X
+C 0x8c5b +0x0B X
+C 0x8c63 +0x0A Y
+C 0x8c66 +0x0A Y de los pies
+C 0x8c74 +0x0B X
+C 0x8c77 +0x0B X
+C 0x8c81 +0x0A Y
+C 0x8c84 +0x0A Y de los pies
+C 0x8c8c +0x0B X
+C 0x8c8f +0x0B X
+C 0x8c9d +0x0A Y
+C 0x8ca0 +0x0A Y de los pies
 C 0x8caa Cy = 1
 C 0x8cac Cy = 0
 C 0x8cb4 casilla_en: Casilla del mapa en
 C 0x8cb9 pared? (las casillas de 0x50 en adelante)
 C 0x8cbc Cy = 0
+C 0x8ce2 +0x0A Y
+C 0x8ce5 +0x0A Y de los pies
+C 0x8cf4 +0x0B X
+C 0x8cf7 +0x0B X
+C 0x8d05 +0x0B X
+C 0x8d08 +0x0B X
+C 0x8d14 +0x0E se puede pisar
+C 0x8d1a +0x0E se puede pisar
+C 0x8d29 +0x0C casilla clavada (baja)
+C 0x8d2c +0x03 casilla clavada (alta)
 C 0x8d30 pared? (las casillas de 0x50 en adelante)
+C 0x8d38 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 C 0x8d41 0xE235 turno en la fase especial
-C 0x8d73 sprite fuera (Y 0xEC)
+C 0x8d47 +0x1F es el jugador 2
+C 0x8d4e +0x0A Y
+C 0x8d51 +0x00 Y del sprite
+C 0x8d54 +0x0B X
+C 0x8d57 +0x01 X del sprite
+C 0x8d5a +0x0A Y
+C 0x8d65 +0x06 cuadros
+C 0x8d6c +0x08 vida
+C 0x8d73 +0x00 Y del sprite
+C 0x8d7d +0x09 vida (copia)
+C 0x8d80 +0x08 vida
+C 0x8d83 +0x06 cuadros
+C 0x8d90 +0x06 cuadros
+C 0x8d94 +0x04 tipo (0x10 + objeto)
 C 0x8d9b b03 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
 C 0x8da1 0xE700 objetos-sprite (32 x 16 bytes)
+C 0x8da4 +0x0C casilla clavada (baja)
+C 0x8db2 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 C 0x8db5 cerca_segun_direccion: Cy = 0 si el tiro IY esta pegado al IX en su direccion
+C 0x8dba +0x08 salto/caida (0 nada, 1 sube, 2 baja)
+C 0x8dbf +0x08 vida
+C 0x8dc2 +0x06 salto (0 no, 1 sube, 2 baja)
+C 0x8dc5 +0x06 cuadros
+C 0x8dc8 +0x09 en el aire
+C 0x8dcb +0x09 vida (copia)
+C 0x8dce +0x0D lo pisan
+C 0x8dd4 +0x0D mira a la izquierda
+C 0x8dd8 +0x0D lo pisan
 C 0x8dde tiro_dibuja: Sprite en su sitio
+C 0x8de5 +0x06 cuadros
+C 0x8deb +0x06 cuadros
+C 0x8dee +0x04 tipo (0x10 + objeto)
+C 0x8df5 +0x08 vida
+C 0x8dfb +0x08 vida
+C 0x8dff +0x02 dibujo
+C 0x8e03 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
+C 0x8e11 +0x0A Y
+C 0x8e16 +0x0A Y
+C 0x8e19 +0x00 Y del sprite
+C 0x8e1e +0x0B X
+C 0x8e23 +0x0B X
+C 0x8e26 +0x01 X del sprite
+C 0x8e2b +0x0B X
+C 0x8e30 +0x0B X
+C 0x8e33 +0x01 X del sprite
+C 0x8e38 +0x0A Y
+C 0x8e3d +0x0A Y
+C 0x8e40 +0x00 Y del sprite
+C 0x8e4c +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 C 0x8e55 pide_sonido: Efecto A
+C 0x8e58 +0x0C casilla clavada (baja)
+C 0x8e5b +0x03 casilla clavada (alta)
 C 0x8e5e rompe_casilla: Quita la casilla HL y rehace los bordes de las de alrededor con el jue
+C 0x8e64 +0x08 vida
 C 0x8e67 tiro_fuera: El tiro se acaba
+C 0x8e6a +0x08 vida
+C 0x8e71 +0x02 dibujo
+C 0x8e74 +0x0A Y
+C 0x8e77 +0x00 Y del sprite
+C 0x8e7a +0x0B X
+C 0x8e7d +0x01 X del sprite
+C 0x8e8d +0x0A Y de los pies
+C 0x8e93 +0x0A Y
+C 0x8ea0 +0x04 tipo (0x10 + objeto)
 C 0x8eaa 0xE61B vida perdida o tiempo acabado
+C 0x8eb0 +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
+C 0x8eb6 +0x0A Y
+C 0x8eb9 +0x0B X
+C 0x8ec2 +0x0A Y
+C 0x8ec5 +0x0B X
+C 0x8ece +0x0A Y
+C 0x8ed3 +0x0A Y
+C 0x8ed6 +0x0A Y
 C 0x8edb tiro_fuera: El tiro se acaba
 C 0x8ee0 tiro_fuera: El tiro se acaba
+C 0x8ee3 +0x06 cuadros
+C 0x8ee6 +0x06 cuadros
 C 0x8eeb tiro_fuera: El tiro se acaba
+C 0x8eee +0x0B X
+C 0x8ef1 +0x01 X del sprite
+C 0x8ef4 +0x0A Y
+C 0x8ef7 +0x00 Y del sprite
+C 0x8efd +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8f04 +0x0D lo pisan
+C 0x8f0f +0x0D lo pisan
+C 0x8f13 +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+C 0x8f19 +0x03 casilla clavada (alta)
 C 0x8f50 el mapa: la fila de abajo del todo
 C 0x8f66 dibujo_letras: Un dibujo de letras en la casilla HL
 C 0x8f6b pide_sonido: Efecto A
 C 0x8f6e Cy = 0
+C 0x8f73 +0x0D lo pisan
+C 0x8f78 +0x04 tipo (0x10 + objeto)
+C 0x8f7e +0x0D lo pisan
+C 0x8f82 +0x0C casilla clavada (baja)
+C 0x8f85 +0x03 casilla clavada (alta)
 C 0x8f89 orden_letras: Copia en 0xE650 la orden de b0
 C 0x8f8c 0xE019 fase de bonificacion (contrarreloj)
 C 0x8f97 0xE010 fase (0-0x33)
@@ -735,35 +1108,63 @@ C 0x9134 Cy = 1
 C 0x91c3 pieza: Una pieza
 C 0x91d6 pieza: Una pieza
 C 0x91e4 sitio_en_mapa: HL = 0xC000 + fila A * 32 + columna
-C 0x91f0 0xE623 bonificacion: decenas
+C 0x91e7 0xE631 pieza: sitio de la fila
+C 0x91f0 0xE623 donde sigue el guion
 C 0x91fc orden_letras_98: La misma con la Y de origen 0x98
 C 0x9201 orden_letras: Copia en 0xE650 la orden de b0
 C 0x9209 0xE032 Y de las letras en la pagina 3
-C 0x920e 0xE621 ya ha salido una cifra
-C 0x9211 0xE625 cifra que gira
-C 0x9219 0xE622 bonificacion: centenas
+C 0x920e 0xE621 pieza: filas que quedan
+C 0x9211 0xE625 alto del dibujo
+C 0x9214 0xE635 filas del dibujo que quedan
+C 0x9219 0xE622 pieza: columnas
+C 0x921c 0xE626 ancho del dibujo
+C 0x921f 0xE627 principio del dibujo
+C 0x9223 0xE633 fila del dibujo
 C 0x9227 pieza_filas: Fila a fila
 C 0x922a sitio_en_mapa: HL = 0xC000 + fila A * 32 + columna
-C 0x9232 0xE621 ya ha salido una cifra
-C 0x9237 0xE622 bonificacion: centenas
-C 0x923f 0xE623 bonificacion: decenas
+C 0x922d 0xE631 pieza: sitio de la fila
+C 0x9232 0xE621 pieza: filas que quedan
+C 0x9237 0xE622 pieza: columnas
+C 0x923f 0xE623 donde sigue el guion
 C 0x924c orden_letras_98: La misma con la Y de origen 0x98
 C 0x9251 orden_letras: Copia en 0xE650 la orden de b0
 C 0x9259 0xE032 Y de las letras en la pagina 3
-C 0x925e 0xE625 cifra que gira
-C 0x9274 0xE622 bonificacion: centenas
+C 0x925e 0xE625 alto del dibujo
+C 0x9261 0xE635 filas del dibujo que quedan
+C 0x9266 0xE626 ancho del dibujo
+C 0x9269 0xE627 principio del dibujo
+C 0x926d 0xE633 fila del dibujo
+C 0x9271 0xE631 pieza: sitio de la fila
+C 0x9274 0xE622 pieza: columnas
+C 0x9278 0xE633 fila del dibujo
+C 0x927c 0xE626 ancho del dibujo
 C 0x928b letra: La letra A en la casilla HL
-C 0x92a8 0xE621 ya ha salido una cifra
-C 0x92ac 0xE621 ya ha salido una cifra
-C 0x92b2 0xE623 bonificacion: decenas
+C 0x9294 0xE637 casilla
+C 0x9298 0xE637 casilla
+C 0x92a2 0xE627 principio del dibujo
+C 0x92a8 0xE621 pieza: filas que quedan
+C 0x92ac 0xE621 pieza: filas que quedan
+C 0x92b2 0xE623 donde sigue el guion
+C 0x92c5 0xE635 filas del dibujo que quedan
+C 0x92d4 0xE631 pieza: sitio de la fila
+C 0x92e0 0xE639 casilla de la fila
+C 0x92e3 0xE637 casilla
 C 0x92e6 pieza_filas: Fila a fila
-C 0x92e9 0xE625 cifra que gira
+C 0x92e9 0xE625 alto del dibujo
+C 0x92ec 0xE635 filas del dibujo que quedan
+C 0x92ef 0xE627 principio del dibujo
+C 0x92f3 0xE633 fila del dibujo
 C 0x930d HL + A
 C 0x9310 acarreo
+C 0x9316 0xE62C pagina de la pantalla
+C 0x9330 0xE639 casilla de la fila
+C 0x9333 0xE637 casilla
+C 0x9338 0xE62C pagina de la pantalla
+C 0x9343 0xE62E bits de la pagina
 C 0x9349 0xE032 Y de las letras en la pagina 3
 C 0x9352 orden_letras_98: La misma con la Y de origen 0x98
 C 0x9357 orden_letras: Copia en 0xE650 la orden de b0
-C 0x935f 0xE621 ya ha salido una cifra
+C 0x935f 0xE621 ancho del dibujo
 C 0x936d letra: La letra A en la casilla HL
 C 0x938a 0xE012 tanda de musica de la fase
 C 0x938d HL + A
@@ -799,28 +1200,53 @@ C 0x94b0 objetos_de_fase: Tras el guion del tramo
 C 0x94b7 tramo_pieza: Una pieza del tramo
 C 0x94ca tramo_pieza: Una pieza del tramo
 C 0x94d8 sitio_en_tramo: HL = 0xE049 + fila * 32 + columna
-C 0x94e4 0xE623 bonificacion: decenas
+C 0x94db 0xE631 pieza: sitio de la fila
+C 0x94e4 0xE623 donde sigue el guion
 C 0x94ea 0xE032 Y de las letras en la pagina 3
-C 0x94f0 0xE621 ya ha salido una cifra
-C 0x94f3 0xE625 cifra que gira
-C 0x94fb 0xE622 bonificacion: centenas
+C 0x94f0 0xE621 pieza: filas que quedan
+C 0x94f3 0xE625 alto del dibujo
+C 0x94f6 0xE635 filas del dibujo que quedan
+C 0x94fb 0xE622 pieza: columnas
+C 0x94fe 0xE626 ancho del dibujo
+C 0x9501 0xE627 principio del dibujo
+C 0x9505 0xE633 fila del dibujo
 C 0x9509 tramo_filas: Fila a fila
 C 0x950c sitio_en_tramo: HL = 0xE049 + fila * 32 + columna
-C 0x9514 0xE621 ya ha salido una cifra
-C 0x9519 0xE622 bonificacion: centenas
-C 0x9521 0xE623 bonificacion: decenas
+C 0x950f 0xE631 pieza: sitio de la fila
+C 0x9514 0xE621 pieza: filas que quedan
+C 0x9519 0xE622 pieza: columnas
+C 0x9521 0xE623 donde sigue el guion
 C 0x9529 0xE032 Y de las letras en la pagina 3
-C 0x952e 0xE625 cifra que gira
-C 0x9544 0xE622 bonificacion: centenas
+C 0x952e 0xE625 alto del dibujo
+C 0x9531 0xE635 filas del dibujo que quedan
+C 0x9536 0xE626 ancho del dibujo
+C 0x9539 0xE627 principio del dibujo
+C 0x953d 0xE633 fila del dibujo
+C 0x9541 0xE631 pieza: sitio de la fila
+C 0x9544 0xE622 pieza: columnas
+C 0x9548 0xE633 fila del dibujo
+C 0x954c 0xE626 ancho del dibujo
 C 0x955e 0xE032 Y de las letras en la pagina 3
-C 0x957a 0xE621 ya ha salido una cifra
-C 0x957e 0xE621 ya ha salido una cifra
-C 0x9584 0xE623 bonificacion: decenas
+C 0x9566 0xE637 casilla
+C 0x956a 0xE637 casilla
+C 0x9574 0xE627 principio del dibujo
+C 0x957a 0xE621 pieza: filas que quedan
+C 0x957e 0xE621 pieza: filas que quedan
+C 0x9584 0xE623 donde sigue el guion
+C 0x9597 0xE635 filas del dibujo que quedan
+C 0x95a6 0xE631 pieza: sitio de la fila
+C 0x95b2 0xE639 casilla de la fila
+C 0x95b5 0xE637 casilla
 C 0x95b8 tramo_filas: Fila a fila
-C 0x95bb 0xE625 cifra que gira
+C 0x95bb 0xE625 alto del dibujo
+C 0x95be 0xE635 filas del dibujo que quedan
+C 0x95c1 0xE627 principio del dibujo
+C 0x95c5 0xE633 fila del dibujo
 C 0x95cc 0xE049 sitio del tramo en el mapa
 C 0x95df HL + A
 C 0x95e2 acarreo
+C 0x95e4 0xE639 casilla de la fila
+C 0x95e7 0xE637 casilla
 C 0x95eb 0xE033 tira de la fila que entra (0-8)
 C 0x95f2 0xE033 tira de la fila que entra (0-8)
 C 0x95f5 orden_letras: Copia en 0xE650 la orden de b0
@@ -929,12 +1355,18 @@ C 0x99e0 0xE680 atributos de los sprites
 C 0x99ec manda_sprites: Los atributos de 0xE680 a la VRAM 0xFA00
 C 0x99f2 0xE650 orden del VDP (R#32-R#46)
 C 0x99fc orden_vdp: Manda al VDP la orden de 0xE650 desde el registro B
+C 0x9a0d 0xE630 casilla de la ventana
 C 0x9a10 orden_letras_98: La misma con la Y de origen 0x98
 C 0x9a16 en_ventana: HL = la casilla DE dentro de la ventana de pausa
 C 0x9a20 0xE078 R#23: scroll vertical
 C 0x9a31 0xE032 Y de las letras en la pagina 3
+C 0x9a34 0xE630 casilla de la ventana
+C 0x9a37 0xE632 fila de la ventana
 C 0x9a40 letra: La letra A en la casilla HL
+C 0x9a46 0xE632 fila de la ventana
+C 0x9a51 0xE632 fila de la ventana
 C 0x9a58 0xE032 Y de las letras en la pagina 3
+C 0x9a5b 0xE630 casilla de la ventana
 C 0x9a62 letra: La letra A en la casilla HL
 C 0x9a6f letra: La letra A en la casilla HL
 C 0x9a7d letra: La letra A en la casilla HL
@@ -946,15 +1378,15 @@ C 0x9aa9 letra: La letra A en la casilla HL
 C 0x9aae 0xE032 Y de las letras en la pagina 3
 C 0x9ab4 en_ventana: HL = la casilla DE dentro de la ventana de pausa
 C 0x9aba texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
+C 0x9abd 0xE630 casilla de la ventana
 C 0x9acb texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 C 0x9ad1 en_ventana: HL = la casilla DE dentro de la ventana de pausa
 C 0x9ad7 texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 C 0x9ae5 0xE012 tanda de musica de la fase
 C 0x9aeb x2: palabras
 C 0x9aec HL + A
-C 0x9aff texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
+C 0x9af4 0xE630 casilla de la ventana
 C 0x9b05 en_ventana: HL = la casilla DE dentro de la ventana de pausa
-C 0x9b08 0xE200 puntuacion en cifras (8)
 C 0x9b0e letra: La letra A en la casilla HL
 C 0x9b18 en_ventana: HL = la casilla DE dentro de la ventana de pausa
 C 0x9b1b 0xE011 vidas de reserva (BCD)
@@ -965,6 +1397,7 @@ C 0x9b2c letra: La letra A en la casilla HL
 C 0x9b32 en_ventana: HL = la casilla DE dentro de la ventana de pausa
 C 0x9b38 texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 C 0x9b40 en_ventana: HL = la casilla DE dentro de la ventana de pausa
+C 0x9b43 0xE632 fila de la ventana
 C 0x9b4b 0xE020 objetos que lleva el jugador (5)
 C 0x9b4e icono_con_cuenta: El icono A, la "x"
 C 0x9b54 en_ventana: HL = la casilla DE dentro de la ventana de pausa
@@ -987,7 +1420,9 @@ C 0x9bda 0xE029 marca 3 cogida
 C 0x9be3 en_ventana: HL = la casilla DE dentro de la ventana de pausa
 C 0x9bee icono_sin_cuenta: El icono A
 C 0x9bf1 cursor_pausa: Los dibujos de la flecha a la VRAM
+C 0x9bf7 0xE634 icono
 C 0x9bfb icono: Pinta el icono 0xE634
+C 0x9bff 0xE634 icono
 C 0x9c03 icono: Pinta el icono 0xE634
 C 0x9c08 0xE032 Y de las letras en la pagina 3
 C 0x9c12 HL = la ficha
@@ -999,9 +1434,9 @@ C 0x9c3f 0xE680 atributos de los sprites
 C 0x9c45 manda_sprites: Los atributos de 0xE680 a la VRAM 0xFA00
 C 0x9c50 rellena_vram: DE bytes de la VRAM HL con A
 C 0x9c5b rellena_vram: DE bytes de la VRAM HL con A
-C 0x9c61 0xE620 casilla del reloj
+C 0x9c61 0xE620 dibujos guardados
 C 0x9c67 copia_de_vram: BC bytes de la VRAM HL a DE
-C 0x9c6a 0xE620 casilla del reloj
+C 0x9c6a 0xE620 dibujos guardados
 C 0x9c73 copia_a_vram: BC bytes de HL a la VRAM DE
 C 0x9c76 0xE700 objetos-sprite (32 x 16 bytes)
 C 0x9c7f copia_de_vram: BC bytes de la VRAM HL a DE
@@ -1012,9 +1447,9 @@ C 0x9d47 x2: palabras
 C 0x9d48 HL + A
 C 0x9d56 HL = la ficha
 C 0x9d57 dibujo_letras: Un dibujo de letras en la casilla HL
-C 0x9dd6 0xE620 casilla del reloj
+C 0x9dd6 0xE620 dibujos guardados
 C 0x9ddc copia_de_vram: BC bytes de la VRAM HL a DE
-C 0x9de2 0xE620 casilla del reloj
+C 0x9de2 0xE620 dibujos guardados
 C 0x9de8 copia_a_vram: BC bytes de HL a la VRAM DE
 C 0x9df4 copia_a_vram: BC bytes de HL a la VRAM DE
 C 0x9dff rellena_vram: DE bytes de la VRAM HL con A

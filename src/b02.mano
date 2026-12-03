@@ -243,7 +243,6 @@ C 0x9A95 la cara (0x7B), y la del jugador 2 (0x45)
 C 0x9AB1 "PLAYER", el otro letrero (b02:9CE0) y "SCORE" (b02:9CE7)
 C 0x9ADA el nombre de la tanda de fases (b02:9CEC, de 0xE012) o "BONUS STAGE" en contrarreloj
 C 0x9B02 la puntuacion y las vidas (BCD)
-C 0x9B35 b02:9CBD y los cinco objetos con cuantos lleva (b02:9BFE)
 C 0x9B95 los objetos de 0xE026-0xE029 que ya tiene (las llaves): b02:9BF7
 L 0x9BF1 pausa_fin El cursor (b02:9DD3)
 L 0x9BF7 icono_sin_cuenta El icono A (0xE634) sin numero
@@ -346,3 +345,194 @@ C 0x93FE fase 0x33: como la 0x31; fase 0x32: banco 1, la 0x0B
 L 0x941C contrarreloj_mapa Fase de bonificacion: banco 1 (A = 1 se queda por debajo de 8), la del numero que se eligio - 1
 L 0x9422 decena_banco Banco = 8 + decena (la quinta, 7 + 8), y de 8 en adelante + 8: 0x10, 0x11, 0x12, 0x13, 0x17 (el 1 se queda)
 L 0x93F8 mapa_de_fase Monta el mapa de la fase en 0xC000: el banco de su decena (0x10-0x13, 0x17; bonificacion y fase 0x32 el 1) y hasta cuatro tramos de 22 filas
+C 0x81D8 cada 8 cuadros (0xE643)
+C 0x81E2 un paso mas de +0x15
+C 0x81E8 paso par: el dibujo de b02:8420; impar: el de b02:8427
+C 0x8743 x 4 con el acarreo en D
+C 0x8748 la parte de fila: x 32
+C 0x874B 0xC800 - eso: la fila de arriba en el mapa
+C 0x8753 las lineas de scroll dentro de la casilla (0-7)
+C 0x877B fila x 32 en DE
+C 0x8783 HL + fila
+C 0x8C49 0: a la izquierda
+C 0x8C4C 1: a la derecha
+C 0x8C50 2: arriba
+C 0x8C54 3: abajo
+C 0x9049 la casilla de encima (32 menos)
+C 0x904D el dibujo + 4: los del borde de arriba
+C 0x91C8 el puntero al guion llamado
+C 0x91CE guarda donde sigue este
+C 0x9280 0: hueco, no se pinta
+C 0x9287 la casilla de la pantalla
+C 0x928E vuelve
+C 0x9291 letra siguiente del dibujo y casilla siguiente
+C 0x929C quedan columnas?
+C 0x929F mas del dibujo en esta fila?
+C 0x92BD donde sigue el dibujo
+C 0x92C1 filas de la repeticion
+C 0x92C8 acabadas: vuelve a empezar el dibujo
+C 0x92CB fila siguiente: 32 casillas mas en el mapa...
+C 0x92D7 ...y en la pantalla
+C 0x92FA el mapa empieza en 0xC000
+C 0x92FE A filas x 32
+C 0x9311 + la columna
+C 0x9313 la casilla de pantalla: la pagina (0xE62C) en H
+C 0x931B + filas x 32
+C 0x9372 letra y casilla siguientes
+C 0x9374 el ancho
+C 0x9379 fila siguiente (32 casillas)
+C 0x937D sin salirse de los 0x400 de la pantalla
+C 0x9381 con la pagina de 0xE62E
+C 0x9468 3 - tramos: las filas que sobran por arriba
+C 0x946E 22 filas cada tramo
+C 0x9486 casilla de techo
+C 0x9489 y su Y de letras a 0 (0x1000 mas alla)
+C 0x948D las 0xC0
+C 0x94BC el puntero al guion llamado
+C 0x94C2 guarda donde sigue este
+C 0x9550 0: hueco
+C 0x9554 la letra al mapa
+C 0x955A y su Y de letras 0x1000 mas alla
+C 0x9563 siguiente
+C 0x956E quedan columnas?
+C 0x9571 mas del dibujo en esta fila?
+C 0x958F donde sigue
+C 0x9593 filas de la repeticion
+C 0x959A acabadas: el dibujo otra vez
+C 0x959D fila siguiente en el mapa...
+C 0x95A9 ...y en el sitio
+C 0x963C HL = casilla de la pantalla
+C 0x963F IX = su Y de letras (0x1000 mas alla)
+C 0x9647 cuatro casillas
+C 0x964A fuera del mapa?
+C 0x976B + la columna (byte siguiente)
+C 0x9770 el sitio en el mapa (+6, +7)
+C 0x9776 objeto siguiente (16 bytes)
+C 0x9792 0xFF: no hay mas enemigos
+C 0x9797 tipo
+C 0x979B color
+C 0x97A0 Y
+C 0x97A5 X
+C 0x97AA su numero
+C 0x97B8 la pieza del jefe: tipo A
+C 0x97BF el 6 tiene otra pieza, la 7, 0x60 mas alla
+C 0x97F8 el slot siguiente
+C 0x97FA pasado el 0x8F, ninguno
+C 0x97FF el secundario: de 0 a 3, luego el primario siguiente
+C 0x9806 del 0x0F... al 0x80 (expandido)
+C 0x983A el slot siguiente
+C 0x983C pasado el 0x8F, ninguno
+C 0x9841 secundario de 0 a 3
+C 0x9848 expandido
+C 0x9890 deja 0x5FFE, 0x5FFF como estaban
+C 0x9895 el slot siguiente
+C 0x9896 pasado el 0x8F, no hay SRAM
+C 0x989B secundario de 0 a 3
+C 0x9C31 la casilla de la ventana + DE
+C 0x9C35 dando la vuelta a los 0x400
+C 0x9E22 los 32 sprites fuera (Y en la parte de abajo)
+C 0x9E2B la flecha: color 0, dibujo 0
+C 0x9F31 fila 1 de la ventana: 3 filas de casillas mas abajo
+C 0x9FAF en fase de jefe no hay ventana
+C 0x9FB4 sin palanca: nada
+C 0x9FB7 1 arriba; 2-4 derecha; 5 abajo; 6-8 izquierda
+C 0x9FD8 la fila de la flecha: el byte de color del primer sprite (+3)
+C 0x9FDB ya en la 0
+C 0x9FDE fila 0
+C 0x9FE2 24 puntos mas arriba
+C 0x8F00 paso 3: agrietar; 4: romper
+C 0x8F07 sin pisar, nada
+C 0x8F0C el 0x12 no
+C 0x8F1C la casilla clavada
+C 0x8F1E el tipo de pared (casilla - 0x50)
+C 0x8F21 + 2 si el bit 7 de su Y de letras (otro juego)
+C 0x8F2E las cuatro casillas del bloque, + 0x10: el dibujo agrietado
+C 0x8F32 la de la derecha + 1
+C 0x8F47 el puntero al dibujo agrietado de este tipo
+C 0x8F4E la casilla de la pantalla: 0x340 - (0xCB00 - sitio)
+C 0x8F5D sin salirse de los 0x400
+C 0x8F62 pagina 0
+C 0x8FB5 la casilla de arriba a la izquierda
+C 0x8FBE la de arriba
+C 0x8FC6 la de arriba a la derecha
+C 0x8FCE fila siguiente: 30 mas (la de la izquierda)
+C 0x8FD9 la del centro
+C 0x8FE1 la de la derecha
+C 0x8FE9 fila siguiente: abajo a la izquierda
+C 0x8FF4 abajo
+C 0x8FFC abajo a la derecha
+C 0x99E8 la Y de los 32 sprites
+C 0x99EF la orden de b02:9CC2 (guardar la parte de la pantalla de la ventana)
+C 0x99FA desde R#32
+C 0x9A05 4 filas y 8 casillas por debajo de la de arriba
+C 0x9A19 la Y de la flecha: (casilla / 32) * 8
+C 0x9A26 - 8 y el scroll
+C 0x9B0D las 8 cifras de la puntuacion
+C 0x9B15 la casilla de las vidas
+C 0x9B1F decenas de las vidas
+C 0x9B29 unidades
+C 0x9B2F la casilla de b02:9CBD
+C 0x9B3D los objetos 0-4 con su cifra
+C 0x9BFE icono A en IY
+C 0x9C06 letras de 0xC0
+C 0x9C0B la "x" dos filas mas abajo y dos casillas a la derecha
+C 0x9C17 0x0C: la "x"
+C 0x9C1D la cifra (nibble bajo)
+C 0x9C20 una casilla mas
+C 0x9E25 siguiente sprite
+C 0x9E2C colores de los primeros sprites a 0 (y +3/+7: fila y columna de la flecha)
+C 0x9E41 la flecha: casilla de la pantalla de arriba + 0x260
+C 0x9E48 su Y
+C 0x9E54 X 0x30
+C 0x9B11 siguiente cifra y casilla
+C 0x9B1E las vidas en BCD
+C 0x9B3B guarda IY
+C 0x9B46 IY = la casilla del icono
+C 0x9B49 objeto 0
+C 0x9B51 la casilla del objeto 1
+C 0x9B5A objeto 1 y su cuenta (0xE021)
+C 0x8FB6 guarda la casilla
+C 0x8FB8 y el juego
+C 0x8FD1 + 30: la fila de abajo, a la izquierda
+C 0x973E 0xFF: no hay mas objetos
+C 0x9745 tipo
+C 0x974A color
+C 0x974F fila
+C 0x9753 columna (5 bits) * 8 = X
+C 0x9760 las filas hacia arriba desde la de abajo del todo
+C 0x9763 fila
+C 0x9E2F columna 0 de la flecha
+C 0x9E4F una linea mas arriba
+C 0x9E50 Y de la flecha
+C 0x9E5B en 2P la del jugador 2 al lado (X 0x38)
+C 0x9B62 la casilla del objeto 2
+C 0x9B6B objeto 2
+C 0x9B6D su cuenta
+C 0x9B73 la casilla del objeto 3
+C 0x9B7C objeto 3
+C 0x9B7E su cuenta
+C 0x9B84 la casilla del objeto 4
+C 0x9B8D objeto 4
+C 0x9B8F su cuenta
+C 0x9B9B su casilla
+C 0x9BA4 el icono 0x0C, sin cuenta
+C 0x9BB2 su casilla
+C 0x9BBB el icono 6
+C 0x9BC9 su casilla
+C 0x9A3A 19 filas
+C 0x9A3C de 18 casillas
+C 0x9A5E arriba: 17 casillas
+C 0x9A68 derecha: 18
+C 0x9A79 abajo: 17, hacia la izquierda
+C 0x9A83 izquierda: 18, hacia arriba
+C 0x9A85 una fila menos
+C 0x9A9B la cara del jugador 1
+C 0x9AA7 y la del 2
+C 0x9AB7 "PLAYER"
+C 0x9AC8 el otro letrero
+C 0x9AD4 "SCORE"
+C 0x9AE0 "BONUS STAGE"
+C 0x9AE8 el nombre de la tanda
+C 0x9AFF escrito
+C 0x9B08 la puntuacion
+C 0x9B35 el letrero de b02:9CBD

@@ -10,18 +10,10 @@
 
 
 ; ----------------------------------------------------------------------
-; Etiquetas que no caen en ninguna posicion emitida del listado
-; (destinos fuera del binario o dentro de una instruccion).
-; ----------------------------------------------------------------------
-L_7113:	equ 0x07113
-L_7203:	equ 0x07203
-L_7233:	equ 0x07233
-
-; ----------------------------------------------------------------------
-; DATOS mapas_bonificacion (tramo): Los mapas de las fases de bonificacion
-;   (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000),
-;   tramos de cada fase (0x6080) y los guiones (b02:93F8)
-;   0x6000..0x710f  (4367 bytes)  de 0x6000..0x7600 (5632 bytes)
+; DATOS mapas_bonificacion: Los mapas de las fases de bonificacion (1-10) y de
+;   la fase 0x32: punteros a los guiones de piezas (0x6000), tramos de cada
+;   fase (0x6080) y los guiones (b02:93F8)
+;   0x6000..0x7600  (5632 bytes)
 DATA_mapas_bonificacion:
 	defb 04fh,065h,04fh,065h,034h,067h,093h,068h,02eh,06ah,003h,06ch,06ch,06dh,0b1h,06eh	; 6000  OeOe4g.h.j.llm.n
 	defb 0dah,06fh,09fh,070h,00ah,072h,0e6h,073h,008h,074h,048h,061h,0ach,062h,0e6h,063h	; 6010  .o.p.r.s.tHa.b.c
@@ -295,674 +287,86 @@ DATA_mapas_bonificacion:
 	defb 002h,006h,061h,008h,004h,002h,006h,0ffh,060h,00ah,008h,004h,002h,0ffh,060h,00eh	; 70d0  ..a.....`.....`.
 	defb 004h,002h,004h,0ffh,060h,086h,00ch,0eah,060h,00ah,00ah,002h,004h,0ffh,060h,00eh	; 70e0  ....`...`.....`.
 	defb 004h,002h,004h,0ffh,060h,002h,010h,004h,002h,0e3h,060h,006h,010h,008h,002h,0ffh	; 70f0  ....`.....`.....
-	defb 060h,00eh,00ch,002h,004h,0ffh,060h,08ah,012h,006h,061h,00ah,014h,002h,006h	; 7100  `.....`...a....
-
-; ======================================================================
-; CODIGO 0x710f..0x7277  (360 bytes)
-; ======================================================================
-
-
-L_710F:
-	rst 38h			;710f
-	ld h,b			;7110
-	adc a,h			;7111
-	jr $+1		;7112
-	ld h,b			;7114
-	ld c,014h		;7115
-	ld (bc),a			;7117
-	ex af,af'			;7118
-	rst 38h			;7119
-	ld h,b			;711a
-	ex af,af'			;711b
-	ld a,(de)			;711c
-	ld (bc),a			;711d
-	inc b			;711e
-	rst 38h			;711f
-	ld h,b			;7120
-	ld (bc),a			;7121
-	ld (bc),a			;7122
-	ld bc,0d60eh		;7123
-	ld h,b			;7126
-	ld (bc),a			;7127
-	ld (bc),a			;7128
-	dec b			;7129
-	ld bc,0744eh		;712a
-	ld b,000h		;712d
-	ld bc,0d602h		;712f
-	ld h,b			;7132
-	ld (bc),a			;7133
-	ld (de),a			;7134
-	ex af,af'			;7135
-	ld bc,0744eh		;7136
-	ld (bc),a			;7139
-	ld (de),a			;713a
-	ld bc,0d60ch		;713b
-	ld h,b			;713e
-	ld a,(bc)			;713f
-	ld (bc),a			;7140
-	ld bc,0d606h		;7141
-	ld h,b			;7144
-	ld a,(bc)			;7145
-	ld (bc),a			;7146
-	ld a,(bc)			;7147
-	ld bc,0744eh		;7148
-	add a,(hl)			;714b
-	inc b			;714c
-	ld (de),a			;714d
-	ld h,c			;714e
-	ld b,006h		;714f
-	ld bc,0d605h		;7151
-	ld h,b			;7154
-	add a,h			;7155
-	ld a,(bc)			;7156
-	dec c			;7157
-	ld h,c			;7158
-	adc a,b			;7159
-	ld a,(bc)			;715a
-	dec c			;715b
-	ld h,c			;715c
-	add a,(hl)			;715d
-	inc c			;715e
-	add hl,hl			;715f
-	ld h,c			;7160
-	adc a,d			;7161
-	ld c,00dh		;7162
-	ld h,c			;7164
-	inc c			;7165
-	ld a,(bc)			;7166
-	ld bc,0d605h		;7167
-	ld h,b			;716a
-	inc c			;716b
-	ld a,(bc)			;716c
-	inc bc			;716d
-	ld bc,0744eh		;716e
-	ld c,008h		;7171
-	ld bc,0d602h		;7173
-	ld h,b			;7176
-	ld c,008h		;7177
-	inc bc			;7179
-	ld bc,0744eh		;717a
-	sub b			;717d
-	inc b			;717e
-	ld (de),a			;717f
-	ld h,c			;7180
-	djnz L_7189		;7181
-	ld bc,0d602h		;7183
-	ld h,b			;7186
-	sub b			;7187
-	inc c			;7188
-L_7189:
-	ld (de),a			;7189
-	ld h,c			;718a
-	inc c			;718b
-	ld (de),a			;718c
-	ld bc,0d606h		;718d
-	ld h,b			;7190
-	inc c			;7191
-	ld (de),a			;7192
-	inc bc			;7193
-	ld bc,0744eh		;7194
-	ld c,010h		;7197
-	ld bc,0d602h		;7199
-	ld h,b			;719c
-	ld c,010h		;719d
-	inc bc			;719f
-	ld bc,0744eh		;71a0
-	djnz L_71B3		;71a3
-	ld bc,0d602h		;71a5
-	ld h,b			;71a8
-	add a,(hl)			;71a9
-	ld e,012h		;71aa
-	ld h,c			;71ac
-	ld a,(bc)			;71ad
-	ld a,(de)			;71ae
-	ld bc,0d604h		;71af
-	ld h,b			;71b2
-L_71B3:
-	ld a,(bc)			;71b3
-	ld a,(de)			;71b4
-	inc b			;71b5
-	ld bc,0744eh		;71b6
-	sub b			;71b9
-	inc d			;71ba
-	ld (de),a			;71bb
-	ld h,c			;71bc
-	adc a,(hl)			;71bd
-	inc e			;71be
-	dec c			;71bf
-	ld h,c			;71c0
-	djnz L_71D9		;71c1
-	ld bc,0d607h		;71c3
-	ld h,b			;71c6
-	adc a,b			;71c7
-	inc e			;71c8
-	ld b,061h		;71c9
-	rst 38h			;71cb
-	ld bc,01000h		;71cc
-	ld a,(de)			;71cf
-	ld (bc),a			;71d0
-	ex af,af'			;71d1
-	inc b			;71d2
-	ld b,00dh		;71d3
-	nop			;71d5
-	ld a,(bc)			;71d6
-	inc b			;71d7
-	dec c			;71d8
-L_71D9:
-	nop			;71d9
-	ld a,(bc)			;71da
-	ld b,00dh		;71db
-	nop			;71dd
-	ld a,(bc)			;71de
-	inc c			;71df
-	dec c			;71e0
-	nop			;71e1
-	ld a,(bc)			;71e2
-	ld c,00dh		;71e3
-	nop			;71e5
-	ld a,(bc)			;71e6
-	inc d			;71e7
-	dec c			;71e8
-	nop			;71e9
-	ld a,(bc)			;71ea
-	ld d,00dh		;71eb
-	nop			;71ed
-	ld a,(bc)			;71ee
-	ld a,(de)			;71ef
-	dec c			;71f0
-	nop			;71f1
-	inc c			;71f2
-	ld a,(de)			;71f3
-	dec c			;71f4
-	nop			;71f5
-	djnz L_71FE		;71f6
-	djnz L_71FA		;71f8
-L_71FA:
-	ld c,012h		;71fa
-	dec c			;71fc
-	nop			;71fd
-L_71FE:
-	ld c,014h		;71fe
-	dec c			;7200
-	nop			;7201
-	ld c,016h		;7202
-	dec c			;7204
-	nop			;7205
-	ld c,018h		;7206
-	rst 38h			;7208
-	rst 38h			;7209
-	nop			;720a
-	nop			;720b
-	ld d,020h		;720c
-	rst 8			;720e
-	ld h,b			;720f
-	nop			;7210
-	nop			;7211
-	ld (bc),a			;7212
-	jr nz,$+32		;7213
-	ld h,c			;7215
-	add a,d			;7216
-	nop			;7217
-	ld e,061h		;7218
-	add a,d			;721a
-	ld e,01eh		;721b
-	ld h,c			;721d
-	ld b,000h		;721e
-	ld b,002h		;7220
-	ld e,061h		;7222
-	ld b,01eh		;7224
-	ld b,002h		;7226
-	ld e,061h		;7228
-	ld c,000h		;722a
-	ld b,002h		;722c
-	ld e,061h		;722e
-	ld c,01eh		;7230
-	ld b,002h		;7232
-	ld e,061h		;7234
-	inc d			;7236
-	nop			;7237
-	ld (bc),a			;7238
-	jr nz,$-54		;7239
-	ld h,b			;723b
-	add a,(hl)			;723c
-	ld (bc),a			;723d
-	ex (sp),hl			;723e
-	ld h,b			;723f
-	ld b,004h		;7240
-	inc c			;7242
-	ld (bc),a			;7243
-	rst 38h			;7244
-	ld h,b			;7245
-	sub b			;7246
-	ld (bc),a			;7247
-	rst 38h			;7248
-	ld h,b			;7249
-	adc a,d			;724a
-	ld b,0ffh		;724b
-	ld h,b			;724d
-	adc a,h			;724e
-	ex af,af'			;724f
-	rst 38h			;7250
-	ld h,b			;7251
-	ld b,00ch		;7252
-	ld (bc),a			;7254
-	ld b,0ffh		;7255
-	ld h,b			;7257
-	inc c			;7258
-	inc c			;7259
-	ld (bc),a			;725a
-	ld b,0ffh		;725b
-	ld h,b			;725d
-	djnz L_726E		;725e
-	ld (bc),a			;7260
-	inc b			;7261
-	rst 38h			;7262
-	ld h,b			;7263
-	ex af,af'			;7264
-	ld c,008h		;7265
-	ld (bc),a			;7267
-	rst 38h			;7268
-	ld h,b			;7269
-	adc a,h			;726a
-	inc d			;726b
-	rst 38h			;726c
-	ld h,b			;726d
-L_726E:
-	ld b,014h		;726e
-	ld (bc),a			;7270
-	ld b,0ffh		;7271
-	ld h,b			;7273
-	ex af,af'			;7274
-	jr $+12		;7275
-
-; ----------------------------------------------------------------------
-; DATOS mapas_bonificacion (tramo): Los mapas de las fases de bonificacion
-;   (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000),
-;   tramos de cada fase (0x6080) y los guiones (b02:93F8)
-;   0x7277..0x7281  (10 bytes)  de 0x6000..0x7600 (5632 bytes)
-DATA_mapas_bonificacion_7277:
-	defb 002h,0ffh,060h,086h,01ah,0f8h,060h,086h,01ch,0ffh	; 7277  ..`...`...
-
-; ======================================================================
-; CODIGO 0x7281..0x7347  (198 bytes)
-; ======================================================================
-
-
-L_7281:
-	ld h,b			;7281
-	djnz L_729E		;7282
-	ld (bc),a			;7284
-	inc b			;7285
-	ret m			;7286
-	ld h,b			;7287
-	adc a,h			;7288
-	ld e,0f8h		;7289
-	ld h,b			;728b
-	ld (bc),a			;728c
-	ld (bc),a			;728d
-	ld bc,0d612h		;728e
-	ld h,b			;7291
-	ld (bc),a			;7292
-	ld (bc),a			;7293
-	inc bc			;7294
-	ld bc,0744eh		;7295
-	inc b			;7298
-	nop			;7299
-	ld bc,0d603h		;729a
-	ld h,b			;729d
-L_729E:
-	ld (bc),a			;729e
-	ld d,004h		;729f
-	ld bc,0744eh		;72a1
-	ld (bc),a			;72a4
-	ld d,001h		;72a5
-	ex af,af'			;72a7
-	sub 060h		;72a8
-	ld (bc),a			;72aa
-	inc d			;72ab
-	inc b			;72ac
-	ld (bc),a			;72ad
-	rst 38h			;72ae
-	ld h,b			;72af
-	ex af,af'			;72b0
-	ld a,(de)			;72b1
-	ex af,af'			;72b2
-	ld bc,0744eh		;72b3
-	ex af,af'			;72b6
-	ld a,(de)			;72b7
-	ld bc,0d604h		;72b8
-	ld h,b			;72bb
-	ex af,af'			;72bc
-	ld (bc),a			;72bd
-	ld bc,0d602h		;72be
-	ld h,b			;72c1
-	ex af,af'			;72c2
-	ld (bc),a			;72c3
-	dec b			;72c4
-	ld bc,0744eh		;72c5
-	inc c			;72c8
-	nop			;72c9
-	ld bc,0d602h		;72ca
-	ld h,b			;72cd
-	add a,(hl)			;72ce
-	ld b,00dh		;72cf
-	ld h,c			;72d1
-	ex af,af'			;72d2
-	ld b,002h		;72d3
-	ld bc,0744eh		;72d5
-	inc c			;72d8
-	ld b,001h		;72d9
-	ld (bc),a			;72db
-	sub 060h		;72dc
-	inc c			;72de
-	ld b,007h		;72df
-	ld bc,0744eh		;72e1
-	ld (de),a			;72e4
-	ld (bc),a			;72e5
-	ld (bc),a			;72e6
-	ld bc,0744eh		;72e7
-	ld (de),a			;72ea
-	ld (bc),a			;72eb
-	ld bc,0d604h		;72ec
-	ld h,b			;72ef
-	adc a,(hl)			;72f0
-	ld (bc),a			;72f1
-	dec c			;72f2
-	ld h,c			;72f3
-	adc a,d			;72f4
-	ex af,af'			;72f5
-	dec c			;72f6
-	ld h,c			;72f7
-	adc a,h			;72f8
-	ex af,af'			;72f9
-	add hl,hl			;72fa
-	ld h,c			;72fb
-	adc a,b			;72fc
-	inc c			;72fd
-	ld (de),a			;72fe
-	ld h,c			;72ff
-	adc a,(hl)			;7300
-	inc c			;7301
-	ld (de),a			;7302
-	ld h,c			;7303
-	add a,(hl)			;7304
-	ld (de),a			;7305
-	dec c			;7306
-	ld h,c			;7307
-	ex af,af'			;7308
-	djnz L_730C		;7309
-	inc bc			;730b
-L_730C:
-	sub 060h		;730c
-	ex af,af'			;730e
-	djnz L_7315		;730f
-	ld bc,0744eh		;7311
-	adc a,h			;7314
-L_7315:
-	ld (de),a			;7315
-	dec c			;7316
-	ld h,c			;7317
-	ld c,010h		;7318
-	ld bc,0d603h		;731a
-	ld h,b			;731d
-	ld c,010h		;731e
-	ld (bc),a			;7320
-	ld bc,0744eh		;7321
-	sub b			;7324
-	ld (de),a			;7325
-	dec c			;7326
-	ld h,c			;7327
-	sub d			;7328
-	ld c,012h		;7329
-	ld h,c			;732b
-	ld (de),a			;732c
-	djnz L_7330		;732d
-	inc bc			;732f
-L_7330:
-	sub 060h		;7330
-	adc a,b			;7332
-	inc d			;7333
-	ld (de),a			;7334
-	ld h,c			;7335
-	ex af,af'			;7336
-	ld d,001h		;7337
-	ld (bc),a			;7339
-	sub 060h		;733a
-	adc a,h			;733c
-	inc d			;733d
-	add hl,hl			;733e
-	ld h,c			;733f
-	add a,h			;7340
-	ld e,012h		;7341
-	ld h,c			;7343
-	sub d			;7344
-	jr $+20		;7345
-
-; ----------------------------------------------------------------------
-; DATOS mapas_bonificacion (tramo): Los mapas de las fases de bonificacion
-;   (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000),
-;   tramos de cada fase (0x6080) y los guiones (b02:93F8)
-;   0x7347..0x7359  (18 bytes)  de 0x6000..0x7600 (5632 bytes)
-DATA_mapas_bonificacion_7347:
-	defb 061h,012h,01ah,001h,004h,0d6h,060h,08ch,00ch,006h,061h,08ch,010h,006h,061h,086h	; 7347  a.....`...a...a.
-	defb 010h,006h	; 7357
-
-; ======================================================================
-; CODIGO 0x7359..0x73c4  (107 bytes)
-; ======================================================================
-
-
-L_7359:
-	ld h,c			;7359
-	rst 38h			;735a
-	ld bc,00800h		;735b
-	ld (bc),a			;735e
-	ld (bc),a			;735f
-	ex af,af'			;7360
-	inc b			;7361
-	ld b,00dh		;7362
-	nop			;7364
-	ex af,af'			;7365
-	djnz L_7375		;7366
-	nop			;7368
-	ex af,af'			;7369
-	ld a,(de)			;736a
-	dec c			;736b
-	nop			;736c
-	ex af,af'			;736d
-	inc e			;736e
-	dec c			;736f
-	nop			;7370
-	ld a,(bc)			;7371
-	ld (bc),a			;7372
-	dec c			;7373
-	nop			;7374
-L_7375:
-	ld a,(bc)			;7375
-	ld a,(de)			;7376
-	dec c			;7377
-	nop			;7378
-	ld a,(bc)			;7379
-	inc e			;737a
-	dec c			;737b
-	nop			;737c
-	inc c			;737d
-	ex af,af'			;737e
-	dec c			;737f
-	nop			;7380
-	inc c			;7381
-	djnz L_7391		;7382
-	nop			;7384
-	inc c			;7385
-	inc d			;7386
-	djnz L_7389		;7387
-L_7389:
-	inc c			;7389
-	ld a,(de)			;738a
-	dec c			;738b
-	nop			;738c
-	inc c			;738d
-	inc e			;738e
-	dec c			;738f
-	nop			;7390
-L_7391:
-	ld (de),a			;7391
-	inc b			;7392
-	dec c			;7393
-	nop			;7394
-	ld (de),a			;7395
-	djnz L_73A5		;7396
-	nop			;7398
-	ld (de),a			;7399
-	ld a,(de)			;739a
-	rst 38h			;739b
-	rst 38h			;739c
-	nop			;739d
-	nop			;739e
-	ld d,020h		;739f
-	rst 8			;73a1
-	ld h,b			;73a2
-	nop			;73a3
-	nop			;73a4
-L_73A5:
-	ld d,002h		;73a5
-	ex (sp),hl			;73a7
-	ld h,b			;73a8
-	nop			;73a9
-	ld e,016h		;73aa
-	ld (bc),a			;73ac
-	ex (sp),hl			;73ad
-	ld h,b			;73ae
-	nop			;73af
-	ld b,016h		;73b0
-	ld (bc),a			;73b2
-	rst 38h			;73b3
-	ld h,b			;73b4
-	nop			;73b5
-	inc c			;73b6
-	ld d,002h		;73b7
-	rst 38h			;73b9
-	ld h,b			;73ba
-	nop			;73bb
-	ld (de),a			;73bc
-	ld d,002h		;73bd
-	rst 38h			;73bf
-	ld h,b			;73c0
-	nop			;73c1
-	jr $+24		;73c2
-
-; ----------------------------------------------------------------------
-; DATOS mapas_bonificacion (tramo): Los mapas de las fases de bonificacion
-;   (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000),
-;   tramos de cada fase (0x6080) y los guiones (b02:93F8)
-;   0x73c4..0x73d1  (13 bytes)  de 0x6000..0x7600 (5632 bytes)
-DATA_mapas_bonificacion_73C4:
-	defb 002h,0ffh,060h,000h,002h,016h,001h,04eh,074h,000h,008h,016h,001h	; 73c4  ..`....Nt....
-
-; ======================================================================
-; CODIGO 0x73d1..0x7404  (51 bytes)
-; ======================================================================
-
-
-L_73D1:
-	ld c,(hl)			;73d1
-	ld (hl),h			;73d2
-	nop			;73d3
-	ld c,016h		;73d4
-	ld bc,0744eh		;73d6
-	nop			;73d9
-L_73DA:
-	inc d			;73da
-	ld d,001h		;73db
-	ld c,(hl)			;73dd
-	ld (hl),h			;73de
-	nop			;73df
-	ld a,(de)			;73e0
-	ld d,001h		;73e1
-	ld c,(hl)			;73e3
-	ld (hl),h			;73e4
-	rst 38h			;73e5
-	cp 09dh		;73e6
-	ld (hl),e			;73e8
-	inc d			;73e9
-	nop			;73ea
-	ld (bc),a			;73eb
-	jr nz,L_73D1		;73ec
-	ld h,b			;73ee
-	ld (de),a			;73ef
-	ld b,002h		;73f0
-	ld d,0cfh		;73f2
-	ld h,b			;73f4
-	sub d			;73f5
-	ld b,053h		;73f6
-	ld (hl),h			;73f8
-	sub d			;73f9
-	inc c			;73fa
-	ld d,e			;73fb
-	ld (hl),h			;73fc
-	sub d			;73fd
-	ld (de),a			;73fe
-	ld d,e			;73ff
-	ld (hl),h			;7400
-	sub d			;7401
-	jr $+85		;7402
-
-; ----------------------------------------------------------------------
-; DATOS mapas_bonificacion (tramo): Los mapas de las fases de bonificacion
-;   (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000),
-;   tramos de cada fase (0x6080) y los guiones (b02:93F8)
-;   0x7404..0x7457  (83 bytes)  de 0x6000..0x7600 (5632 bytes)
-DATA_mapas_bonificacion_7404:
-	defb 074h,0ffh,0ffh,0ffh,0feh,09dh,073h,000h,000h,002h,020h,01eh,061h,002h,002h,001h	; 7404  t.....s... .a...
-	defb 004h,0d6h,060h,002h,008h,001h,004h,0d6h,060h,002h,00eh,001h,004h,0d6h,060h,002h	; 7414  ..`.....`.....`.
-	defb 014h,001h,004h,0d6h,060h,002h,01ah,001h,004h,0d6h,060h,0ffh,001h,000h,052h,016h	; 7424  ....`.....`...R.
-	defb 002h,008h,004h,006h,004h,000h,054h,002h,005h,000h,054h,00ah,00eh,000h,054h,00eh	; 7434  ......T...T...T.
-	defb 00dh,000h,054h,014h,008h,000h,054h,01ch,0ffh,0ffh,080h,002h,001h,018h,01ch,080h	; 7444  ..T...T.........
-	defb 001h,003h,017h	; 7454
-
-; ======================================================================
-; CODIGO 0x7457..0x745a  (3 bytes)
-; ======================================================================
-
-
-L_7457:
-	add hl,de			;7457
-L_7458:
-	jr L_7458		;7458
-
-; ----------------------------------------------------------------------
-; DATOS mapas_bonificacion (tramo): Los mapas de las fases de bonificacion
-;   (1-10) y de la fase 0x32: punteros a los guiones de piezas (0x6000),
-;   tramos de cada fase (0x6080) y los guiones (b02:93F8)
-;   0x745a..0x7600  (422 bytes)  de 0x6000..0x7600 (5632 bytes)
-DATA_mapas_bonificacion_745A:
-	defb 09dh,073h,0ffh,0ffh,0ffh,000h,000h,016h,020h,0cfh,060h,000h,000h,002h,020h,0e3h	; 745a  .s...... .`... .
-	defb 060h,002h,000h,014h,002h,0e3h,060h,002h,01eh,014h,002h,0e3h,060h,014h,002h,002h	; 746a  `.....`.....`...
-	defb 006h,0c8h,060h,014h,008h,002h,006h,0e3h,060h,014h,00eh,002h,004h,0c8h,060h,014h	; 747a  ..`.....`.....`.
-	defb 012h,002h,006h,0e3h,060h,014h,018h,002h,006h,0c8h,060h,084h,002h,0ffh,060h,004h	; 748a  ....`.....`...`.
-	defb 008h,002h,00ch,0ffh,060h,084h,014h,006h,061h,084h,016h,0ffh,060h,084h,01ch,0ffh	; 749a  ....`...a...`...
-	defb 060h,088h,00ah,0ffh,060h,088h,00ch,006h,061h,008h,00eh,002h,008h,0ffh,060h,00ch	; 74aa  `...`...a.....`.
-	defb 00ch,002h,004h,0ffh,060h,08ch,010h,006h,061h,08ch,012h,0ffh,060h,08eh,002h,0eah	; 74ba  ....`...a...`...
-	defb 060h,08eh,01ch,0f1h,060h,010h,00eh,002h,004h,0e3h,060h,082h,002h,04eh,074h,002h	; 74ca  `...`.....`..Nt.
-	defb 002h,001h,01ch,0d6h,060h,084h,002h,029h,061h,084h,018h,00dh,061h,086h,008h,012h	; 74da  ....`..)a...a...
-	defb 061h,006h,002h,008h,001h,04eh,074h,006h,00ah,001h,00fh,0d6h,060h,086h,01ch,012h	; 74ea  a....Nt.....`...
-	defb 061h,088h,016h,00dh,061h,08ah,00ah,012h,061h,00ah,00ch,001h,00bh,0d6h,060h,08ch	; 74fa  a...a...a.....`.
-	defb 014h,00dh,061h,08eh,00ch,012h,061h,08eh,002h,029h,061h,00eh,00eh,001h,007h,0d6h	; 750a  ..a...a..)a.....
-	defb 060h,010h,002h,004h,001h,04eh,074h,090h,012h,00dh,061h,090h,01ch,012h,061h,092h	; 751a  `....Nt...a...a.
-	defb 00eh,012h,061h,012h,010h,001h,003h,0d6h,060h,0ffh,001h,000h,014h,01ch,002h,001h	; 752a  ..a.....`.......
-	defb 004h,00eh,00dh,000h,014h,002h,00dh,000h,014h,00ah,00dh,000h,014h,00eh,00dh,000h	; 753a  ................
-	defb 014h,010h,00dh,000h,014h,014h,00dh,000h,010h,00ch,00dh,000h,010h,00eh,00dh,000h	; 754a  ................
-	defb 010h,010h,00dh,000h,010h,012h,00dh,000h,00ch,00eh,00dh,000h,00ch,010h,008h,000h	; 755a  ................
-	defb 008h,00eh,003h,000h,008h,010h,00fh,0d6h,060h,086h,01ch,012h,061h,088h,016h,00dh	; 756a  ........`...a...
-	defb 061h,08ah,00ah,012h,061h,00ah,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 757a  a...a...........
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 758a  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 759a  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75aa  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75ba  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75ca  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75da  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75ea  ................
-	defb 000h,000h,000h,000h,000h,000h	; 75fa
+	defb 060h,00eh,00ch,002h,004h,0ffh,060h,08ah,012h,006h,061h,00ah,014h,002h,006h,0ffh	; 7100  `.....`...a.....
+	defb 060h,08ch,018h,0ffh,060h,00eh,014h,002h,008h,0ffh,060h,008h,01ah,002h,004h,0ffh	; 7110  `...`.....`.....
+	defb 060h,002h,002h,001h,00eh,0d6h,060h,002h,002h,005h,001h,04eh,074h,006h,000h,001h	; 7120  `.....`....Nt...
+	defb 002h,0d6h,060h,002h,012h,008h,001h,04eh,074h,002h,012h,001h,00ch,0d6h,060h,00ah	; 7130  ..`....Nt.....`.
+	defb 002h,001h,006h,0d6h,060h,00ah,002h,00ah,001h,04eh,074h,086h,004h,012h,061h,006h	; 7140  ....`....Nt...a.
+	defb 006h,001h,005h,0d6h,060h,084h,00ah,00dh,061h,088h,00ah,00dh,061h,086h,00ch,029h	; 7150  ....`...a...a..)
+	defb 061h,08ah,00eh,00dh,061h,00ch,00ah,001h,005h,0d6h,060h,00ch,00ah,003h,001h,04eh	; 7160  a...a.....`....N
+	defb 074h,00eh,008h,001h,002h,0d6h,060h,00eh,008h,003h,001h,04eh,074h,090h,004h,012h	; 7170  t.....`....Nt...
+	defb 061h,010h,006h,001h,002h,0d6h,060h,090h,00ch,012h,061h,00ch,012h,001h,006h,0d6h	; 7180  a.....`...a.....
+	defb 060h,00ch,012h,003h,001h,04eh,074h,00eh,010h,001h,002h,0d6h,060h,00eh,010h,003h	; 7190  `....Nt.....`...
+	defb 001h,04eh,074h,010h,00eh,001h,002h,0d6h,060h,086h,01eh,012h,061h,00ah,01ah,001h	; 71a0  .Nt.....`...a...
+	defb 004h,0d6h,060h,00ah,01ah,004h,001h,04eh,074h,090h,014h,012h,061h,08eh,01ch,00dh	; 71b0  ..`....Nt...a...
+	defb 061h,010h,016h,001h,007h,0d6h,060h,088h,01ch,006h,061h,0ffh,001h,000h,010h,01ah	; 71c0  a.....`...a.....
+	defb 002h,008h,004h,006h,00dh,000h,00ah,004h,00dh,000h,00ah,006h,00dh,000h,00ah,00ch	; 71d0  ................
+	defb 00dh,000h,00ah,00eh,00dh,000h,00ah,014h,00dh,000h,00ah,016h,00dh,000h,00ah,01ah	; 71e0  ................
+	defb 00dh,000h,00ch,01ah,00dh,000h,010h,006h,010h,000h,00eh,012h,00dh,000h,00eh,014h	; 71f0  ................
+	defb 00dh,000h,00eh,016h,00dh,000h,00eh,018h,0ffh,0ffh,000h,000h,016h,020h,0cfh,060h	; 7200  ............. .`
+	defb 000h,000h,002h,020h,01eh,061h,082h,000h,01eh,061h,082h,01eh,01eh,061h,006h,000h	; 7210  ... .a...a...a..
+	defb 006h,002h,01eh,061h,006h,01eh,006h,002h,01eh,061h,00eh,000h,006h,002h,01eh,061h	; 7220  ...a.....a.....a
+	defb 00eh,01eh,006h,002h,01eh,061h,014h,000h,002h,020h,0c8h,060h,086h,002h,0e3h,060h	; 7230  .....a... .`...`
+	defb 006h,004h,00ch,002h,0ffh,060h,090h,002h,0ffh,060h,08ah,006h,0ffh,060h,08ch,008h	; 7240  .....`...`...`..
+	defb 0ffh,060h,006h,00ch,002h,006h,0ffh,060h,00ch,00ch,002h,006h,0ffh,060h,010h,00eh	; 7250  .`.....`.....`..
+	defb 002h,004h,0ffh,060h,008h,00eh,008h,002h,0ffh,060h,08ch,014h,0ffh,060h,006h,014h	; 7260  ...`.....`...`..
+	defb 002h,006h,0ffh,060h,008h,018h,00ah,002h,0ffh,060h,086h,01ah,0f8h,060h,086h,01ch	; 7270  ...`.....`...`..
+	defb 0ffh,060h,010h,01ah,002h,004h,0f8h,060h,08ch,01eh,0f8h,060h,002h,002h,001h,012h	; 7280  .`.....`...`....
+	defb 0d6h,060h,002h,002h,003h,001h,04eh,074h,004h,000h,001h,003h,0d6h,060h,002h,016h	; 7290  .`....Nt.....`..
+	defb 004h,001h,04eh,074h,002h,016h,001h,008h,0d6h,060h,002h,014h,004h,002h,0ffh,060h	; 72a0  ..Nt.....`.....`
+	defb 008h,01ah,008h,001h,04eh,074h,008h,01ah,001h,004h,0d6h,060h,008h,002h,001h,002h	; 72b0  ....Nt.....`....
+	defb 0d6h,060h,008h,002h,005h,001h,04eh,074h,00ch,000h,001h,002h,0d6h,060h,086h,006h	; 72c0  .`....Nt.....`..
+	defb 00dh,061h,008h,006h,002h,001h,04eh,074h,00ch,006h,001h,002h,0d6h,060h,00ch,006h	; 72d0  .a....Nt.....`..
+	defb 007h,001h,04eh,074h,012h,002h,002h,001h,04eh,074h,012h,002h,001h,004h,0d6h,060h	; 72e0  ..Nt....Nt.....`
+	defb 08eh,002h,00dh,061h,08ah,008h,00dh,061h,08ch,008h,029h,061h,088h,00ch,012h,061h	; 72f0  ...a...a..)a...a
+	defb 08eh,00ch,012h,061h,086h,012h,00dh,061h,008h,010h,001h,003h,0d6h,060h,008h,010h	; 7300  ...a...a.....`..
+	defb 004h,001h,04eh,074h,08ch,012h,00dh,061h,00eh,010h,001h,003h,0d6h,060h,00eh,010h	; 7310  ..Nt...a.....`..
+	defb 002h,001h,04eh,074h,090h,012h,00dh,061h,092h,00eh,012h,061h,012h,010h,001h,003h	; 7320  ..Nt...a...a....
+	defb 0d6h,060h,088h,014h,012h,061h,008h,016h,001h,002h,0d6h,060h,08ch,014h,029h,061h	; 7330  .`...a.....`..)a
+	defb 084h,01eh,012h,061h,092h,018h,012h,061h,012h,01ah,001h,004h,0d6h,060h,08ch,00ch	; 7340  ...a...a.....`..
+	defb 006h,061h,08ch,010h,006h,061h,086h,010h,006h,061h,0ffh,001h,000h,008h,002h,002h	; 7350  .a...a...a......
+	defb 008h,004h,006h,00dh,000h,008h,010h,00dh,000h,008h,01ah,00dh,000h,008h,01ch,00dh	; 7360  ................
+	defb 000h,00ah,002h,00dh,000h,00ah,01ah,00dh,000h,00ah,01ch,00dh,000h,00ch,008h,00dh	; 7370  ................
+	defb 000h,00ch,010h,00dh,000h,00ch,014h,010h,000h,00ch,01ah,00dh,000h,00ch,01ch,00dh	; 7380  ................
+	defb 000h,012h,004h,00dh,000h,012h,010h,00dh,000h,012h,01ah,0ffh,0ffh,000h,000h,016h	; 7390  ................
+	defb 020h,0cfh,060h,000h,000h,016h,002h,0e3h,060h,000h,01eh,016h,002h,0e3h,060h,000h	; 73a0   .`.....`.....`.
+	defb 006h,016h,002h,0ffh,060h,000h,00ch,016h,002h,0ffh,060h,000h,012h,016h,002h,0ffh	; 73b0  ....`.....`.....
+	defb 060h,000h,018h,016h,002h,0ffh,060h,000h,002h,016h,001h,04eh,074h,000h,008h,016h	; 73c0  `.....`....Nt...
+	defb 001h,04eh,074h,000h,00eh,016h,001h,04eh,074h,000h,014h,016h,001h,04eh,074h,000h	; 73d0  .Nt....Nt....Nt.
+	defb 01ah,016h,001h,04eh,074h,0ffh,0feh,09dh,073h,014h,000h,002h,020h,0e3h,060h,012h	; 73e0  ...Nt...s... .`.
+	defb 006h,002h,016h,0cfh,060h,092h,006h,053h,074h,092h,00ch,053h,074h,092h,012h,053h	; 73f0  ....`..St..St..S
+	defb 074h,092h,018h,053h,074h,0ffh,0ffh,0ffh,0feh,09dh,073h,000h,000h,002h,020h,01eh	; 7400  t..St.....s... .
+	defb 061h,002h,002h,001h,004h,0d6h,060h,002h,008h,001h,004h,0d6h,060h,002h,00eh,001h	; 7410  a.....`.....`...
+	defb 004h,0d6h,060h,002h,014h,001h,004h,0d6h,060h,002h,01ah,001h,004h,0d6h,060h,0ffh	; 7420  ..`.....`.....`.
+	defb 001h,000h,052h,016h,002h,008h,004h,006h,004h,000h,054h,002h,005h,000h,054h,00ah	; 7430  ..R.......T...T.
+	defb 00eh,000h,054h,00eh,00dh,000h,054h,014h,008h,000h,054h,01ch,0ffh,0ffh,080h,002h	; 7440  ..T...T...T.....
+	defb 001h,018h,01ch,080h,001h,003h,017h,019h,018h,0feh,09dh,073h,0ffh,0ffh,0ffh,000h	; 7450  ...........s....
+	defb 000h,016h,020h,0cfh,060h,000h,000h,002h,020h,0e3h,060h,002h,000h,014h,002h,0e3h	; 7460  .. .`... .`.....
+	defb 060h,002h,01eh,014h,002h,0e3h,060h,014h,002h,002h,006h,0c8h,060h,014h,008h,002h	; 7470  `.....`.....`...
+	defb 006h,0e3h,060h,014h,00eh,002h,004h,0c8h,060h,014h,012h,002h,006h,0e3h,060h,014h	; 7480  ..`.....`.....`.
+	defb 018h,002h,006h,0c8h,060h,084h,002h,0ffh,060h,004h,008h,002h,00ch,0ffh,060h,084h	; 7490  ....`...`.....`.
+	defb 014h,006h,061h,084h,016h,0ffh,060h,084h,01ch,0ffh,060h,088h,00ah,0ffh,060h,088h	; 74a0  ..a...`...`...`.
+	defb 00ch,006h,061h,008h,00eh,002h,008h,0ffh,060h,00ch,00ch,002h,004h,0ffh,060h,08ch	; 74b0  ..a.....`.....`.
+	defb 010h,006h,061h,08ch,012h,0ffh,060h,08eh,002h,0eah,060h,08eh,01ch,0f1h,060h,010h	; 74c0  ..a...`...`...`.
+	defb 00eh,002h,004h,0e3h,060h,082h,002h,04eh,074h,002h,002h,001h,01ch,0d6h,060h,084h	; 74d0  ....`..Nt.....`.
+	defb 002h,029h,061h,084h,018h,00dh,061h,086h,008h,012h,061h,006h,002h,008h,001h,04eh	; 74e0  .)a...a...a....N
+	defb 074h,006h,00ah,001h,00fh,0d6h,060h,086h,01ch,012h,061h,088h,016h,00dh,061h,08ah	; 74f0  t.....`...a...a.
+	defb 00ah,012h,061h,00ah,00ch,001h,00bh,0d6h,060h,08ch,014h,00dh,061h,08eh,00ch,012h	; 7500  ..a.....`...a...
+	defb 061h,08eh,002h,029h,061h,00eh,00eh,001h,007h,0d6h,060h,010h,002h,004h,001h,04eh	; 7510  a..)a.....`....N
+	defb 074h,090h,012h,00dh,061h,090h,01ch,012h,061h,092h,00eh,012h,061h,012h,010h,001h	; 7520  t...a...a...a...
+	defb 003h,0d6h,060h,0ffh,001h,000h,014h,01ch,002h,001h,004h,00eh,00dh,000h,014h,002h	; 7530  ..`.............
+	defb 00dh,000h,014h,00ah,00dh,000h,014h,00eh,00dh,000h,014h,010h,00dh,000h,014h,014h	; 7540  ................
+	defb 00dh,000h,010h,00ch,00dh,000h,010h,00eh,00dh,000h,010h,010h,00dh,000h,010h,012h	; 7550  ................
+	defb 00dh,000h,00ch,00eh,00dh,000h,00ch,010h,008h,000h,008h,00eh,003h,000h,008h,010h	; 7560  ................
+	defb 00fh,0d6h,060h,086h,01ch,012h,061h,088h,016h,00dh,061h,08ah,00ah,012h,061h,00ah	; 7570  ..`...a...a...a.
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7580  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7590  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75a0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75b0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75c0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75d0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75e0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 75f0  ................
 
 ; ======================================================================
 ; CODIGO 0x7600..0x77c5  (453 bytes)
@@ -1146,12 +550,12 @@ sprites_presentacion:		; Los cuatro sprites de 0xE700 a la tabla de 0xE680 (4 by
 	ld b,004h		;77a8
 L_77AA:
 	push bc			;77aa
-	ld bc,00004h		;77ab
+	ld bc,00004h		;77ab   ; Y, X, dibujo y color
 	ldir		;77ae
-	ld bc,0000ch		;77b0
+	ld bc,0000ch		;77b0   ; el resto de la ficha (12 bytes)
 	add hl,bc			;77b3
 	pop bc			;77b4
-	djnz L_77AA		;77b5
+	djnz L_77AA		;77b5   ; los cuatro
 	ret			;77b7
 sprites_a_1b00:		; Los atributos a la VRAM 0x1B00 (la de SCREEN 2)
 	ld hl,0e680h		;77b8   ; 0xE680 atributos de los sprites

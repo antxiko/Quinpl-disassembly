@@ -39,10 +39,10 @@ jefe_bucle_sigue:		; Sigue el bucle de b15:7F8D (piezas del jefe, 16 bytes): sig
 	ld (0e61ch),a		;8014   ; 0xE61C fase superada
 	dec a			;8017
 	ld (0e239h),a		;8018   ; 0xE239 fundido de la paleta (1 apaga, 2/3 enciende)
-	jp 0710fh		;801b
+	jp 0710fh		;801b   ; b15 cosas_a_cero: Las 16 cosas de 0xE7A0 a cero y sus sprites fuera
 mueve_por_tabla:		; Mueve la pieza IY segun su modo (+7): rutina de b02:8036
 	ld hl,08036h		;801e
-	ld a,(iy+007h)		;8021
+	ld a,(iy+007h)		;8021   ; +0x07 direccion (0 der, 0xFF izq)
 	call tabla_palabra		;8024   ; tabla_palabra: DE = palabra A de la tabla HL
 	ex de,hl			;8027
 	jp (hl)			;8028
@@ -97,29 +97,29 @@ DATA_relleno_8066:
 y_menos_1:		; Y - 1
 	ld d,0ffh		;8076
 y_mas_d:		; Y + D
-	ld a,(iy+00ah)		;8078
+	ld a,(iy+00ah)		;8078   ; +0x0A Y
 	add a,d			;807b
 pon_y:		; +0x0A = A
-	ld (iy+00ah),a		;807c
+	ld (iy+00ah),a		;807c   ; +0x0A Y
 	ret			;807f
 x_mas_1:		; X + 1
 	ld d,001h		;8080
 x_mas_d:		; X + D
-	ld a,(iy+00bh)		;8082
+	ld a,(iy+00bh)		;8082   ; +0x0B X
 	add a,d			;8085
 pon_x:		; +0x0B = A
-	ld (iy+00bh),a		;8086
+	ld (iy+00bh),a		;8086   ; +0x0B X
 	ret			;8089
 y_mas_1:		; Y + 1
 	ld e,001h		;808a
 y_mas_e:		; Y + E
-	ld a,(iy+00ah)		;808c
+	ld a,(iy+00ah)		;808c   ; +0x0A Y
 	add a,e			;808f
 	jr pon_y		;8090
 y_mas_ff:		; Y - 1 (E = 0xFF)
 	ld e,0ffh		;8092
 x_mas_e:		; X + E
-	ld a,(iy+00bh)		;8094
+	ld a,(iy+00bh)		;8094   ; +0x0B X
 	add a,e			;8097
 	jr pon_x		;8098
 curva_a:		; Movimiento por la curva de b02:81F8 (40 pasos): nibble alto Y - 1, bajo X + 1
@@ -133,7 +133,7 @@ curva_c:		; La curva de b02:8248
 L_80A7:
 	ld de,0ff01h		;80a7
 curva_paso_jefe:		; Un paso de la curva (+6): nibble alto = Y + D, nibble bajo = X + E
-	ld a,(iy+006h)		;80aa
+	ld a,(iy+006h)		;80aa   ; +0x06 cuadros
 	call tabla_byte		;80ad   ; tabla_byte: A =
 	ld b,a			;80b0
 	and 0f0h		;80b1
@@ -146,11 +146,11 @@ L_80B8:
 L_80BD:
 	call x_mas_e		;80bd   ; x_mas_e: X + E
 curva_siguiente:		; Paso siguiente, de 0 a 39
-	inc (iy+006h)		;80c0
-	ld a,(iy+006h)		;80c3
+	inc (iy+006h)		;80c0   ; +0x06 cuadros
+	ld a,(iy+006h)		;80c3   ; +0x06 cuadros
 	cp 028h		;80c6
 	ret c			;80c8
-	ld (iy+006h),000h		;80c9
+	ld (iy+006h),000h		;80c9   ; +0x06 cuadros
 	ret			;80cd
 curva_a_2:		; Las mismas curvas con los nibbles al reves
 	ld hl,081f8h		;80ce
@@ -163,7 +163,7 @@ curva_c_2:		; b02:8248
 L_80DB:
 	ld de,0ff01h		;80db
 curva_paso_2:		; Nibble bajo en Y, alto en X
-	ld a,(iy+006h)		;80de
+	ld a,(iy+006h)		;80de   ; +0x06 cuadros
 	call tabla_byte		;80e1   ; tabla_byte: A =
 	ld b,a			;80e4
 	and 00fh		;80e5
@@ -185,7 +185,7 @@ curva_c_3:		; b02:8248
 L_8100:
 	ld de,00101h		;8100
 L_8103:
-	ld a,(iy+006h)		;8103
+	ld a,(iy+006h)		;8103   ; +0x06 cuadros
 	call tabla_byte		;8106   ; tabla_byte: A =
 	ld b,a			;8109
 	and 0f0h		;810a
@@ -209,7 +209,7 @@ curva_c_4:		; b02:8248
 L_8128:
 	ld de,00101h		;8128
 L_812B:
-	ld a,(iy+006h)		;812b
+	ld a,(iy+006h)		;812b   ; +0x06 cuadros
 	call tabla_byte		;812e   ; tabla_byte: A =
 	ld b,a			;8131
 	and 00fh		;8132
@@ -266,50 +266,50 @@ L_8187:
 	jp L_812B		;818a
 paso_corto:		; El paso +6 de la curva corta de b02:8270 (10 pasos): Z si no se mueve en este paso
 	ld hl,08270h		;818d
-	ld a,(iy+006h)		;8190
+	ld a,(iy+006h)		;8190   ; +0x06 cuadros
 	call tabla_byte		;8193   ; tabla_byte: A =
 	and a			;8196   ; Cy = 0
 	ret			;8197
 diagonal_arriba_der:		; Si toca, Y - 1 y X + 1
 	call paso_corto		;8198   ; paso_corto: El paso +6 de la curva corta de b02
 	jr z,paso_corto_siguiente		;819b
-	dec (iy+00ah)		;819d
-	inc (iy+00bh)		;81a0
+	dec (iy+00ah)		;819d   ; +0x0A Y
+	inc (iy+00bh)		;81a0   ; +0x0B X
 paso_corto_siguiente:		; Paso siguiente, de 0 a 9
-	inc (iy+006h)		;81a3
-	ld a,(iy+006h)		;81a6
+	inc (iy+006h)		;81a3   ; +0x06 cuadros
+	ld a,(iy+006h)		;81a6   ; +0x06 cuadros
 	cp 00ah		;81a9
 	ret c			;81ab
 	xor a			;81ac
-	ld (iy+006h),a		;81ad
+	ld (iy+006h),a		;81ad   ; +0x06 cuadros
 	ret			;81b0
 diagonal_abajo_der:		; Y + 1 y X + 1
 	call paso_corto		;81b1   ; paso_corto: El paso +6 de la curva corta de b02
 	jr z,paso_corto_siguiente		;81b4
-	inc (iy+00ah)		;81b6
-	inc (iy+00bh)		;81b9
+	inc (iy+00ah)		;81b6   ; +0x0A Y
+	inc (iy+00bh)		;81b9   ; +0x0B X
 	jr paso_corto_siguiente		;81bc
 diagonal_abajo_izq:		; Y + 1 y X - 1
 	call paso_corto		;81be   ; paso_corto: El paso +6 de la curva corta de b02
 	jr z,paso_corto_siguiente		;81c1
-	inc (iy+00ah)		;81c3
-	dec (iy+00bh)		;81c6
+	inc (iy+00ah)		;81c3   ; +0x0A Y
+	dec (iy+00bh)		;81c6   ; +0x0B X
 	jr paso_corto_siguiente		;81c9
 diagonal_arriba_izq:		; Y - 1 y X - 1
 	call paso_corto		;81cb   ; paso_corto: El paso +6 de la curva corta de b02
 	jr z,paso_corto_siguiente		;81ce
-	dec (iy+00ah)		;81d0
-	dec (iy+00bh)		;81d3
+	dec (iy+00ah)		;81d0   ; +0x0A Y
+	dec (iy+00bh)		;81d3   ; +0x0B X
 	jr paso_corto_siguiente		;81d6
 parpadeo_jefe:		; Cada 8 cuadros cambia entre los dibujos de b02:8420 y b02:8427 en la casilla 0x014F
-	ld a,(0e643h)		;81d8
+	ld a,(0e643h)		;81d8   ; cada 8 cuadros (0xE643)
 	cp 008h		;81db
 	ret c			;81dd
 	xor a			;81de
 	ld (0e643h),a		;81df
-	inc (iy+015h)		;81e2
+	inc (iy+015h)		;81e2   ; un paso mas de +0x15
 	ld a,(iy+015h)		;81e5
-	ld de,08420h		;81e8
+	ld de,08420h		;81e8   ; paso par: el dibujo de b02:8420; impar: el de b02:8427
 	and 001h		;81eb
 	jr z,L_81F2		;81ed
 	ld de,08427h		;81ef
@@ -799,15 +799,15 @@ mapa_de_pantalla:		; HL = la fila del mapa (0xC800 hacia atras) que esta arriba 
 	ld b,002h		;8740
 	ld a,e			;8742
 L_8743:
-	rlca			;8743
+	rlca			;8743   ; x 4 con el acarreo en D
 	rl d		;8744
 	djnz L_8743		;8746
-	and 0e0h		;8748
+	and 0e0h		;8748   ; la parte de fila: x 32
 	ld e,a			;874a
-	ld hl,0c800h		;874b
+	ld hl,0c800h		;874b   ; 0xC800 - eso: la fila de arriba en el mapa
 	sbc hl,de		;874e
 	ld a,(0e078h)		;8750   ; 0xE078 R#23: scroll vertical
-	neg		;8753
+	neg		;8753   ; las lineas de scroll dentro de la casilla (0-7)
 	and 007h		;8755
 	ld e,a			;8757
 	pop bc			;8758
@@ -835,12 +835,12 @@ casilla_en:		; Casilla del mapa en (Y + B, X + C) del jugador IX: A = la casilla
 	ld d,000h		;8777
 	ld b,005h		;8779
 L_877B:
-	rlca			;877b
+	rlca			;877b   ; fila x 32 en DE
 	rl d		;877c
 	djnz L_877B		;877e
 	and 0e0h		;8780
 	ld e,a			;8782
-	add hl,de			;8783
+	add hl,de			;8783   ; HL + fila
 L_8784:
 	ld a,c			;8784   ; columna = X / 8
 	srl a		;8785   ; /2
@@ -1213,19 +1213,19 @@ tiros:		; Mueve los 6 tiros de 0xE740 (16 bytes); suma los que se pueden pisar b
 	ld c,000h		;8a49
 L_8A4B:
 	push bc			;8a4b
-	ld a,(iy+004h)		;8a4c
+	ld a,(iy+004h)		;8a4c   ; +0x04 tipo (0x10 + objeto)
 	and a			;8a4f
 	jr nz,L_8A67		;8a50
 L_8A52:
 	pop bc			;8a52
-	ld a,(iy+00eh)		;8a53
+	ld a,(iy+00eh)		;8a53   ; +0x0E se puede pisar
 	add a,c			;8a56
 	ld c,a			;8a57
 	ld de,00010h		;8a58   ; fichas de 16 bytes
 	add iy,de		;8a5b   ; la siguiente
 	djnz L_8A4B		;8a5d
-	ld (ix+01ch),c		;8a5f
-	ld (ix+009h),000h		;8a62
+	ld (ix+01ch),c		;8a5f   ; +0x1C agarrado
+	ld (ix+009h),000h		;8a62   ; +0x09 en el aire
 	ret			;8a66
 L_8A67:
 	cp 015h		;8a67   ; tipos 0x15/0x16 (b02:8DE5) y 0x17 (b02:8EB0) aparte
@@ -1237,9 +1237,9 @@ L_8A67:
 	ld a,(iy+005h)		;8a76   ; tiro nuevo: su color del tipo (b02:9FA3) en la tabla de colores de sprites
 	and a			;8a79
 	jr nz,tiro_vuela		;8a7a
-	ld (iy+00fh),000h		;8a7c
-	inc (iy+005h)		;8a80
-	ld a,(iy+004h)		;8a83
+	ld (iy+00fh),000h		;8a7c   ; +0x0F paso de la curva
+	inc (iy+005h)		;8a80   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+	ld a,(iy+004h)		;8a83   ; +0x04 tipo (0x10 + objeto)
 	sub 010h		;8a86
 L_8A88:
 	ld hl,09fa3h		;8a88
@@ -1258,7 +1258,7 @@ L_8A8F:
 	add hl,bc			;8a9d
 	ld bc,00010h		;8a9e
 	call 05d90h		;8aa1   ; rellena_vram: DE bytes de la VRAM HL con A
-	ld a,(iy+004h)		;8aa4
+	ld a,(iy+004h)		;8aa4   ; +0x04 tipo (0x10 + objeto)
 	cp 015h		;8aa7
 	jp z,L_8A52		;8aa9
 	cp 016h		;8aac
@@ -1269,14 +1269,14 @@ L_8A8F:
 L_8AB7:
 	add a,004h		;8ab7
 	djnz L_8AB7		;8ab9
-	ld (iy+002h),a		;8abb
+	ld (iy+002h),a		;8abb   ; +0x02 dibujo
 tiro_vuela:		; Paso 1: vuela; en la fase especial, solo los del jugador del turno
 	cp 001h		;8abe
 	jp nz,tiro_clavado_paso		;8ac0   ; tiro_clavado_paso: Clavado
 	ld a,(0e235h)		;8ac3   ; 0xE235 turno en la fase especial
 	and a			;8ac6
 	jr nz,L_8AD0		;8ac7
-	ld a,(ix+01fh)		;8ac9
+	ld a,(ix+01fh)		;8ac9   ; +0x1F es el jugador 2
 	and a			;8acc
 	jp nz,L_8A52		;8acd
 L_8AD0:
@@ -1288,19 +1288,19 @@ L_8AD0:
 	cp 002h		;8ada
 	jr z,tiro_arriba		;8adc
 	inc (iy+00ah)		;8ade   ; abajo: 2 puntos por cuadro
-	inc (iy+00ah)		;8ae1
+	inc (iy+00ah)		;8ae1   ; +0x0A Y
 	ld bc,00e08h		;8ae4
 	jp tiro_choca		;8ae7   ; tiro_choca: Fuera de la pantalla, se acaba
 tiro_arriba:		; Arriba: 2 puntos por cuadro
-	dec (iy+00ah)		;8aea
-	dec (iy+00ah)		;8aed
+	dec (iy+00ah)		;8aea   ; +0x0A Y
+	dec (iy+00ah)		;8aed   ; +0x0A Y
 	ld bc,00208h		;8af0
 	jp tiro_choca		;8af3   ; tiro_choca: Fuera de la pantalla, se acaba
 tiro_izquierda:		; A la izquierda: 2 puntos y la curva de caida de b02:8CBE (el tipo 0x11 va recto)
-	ld a,(iy+004h)		;8af6
+	ld a,(iy+004h)		;8af6   ; +0x04 tipo (0x10 + objeto)
 	cp 011h		;8af9
 	jr z,tiro_x_izq		;8afb
-	ld a,(iy+00fh)		;8afd
+	ld a,(iy+00fh)		;8afd   ; +0x0F paso de la curva
 	cp 015h		;8b00
 	jr nc,curva_fin		;8b02
 	ld hl,08cbeh		;8b04
@@ -1311,12 +1311,12 @@ L_8B0B:
 	ld l,a			;8b0b
 	ld a,(hl)			;8b0c
 tiro_cae:		; Y + lo que diga la curva
-	add a,(iy+00ah)		;8b0d
-	ld (iy+00ah),a		;8b10
-	inc (iy+00fh)		;8b13
+	add a,(iy+00ah)		;8b0d   ; +0x0A Y
+	ld (iy+00ah),a		;8b10   ; +0x0A Y
+	inc (iy+00fh)		;8b13   ; +0x0F paso de la curva
 tiro_x_izq:		; X - 2 y mira la casilla de delante
-	dec (iy+00bh)		;8b16
-	dec (iy+00bh)		;8b19
+	dec (iy+00bh)		;8b16   ; +0x0B X
+	dec (iy+00bh)		;8b19   ; +0x0B X
 	ld a,b			;8b1c
 	cp 008h		;8b1d
 	jr nc,L_8B26		;8b1f
@@ -1330,18 +1330,18 @@ L_8B29:
 	ld bc,00802h		;8b2f
 	jr tiro_choca		;8b32
 curva_fin:		; Pasado el paso 0x15, cae 4 puntos por cuadro
-	ld (iy+00fh),01ch		;8b34
+	ld (iy+00fh),01ch		;8b34   ; +0x0F paso de la curva
 	ld a,004h		;8b38
 	jr tiro_cae		;8b3a
 L_8B3C:
-	ld (iy+00fh),01ch		;8b3c
+	ld (iy+00fh),01ch		;8b3c   ; +0x0F paso de la curva
 	ld a,004h		;8b40
 	jr L_8B5C		;8b42
 tiro_derecha:		; A la derecha, igual
-	ld a,(iy+004h)		;8b44
+	ld a,(iy+004h)		;8b44   ; +0x04 tipo (0x10 + objeto)
 	cp 011h		;8b47
 	jr z,L_8B65		;8b49
-	ld a,(iy+00fh)		;8b4b
+	ld a,(iy+00fh)		;8b4b   ; +0x0F paso de la curva
 	cp 01ch		;8b4e
 	ld b,a			;8b50
 	jr nc,L_8B3C		;8b51
@@ -1353,12 +1353,12 @@ L_8B5A:
 	ld l,a			;8b5a
 	ld a,(hl)			;8b5b
 L_8B5C:
-	add a,(iy+00ah)		;8b5c
-	ld (iy+00ah),a		;8b5f
-	inc (iy+00fh)		;8b62
+	add a,(iy+00ah)		;8b5c   ; +0x0A Y
+	ld (iy+00ah),a		;8b5f   ; +0x0A Y
+	inc (iy+00fh)		;8b62   ; +0x0F paso de la curva
 L_8B65:
-	inc (iy+00bh)		;8b65
-	inc (iy+00bh)		;8b68
+	inc (iy+00bh)		;8b65   ; +0x0B X
+	inc (iy+00bh)		;8b68   ; +0x0B X
 	ld a,b			;8b6b
 	cp 008h		;8b6c
 	jr nc,L_8B75		;8b6e
@@ -1371,16 +1371,16 @@ L_8B78:
 	jp nc,tiro_fuera		;8b7b   ; tiro_fuera: El tiro se acaba
 	ld bc,0080eh		;8b7e
 tiro_choca:		; Fuera de la pantalla, se acaba (b02:8D9B); si no, sprite y la casilla donde esta
-	ld a,(iy+00ah)		;8b81
+	ld a,(iy+00ah)		;8b81   ; +0x0A Y
 	cp 010h		;8b84
 	jp c,tiro_fuera		;8b86   ; tiro_fuera: El tiro se acaba
 	cp 0d8h		;8b89
 	jp nc,tiro_fuera		;8b8b   ; tiro_fuera: El tiro se acaba
-	ld (iy+000h),a		;8b8e
-	ld a,(iy+00bh)		;8b91
+	ld (iy+000h),a		;8b8e   ; +0x00 Y del sprite
+	ld a,(iy+00bh)		;8b91   ; +0x0B X
 	cp 0f0h		;8b94
 	jp nc,tiro_fuera		;8b96   ; tiro_fuera: El tiro se acaba
-	ld (iy+001h),a		;8b99
+	ld (iy+001h),a		;8b99   ; +0x01 X del sprite
 	push ix		;8b9c
 	push iy		;8b9e
 	pop ix		;8ba0
@@ -1391,38 +1391,38 @@ tiro_choca:		; Fuera de la pantalla, se acaba (b02:8D9B); si no, sprite y la cas
 	and 0f0h		;8bac   ; casillas 0xE0-0xEF: el tiro pasa a tipo 0x17
 	cp 0e0h		;8bae
 	jr nz,tiro_clava		;8bb0
-	ld (iy+004h),017h		;8bb2
-	ld (iy+006h),000h		;8bb6
+	ld (iy+004h),017h		;8bb2   ; +0x04 tipo (0x10 + objeto)
+	ld (iy+006h),000h		;8bb6   ; +0x06 cuadros
 	jp L_8A52		;8bba
 tiro_clava:		; Las paredes 0x50-0x6F se lo quedan: se guarda la casilla (+3, +0x0C); 0x60-0x6F cuentan dos pasos
 	cp 070h		;8bbd
 	jr nc,tiro_clavado		;8bbf
-	inc (iy+005h)		;8bc1
+	inc (iy+005h)		;8bc1   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 	cp 060h		;8bc4
 	jr c,L_8BCB		;8bc6
-	inc (iy+005h)		;8bc8
+	inc (iy+005h)		;8bc8   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 L_8BCB:
-	ld (iy+003h),h		;8bcb
+	ld (iy+003h),h		;8bcb   ; +0x03 casilla clavada (alta)
 	ld a,l			;8bce
 	and 0deh		;8bcf
-	ld (iy+00ch),a		;8bd1
+	ld (iy+00ch),a		;8bd1   ; +0x0C casilla clavada (baja)
 tiro_clavado:		; Clavado: dibujo + 0x10, vida 60 cuadros; los tipos 0x13 y 0x14 duran otra cosa (+6 = 4, 0x14)
-	inc (iy+005h)		;8bd4
-	ld a,(iy+002h)		;8bd7
+	inc (iy+005h)		;8bd4   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+	ld a,(iy+002h)		;8bd7   ; +0x02 dibujo
 	add a,010h		;8bda
-	ld (iy+002h),a		;8bdc
-	ld (iy+008h),03ch		;8bdf
-	ld (iy+009h),03ch		;8be3
-	ld (iy+006h),00ah		;8be7
-	ld a,(iy+004h)		;8beb
+	ld (iy+002h),a		;8bdc   ; +0x02 dibujo
+	ld (iy+008h),03ch		;8bdf   ; +0x08 vida
+	ld (iy+009h),03ch		;8be3   ; +0x09 vida (copia)
+	ld (iy+006h),00ah		;8be7   ; +0x06 cuadros
+	ld a,(iy+004h)		;8beb   ; +0x04 tipo (0x10 + objeto)
 	cp 014h		;8bee
 	jr z,L_8BFE		;8bf0
 	cp 013h		;8bf2
 	jp nz,L_8A52		;8bf4
-	ld (iy+006h),004h		;8bf7
+	ld (iy+006h),004h		;8bf7   ; +0x06 cuadros
 	jp L_8A52		;8bfb
 L_8BFE:
-	ld (iy+006h),014h		;8bfe
+	ld (iy+006h),014h		;8bfe   ; +0x06 cuadros
 	jp L_8A52		;8c02
 tiro_contra_tiro:		; Con el traje 2, un tiro que alcanza a otro clavado en la misma direccion se clava encima (paso 4)
 	ld a,(0e025h)		;8c05   ; 0xE025 traje de los jugadores (0-2)
@@ -1435,19 +1435,19 @@ L_8C14:
 	ld a,(ix+004h)		;8c14
 	and a			;8c17
 	jr z,L_8C3D		;8c18
-	ld a,(ix+005h)		;8c1a
+	ld a,(ix+005h)		;8c1a   ; +0x05 paso de la animacion
 	cp 002h		;8c1d
 	jr c,L_8C3D		;8c1f
-	ld a,(iy+007h)		;8c21
-	ld c,(ix+007h)		;8c24
+	ld a,(iy+007h)		;8c21   ; +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
+	ld c,(ix+007h)		;8c24   ; +0x07 paso del salto
 	cp c			;8c27
 	jr nz,L_8C3D		;8c28
 	call cerca_segun_direccion		;8c2a   ; cerca_segun_direccion: Cy = 0 si el tiro IY esta pegado al IX en su direccion
 	jr c,L_8C3D		;8c2d
-	ld (iy+005h),004h		;8c2f
+	ld (iy+005h),004h		;8c2f   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 	push ix		;8c33
 	pop hl			;8c35   ; HL = la ficha
-	ld (iy+00ch),l		;8c36
+	ld (iy+00ch),l		;8c36   ; +0x0C casilla clavada (baja)
 	pop ix		;8c39
 	jr tiro_clavado		;8c3b
 L_8C3D:
@@ -1458,23 +1458,23 @@ L_8C3D:
 L_8C46:
 	jp L_8A52		;8c46
 cerca_segun_direccion:		; Cy = 0 si el tiro IY esta pegado al IX en su direccion (12 puntos delante y 4 a los lados)
-	and a			;8c49
+	and a			;8c49   ; 0: a la izquierda
 	jr z,L_8C58		;8c4a
-	cp 001h		;8c4c
+	cp 001h		;8c4c   ; 1: a la derecha
 	jr z,L_8C74		;8c4e
-	cp 002h		;8c50
+	cp 002h		;8c50   ; 2: arriba
 	jr z,L_8C81		;8c52
-	cp 003h		;8c54
+	cp 003h		;8c54   ; 3: abajo
 	jr L_8C9D		;8c56
 L_8C58:
-	ld a,(iy+00bh)		;8c58
-	ld c,(ix+00bh)		;8c5b
+	ld a,(iy+00bh)		;8c58   ; +0x0B X
+	ld c,(ix+00bh)		;8c5b   ; +0x0B X
 	sub c			;8c5e
 	cp 00ch		;8c5f
 	jr nc,lejos		;8c61
 L_8C63:
-	ld a,(iy+00ah)		;8c63
-	ld c,(ix+00ah)		;8c66
+	ld a,(iy+00ah)		;8c63   ; +0x0A Y
+	ld c,(ix+00ah)		;8c66   ; +0x0A Y de los pies
 	sub c			;8c69
 	cp 0fch		;8c6a
 	jr nc,cerca		;8c6c
@@ -1482,21 +1482,21 @@ L_8C63:
 	jr nc,lejos		;8c70
 	jr cerca		;8c72
 L_8C74:
-	ld a,(iy+00bh)		;8c74
-	ld c,(ix+00bh)		;8c77
+	ld a,(iy+00bh)		;8c74   ; +0x0B X
+	ld c,(ix+00bh)		;8c77   ; +0x0B X
 	sub c			;8c7a
 	cp 0f4h		;8c7b
 	jr c,lejos		;8c7d
 	jr L_8C63		;8c7f
 L_8C81:
-	ld a,(iy+00ah)		;8c81
-	ld c,(ix+00ah)		;8c84
+	ld a,(iy+00ah)		;8c81   ; +0x0A Y
+	ld c,(ix+00ah)		;8c84   ; +0x0A Y de los pies
 	sub c			;8c87
 	cp 00ch		;8c88
 	jr nc,lejos		;8c8a
 L_8C8C:
-	ld a,(iy+00bh)		;8c8c
-	ld c,(ix+00bh)		;8c8f
+	ld a,(iy+00bh)		;8c8c   ; +0x0B X
+	ld c,(ix+00bh)		;8c8f   ; +0x0B X
 	sub c			;8c92
 	cp 0fch		;8c93
 	jr nc,cerca		;8c95
@@ -1504,8 +1504,8 @@ L_8C8C:
 	jr nc,lejos		;8c99
 	jr cerca		;8c9b
 L_8C9D:
-	ld a,(iy+00ah)		;8c9d
-	ld c,(ix+00ah)		;8ca0
+	ld a,(iy+00ah)		;8c9d   ; +0x0A Y
+	ld c,(ix+00ah)		;8ca0   ; +0x0A Y de los pies
 	sub c			;8ca3
 	cp 0f4h		;8ca4
 	jr c,lejos		;8ca6
@@ -1543,16 +1543,16 @@ tiro_clavado_paso:		; Clavado: se puede pisar (+0x0E) si el jugador IX tiene los
 	ld a,(iy+007h)		;8cdb   ; los que apuntan arriba no se pisan
 	cp 002h		;8cde
 	jr z,no_se_pisa		;8ce0
-	ld b,(iy+00ah)		;8ce2
-	ld a,(ix+00ah)		;8ce5
+	ld b,(iy+00ah)		;8ce2   ; +0x0A Y
+	ld a,(ix+00ah)		;8ce5   ; +0x0A Y de los pies
 	sub b			;8ce8
 	cp 004h		;8ce9
 	jr nz,no_se_pisa		;8ceb
 	ld a,(iy+007h)		;8ced   ; los clavados hacia abajo, 8 puntos a cada lado; los de lado, 12
 	cp 003h		;8cf0
 	jr z,L_8D05		;8cf2
-	ld a,(iy+00bh)		;8cf4
-	ld b,(ix+00bh)		;8cf7
+	ld a,(iy+00bh)		;8cf4   ; +0x0B X
+	ld b,(ix+00bh)		;8cf7   ; +0x0B X
 	sub b			;8cfa
 	cp 00ch		;8cfb
 	jr c,L_8D14		;8cfd
@@ -1560,32 +1560,32 @@ tiro_clavado_paso:		; Clavado: se puede pisar (+0x0E) si el jugador IX tiene los
 	jr c,no_se_pisa		;8d01
 	jr L_8D14		;8d03
 L_8D05:
-	ld a,(iy+00bh)		;8d05
-	ld b,(ix+00bh)		;8d08
+	ld a,(iy+00bh)		;8d05   ; +0x0B X
+	ld b,(ix+00bh)		;8d08   ; +0x0B X
 	sub b			;8d0b
 	cp 008h		;8d0c
 	jr c,L_8D14		;8d0e
 	cp 0fah		;8d10
 	jr c,no_se_pisa		;8d12
 L_8D14:
-	ld (iy+00eh),001h		;8d14
+	ld (iy+00eh),001h		;8d14   ; +0x0E se puede pisar
 	jr L_8D1E		;8d18
 no_se_pisa:		; No
-	ld (iy+00eh),000h		;8d1a
+	ld (iy+00eh),000h		;8d1a   ; +0x0E se puede pisar
 L_8D1E:
 	ld a,(iy+005h)		;8d1e   ; paso 5: encima de otro tiro (b02:8DA1); si su pared ya no esta (< 0x50) cae
 	cp 003h		;8d21
 	jr c,tiro_dibuja		;8d23
 	cp 005h		;8d25
 	jr z,tiro_sobre_otro		;8d27
-	ld l,(iy+00ch)		;8d29
-	ld h,(iy+003h)		;8d2c
+	ld l,(iy+00ch)		;8d29   ; +0x0C casilla clavada (baja)
+	ld h,(iy+003h)		;8d2c   ; +0x03 casilla clavada (alta)
 	ld a,(hl)			;8d2f
 	cp 050h		;8d30   ; pared? (las casillas de 0x50 en adelante)
 	jr c,tiro_fuera		;8d32
 	cp 060h		;8d34   ; pared 0x60-0x6F: paso 4
 	jr c,L_8D3C		;8d36
-	ld (iy+005h),004h		;8d38
+	ld (iy+005h),004h		;8d38   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 L_8D3C:
 	call pared_pisada		;8d3c   ; b02:8EFD: si toca, se acaba
 	jr c,tiro_fuera		;8d3f
@@ -1593,67 +1593,67 @@ tiro_dibuja:		; Sprite en su sitio; en los 3 ultimos pasos de vida parpadea
 	ld a,(0e235h)		;8d41   ; 0xE235 turno en la fase especial
 	and a			;8d44
 	jr nz,L_8D4E		;8d45
-	ld a,(ix+01fh)		;8d47
+	ld a,(ix+01fh)		;8d47   ; +0x1F es el jugador 2
 	and a			;8d4a
 	jp nz,L_8A52		;8d4b
 L_8D4E:
-	ld a,(iy+00ah)		;8d4e
-	ld (iy+000h),a		;8d51
-	ld a,(iy+00bh)		;8d54
-	ld (iy+001h),a		;8d57
-	ld a,(iy+00ah)		;8d5a
+	ld a,(iy+00ah)		;8d4e   ; +0x0A Y
+	ld (iy+000h),a		;8d51   ; +0x00 Y del sprite
+	ld a,(iy+00bh)		;8d54   ; +0x0B X
+	ld (iy+001h),a		;8d57   ; +0x01 X del sprite
+	ld a,(iy+00ah)		;8d5a   ; +0x0A Y
 	cp 0e0h		;8d5d
 	jr nc,tiro_fuera		;8d5f
 	cp 008h		;8d61
 	jr c,tiro_fuera		;8d63
-	ld a,(iy+006h)		;8d65
+	ld a,(iy+006h)		;8d65   ; +0x06 cuadros
 	cp 003h		;8d68
 	jr nc,L_8D77		;8d6a
-	ld a,(iy+008h)		;8d6c
+	ld a,(iy+008h)		;8d6c   ; +0x08 vida
 	and 001h		;8d6f
 	jr nz,L_8D77		;8d71
-	ld (iy+000h),0ech		;8d73   ; sprite fuera (Y 0xEC)
+	ld (iy+000h),0ech		;8d73   ; +0x00 Y del sprite
 L_8D77:
 	dec (iy+008h)		;8d77   ; la vida (+8, recargada con +9) baja +6 veces; al acabar, se va
 	jp nz,L_8A52		;8d7a
-	ld a,(iy+009h)		;8d7d
-	ld (iy+008h),a		;8d80
-	dec (iy+006h)		;8d83
+	ld a,(iy+009h)		;8d7d   ; +0x09 vida (copia)
+	ld (iy+008h),a		;8d80   ; +0x08 vida
+	dec (iy+006h)		;8d83   ; +0x06 cuadros
 	jp nz,L_8A52		;8d86
 	ld a,(iy+004h)		;8d89   ; la bomba (0x13) al acabarse no se va: explota (tipo 0x15)
 	cp 013h		;8d8c
 	jr nz,tiro_fuera		;8d8e
-	ld (iy+006h),000h		;8d90
-	ld (iy+004h),015h		;8d94
+	ld (iy+006h),000h		;8d90   ; +0x06 cuadros
+	ld (iy+004h),015h		;8d94   ; +0x04 tipo (0x10 + objeto)
 	jp L_8A52		;8d98
 tiro_fuera:		; El tiro se acaba (b03:A1E7)
 	call 0a1e7h		;8d9b   ; b03 borra_cosa: Borra la ficha de 16 bytes IY y quita su sprite
 	jp L_8A52		;8d9e
 tiro_sobre_otro:		; Encima de otro tiro: vive lo que el de debajo + 4 y, si lo pisan, lo pisan a los dos
 	ld hl,0e700h		;8da1   ; 0xE700 objetos-sprite (32 x 16 bytes)
-	ld l,(iy+00ch)		;8da4
+	ld l,(iy+00ch)		;8da4   ; +0x0C casilla clavada (baja)
 	push ix		;8da7
 	push hl			;8da9
 	pop ix		;8daa
 	ld a,(ix+004h)		;8dac
 	and a			;8daf
 	jr z,tiro_sobre_nada		;8db0
-	ld a,(iy+007h)		;8db2
+	ld a,(iy+007h)		;8db2   ; +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 	call cerca_segun_direccion		;8db5   ; cerca_segun_direccion: Cy = 0 si el tiro IY esta pegado al IX en su direccion
 	jr c,tiro_sobre_nada		;8db8
-	ld a,(ix+008h)		;8dba
+	ld a,(ix+008h)		;8dba   ; +0x08 salto/caida (0 nada, 1 sube, 2 baja)
 	add a,004h		;8dbd
-	ld (iy+008h),a		;8dbf
-	ld a,(ix+006h)		;8dc2
-	ld (iy+006h),a		;8dc5
-	ld a,(ix+009h)		;8dc8
-	ld (iy+009h),a		;8dcb
-	ld a,(iy+00dh)		;8dce
+	ld (iy+008h),a		;8dbf   ; +0x08 vida
+	ld a,(ix+006h)		;8dc2   ; +0x06 salto (0 no, 1 sube, 2 baja)
+	ld (iy+006h),a		;8dc5   ; +0x06 cuadros
+	ld a,(ix+009h)		;8dc8   ; +0x09 en el aire
+	ld (iy+009h),a		;8dcb   ; +0x09 vida (copia)
+	ld a,(iy+00dh)		;8dce   ; +0x0D lo pisan
 	and a			;8dd1
 	jr z,L_8DD8		;8dd2
-	ld (ix+00dh),001h		;8dd4
+	ld (ix+00dh),001h		;8dd4   ; +0x0D mira a la izquierda
 L_8DD8:
-	ld (iy+00dh),000h		;8dd8
+	ld (iy+00dh),000h		;8dd8   ; +0x0D lo pisan
 	pop ix		;8ddc
 	jp tiro_dibuja		;8dde   ; tiro_dibuja: Sprite en su sitio
 tiro_sobre_nada:		; El de debajo ya no esta: fuera
@@ -1664,74 +1664,74 @@ tiro_sobre_nada:		; El de debajo ya no esta: fuera
 ; ===== Explosiones =====
 ; ----------------------------------------------------------------------
 explosion:		; Tipos 0x15 (bomba, 32 cuadros) y 0x16 (6 cuadros): dibujo 0x74, se corre 6 puntos en su direccion
-	ld a,(iy+006h)		;8de5
+	ld a,(iy+006h)		;8de5   ; +0x06 cuadros
 	and a			;8de8
 	jr nz,explosion_paso		;8de9
-	inc (iy+006h)		;8deb
-	ld a,(iy+004h)		;8dee
+	inc (iy+006h)		;8deb   ; +0x06 cuadros
+	ld a,(iy+004h)		;8dee   ; +0x04 tipo (0x10 + objeto)
 	cp 016h		;8df1
 	jr nz,L_8DFB		;8df3
-	ld (iy+008h),006h		;8df5
+	ld (iy+008h),006h		;8df5   ; +0x08 vida
 	jr L_8DFF		;8df9
 L_8DFB:
-	ld (iy+008h),020h		;8dfb
+	ld (iy+008h),020h		;8dfb   ; +0x08 vida
 L_8DFF:
-	ld (iy+002h),074h		;8dff
-	ld a,(iy+007h)		;8e03
+	ld (iy+002h),074h		;8dff   ; +0x02 dibujo
+	ld a,(iy+007h)		;8e03   ; +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 	and a			;8e06
 	jr z,L_8E1E		;8e07
 	cp 001h		;8e09
 	jr z,L_8E2B		;8e0b
 	cp 002h		;8e0d
 	jr z,L_8E38		;8e0f
-	ld a,(iy+00ah)		;8e11
+	ld a,(iy+00ah)		;8e11   ; +0x0A Y
 	add a,006h		;8e14
-	ld (iy+00ah),a		;8e16
-	ld (iy+000h),a		;8e19
+	ld (iy+00ah),a		;8e16   ; +0x0A Y
+	ld (iy+000h),a		;8e19   ; +0x00 Y del sprite
 	jr L_8E43		;8e1c
 L_8E1E:
-	ld a,(iy+00bh)		;8e1e
+	ld a,(iy+00bh)		;8e1e   ; +0x0B X
 	sub 006h		;8e21
-	ld (iy+00bh),a		;8e23
-	ld (iy+001h),a		;8e26
+	ld (iy+00bh),a		;8e23   ; +0x0B X
+	ld (iy+001h),a		;8e26   ; +0x01 X del sprite
 	jr L_8E43		;8e29
 L_8E2B:
-	ld a,(iy+00bh)		;8e2b
+	ld a,(iy+00bh)		;8e2b   ; +0x0B X
 	add a,006h		;8e2e
-	ld (iy+00bh),a		;8e30
-	ld (iy+001h),a		;8e33
+	ld (iy+00bh),a		;8e30   ; +0x0B X
+	ld (iy+001h),a		;8e33   ; +0x01 X del sprite
 	jr L_8E43		;8e36
 L_8E38:
-	ld a,(iy+00ah)		;8e38
+	ld a,(iy+00ah)		;8e38   ; +0x0A Y
 	sub 006h		;8e3b
-	ld (iy+00ah),a		;8e3d
-	ld (iy+000h),a		;8e40
+	ld (iy+00ah),a		;8e3d   ; +0x0A Y
+	ld (iy+000h),a		;8e40   ; +0x00 Y del sprite
 L_8E43:
 	ld a,002h		;8e43
 	jp L_8A88		;8e45
 explosion_paso:		; Al cuarto cuadro, si estaba clavada (paso >= 3), sonido 6 y rompe su casilla (b02:8F88)
 	cp 004h		;8e48
 	jr nz,L_8E61		;8e4a
-	ld a,(iy+005h)		;8e4c
+	ld a,(iy+005h)		;8e4c   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 	cp 003h		;8e4f
 	jr c,L_8E61		;8e51
 	ld a,006h		;8e53
 	call 05868h		;8e55   ; pide_sonido: Efecto A
-	ld l,(iy+00ch)		;8e58
-	ld h,(iy+003h)		;8e5b
+	ld l,(iy+00ch)		;8e58   ; +0x0C casilla clavada (baja)
+	ld h,(iy+003h)		;8e5b   ; +0x03 casilla clavada (alta)
 	call rompe_casilla		;8e5e   ; rompe_casilla: Quita la casilla HL y rehace los bordes de las de alrededor con el jue
 L_8E61:
 	inc (iy+006h)		;8e61   ; parpadeo de dibujo 0x74 / 0x78 cada 4 cuadros
-	dec (iy+008h)		;8e64
+	dec (iy+008h)		;8e64   ; +0x08 vida
 	jp z,tiro_fuera		;8e67   ; tiro_fuera: El tiro se acaba
-	ld a,(iy+008h)		;8e6a
+	ld a,(iy+008h)		;8e6a   ; +0x08 vida
 	and 004h		;8e6d
 	add a,074h		;8e6f
-	ld (iy+002h),a		;8e71
-	ld a,(iy+00ah)		;8e74
-	ld (iy+000h),a		;8e77
-	ld a,(iy+00bh)		;8e7a
-	ld (iy+001h),a		;8e7d
+	ld (iy+002h),a		;8e71   ; +0x02 dibujo
+	ld a,(iy+00ah)		;8e74   ; +0x0A Y
+	ld (iy+000h),a		;8e77   ; +0x00 Y del sprite
+	ld a,(iy+00bh)		;8e7a   ; +0x0B X
+	ld (iy+001h),a		;8e7d   ; +0x01 X del sprite
 	ld b,(ix+00bh)		;8e80   ; si el jugador esta a menos de 14 puntos (en X y en Y, contando su altura), muere (0xE61B = 1); la 0x16 no mata
 	sub b			;8e83
 	cp 0f2h		;8e84
@@ -1739,80 +1739,80 @@ L_8E61:
 	cp 00eh		;8e88
 	jp nc,L_8A52		;8e8a
 L_8E8D:
-	ld a,(ix+00ah)		;8e8d
+	ld a,(ix+00ah)		;8e8d   ; +0x0A Y de los pies
 	sub 010h		;8e90
 	ld b,a			;8e92
-	ld a,(iy+00ah)		;8e93
+	ld a,(iy+00ah)		;8e93   ; +0x0A Y
 	sub b			;8e96
 	cp 0f2h		;8e97
 	jr nc,L_8EA0		;8e99
 	cp 00eh		;8e9b
 	jp nc,L_8A52		;8e9d
 L_8EA0:
-	ld a,(iy+004h)		;8ea0
+	ld a,(iy+004h)		;8ea0   ; +0x04 tipo (0x10 + objeto)
 	cp 016h		;8ea3
 	jp z,L_8A52		;8ea5
 	ld a,001h		;8ea8
 	ld (0e61bh),a		;8eaa   ; 0xE61B vida perdida o tiempo acabado
 	jp L_8A52		;8ead
 tiro_rebota:		; Tipo 0x17 (choco con una casilla 0xE0-0xEF): cae en diagonal 8 cuadros y se va
-	ld a,(iy+007h)		;8eb0
+	ld a,(iy+007h)		;8eb0   ; +0x07 direccion (0 izq, 1 der, 2 arriba, 3 abajo)
 	and a			;8eb3
 	jr nz,L_8EBE		;8eb4
-	inc (iy+00ah)		;8eb6
-	inc (iy+00bh)		;8eb9
+	inc (iy+00ah)		;8eb6   ; +0x0A Y
+	inc (iy+00bh)		;8eb9   ; +0x0B X
 	jr L_8ED6		;8ebc
 L_8EBE:
 	cp 001h		;8ebe
 	jr nz,L_8ECA		;8ec0
-	inc (iy+00ah)		;8ec2
-	dec (iy+00bh)		;8ec5
+	inc (iy+00ah)		;8ec2   ; +0x0A Y
+	dec (iy+00bh)		;8ec5   ; +0x0B X
 	jr L_8ED6		;8ec8
 L_8ECA:
 	cp 002h		;8eca
 	jr nz,L_8ED3		;8ecc
-	inc (iy+00ah)		;8ece
+	inc (iy+00ah)		;8ece   ; +0x0A Y
 	jr L_8ED6		;8ed1
 L_8ED3:
-	dec (iy+00ah)		;8ed3
+	dec (iy+00ah)		;8ed3   ; +0x0A Y
 L_8ED6:
-	ld a,(iy+00ah)		;8ed6
+	ld a,(iy+00ah)		;8ed6   ; +0x0A Y
 	cp 018h		;8ed9
 	jp c,tiro_fuera		;8edb   ; tiro_fuera: El tiro se acaba
 	cp 0d8h		;8ede
 	jp nc,tiro_fuera		;8ee0   ; tiro_fuera: El tiro se acaba
-	inc (iy+006h)		;8ee3
-	ld a,(iy+006h)		;8ee6
+	inc (iy+006h)		;8ee3   ; +0x06 cuadros
+	ld a,(iy+006h)		;8ee6   ; +0x06 cuadros
 	cp 008h		;8ee9
 	jp nc,tiro_fuera		;8eeb   ; tiro_fuera: El tiro se acaba
-	ld a,(iy+00bh)		;8eee
-	ld (iy+001h),a		;8ef1
-	ld a,(iy+00ah)		;8ef4
-	ld (iy+000h),a		;8ef7
+	ld a,(iy+00bh)		;8eee   ; +0x0B X
+	ld (iy+001h),a		;8ef1   ; +0x01 X del sprite
+	ld a,(iy+00ah)		;8ef4   ; +0x0A Y
+	ld (iy+000h),a		;8ef7   ; +0x00 Y del sprite
 	jp L_8A52		;8efa
 
 ; ----------------------------------------------------------------------
 ; ===== Las paredes que se rompen =====
 ; ----------------------------------------------------------------------
 pared_pisada:		; Tiro clavado y pisado (+0x0D): paso 3 -> la pared se agrieta (sus 2 x 2 casillas + 0x10); paso 4 -> se rompe
-	ld a,(iy+005h)		;8efd
-	cp 003h		;8f00
+	ld a,(iy+005h)		;8efd   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
+	cp 003h		;8f00   ; paso 3: agrietar; 4: romper
 	jr nz,pared_rompe		;8f02
-	ld a,(iy+00dh)		;8f04
-	and a			;8f07
+	ld a,(iy+00dh)		;8f04   ; +0x0D lo pisan
+	and a			;8f07   ; sin pisar, nada
 	ret z			;8f08
 	ld a,(iy+004h)		;8f09   ; el tipo 0x12 no agrieta
-	cp 012h		;8f0c
+	cp 012h		;8f0c   ; el 0x12 no
 	ret z			;8f0e
-	ld (iy+00dh),000h		;8f0f
-	inc (iy+005h)		;8f13
+	ld (iy+00dh),000h		;8f0f   ; +0x0D lo pisan
+	inc (iy+005h)		;8f13   ; +0x05 paso (0 nuevo, 1 vuela, 2-3 clavado, 4 sobre otro)
 	ld l,(iy+00ch)		;8f16   ; la casilla (+3, +0x0C) y su juego de letras (el bit 7 de la de 0x1000 mas alla)
-	ld h,(iy+003h)		;8f19
-	push hl			;8f1c
+	ld h,(iy+003h)		;8f19   ; +0x03 casilla clavada (alta)
+	push hl			;8f1c   ; la casilla clavada
 	ld a,(hl)			;8f1d
-	sub 050h		;8f1e
+	sub 050h		;8f1e   ; el tipo de pared (casilla - 0x50)
 	ld b,a			;8f20
-	ld de,01000h		;8f21
+	ld de,01000h		;8f21   ; + 2 si el bit 7 de su Y de letras (otro juego)
 	add hl,de			;8f24
 	ld a,(hl)			;8f25
 	and 080h		;8f26
@@ -1822,10 +1822,10 @@ pared_pisada:		; Tiro clavado y pisado (+0x0D): paso 3 -> la pared se agrieta (s
 	ld b,a			;8f2b
 	pop hl			;8f2c
 	push hl			;8f2d   ; las cuatro casillas del bloque + 0x10, + 0x11, + 0x12, + 0x13: el dibujo agrietado
-	ld a,(hl)			;8f2e
+	ld a,(hl)			;8f2e   ; las cuatro casillas del bloque, + 0x10: el dibujo agrietado
 	add a,010h		;8f2f
 	ld (hl),a			;8f31
-	inc hl			;8f32
+	inc hl			;8f32   ; la de la derecha + 1
 	inc a			;8f33
 	ld (hl),a			;8f34
 	ld de,0001fh		;8f35
@@ -1842,14 +1842,14 @@ pared_pisada:		; Tiro clavado y pisado (+0x0D): paso 3 -> la pared se agrieta (s
 	jr nc,L_8F47		;8f44
 	inc d			;8f46
 L_8F47:
-	ld e,a			;8f47
+	ld e,a			;8f47   ; el puntero al dibujo agrietado de este tipo
 	ld a,(de)			;8f48
 	ld c,a			;8f49
 	inc de			;8f4a
 	ld a,(de)			;8f4b
 	ld d,a			;8f4c
 	ld e,c			;8f4d
-	push de			;8f4e
+	push de			;8f4e   ; la casilla de la pantalla: 0x340 - (0xCB00 - sitio)
 	ex de,hl			;8f4f
 	ld hl,0cb00h		;8f50   ; el mapa: la fila de abajo del todo
 	and a			;8f53
@@ -1858,11 +1858,11 @@ L_8F47:
 	ld hl,00340h		;8f57
 	and a			;8f5a
 	sbc hl,de		;8f5b
-	ld a,h			;8f5d
+	ld a,h			;8f5d   ; sin salirse de los 0x400
 	and 003h		;8f5e
 	ld h,a			;8f60
 	pop de			;8f61
-	xor a			;8f62
+	xor a			;8f62   ; pagina 0
 	ld (0e62ch),a		;8f63
 	call dibujo_letras		;8f66   ; dibujo_letras: Un dibujo de letras en la casilla HL
 	ld a,001h		;8f69   ; sonido 1; Cy = 0: el tiro sigue
@@ -1872,15 +1872,15 @@ L_8F47:
 pared_rompe:		; Paso 4 y pisado: la pared se rompe (b02:8F88)
 	cp 004h		;8f70
 	ret nz			;8f72
-	ld a,(iy+00dh)		;8f73
+	ld a,(iy+00dh)		;8f73   ; +0x0D lo pisan
 	and a			;8f76
 	ret z			;8f77
-	ld a,(iy+004h)		;8f78
+	ld a,(iy+004h)		;8f78   ; +0x04 tipo (0x10 + objeto)
 	cp 012h		;8f7b
 	ret z			;8f7d
-	ld (iy+00dh),000h		;8f7e
-	ld l,(iy+00ch)		;8f82
-	ld h,(iy+003h)		;8f85
+	ld (iy+00dh),000h		;8f7e   ; +0x0D lo pisan
+	ld l,(iy+00ch)		;8f82   ; +0x0C casilla clavada (baja)
+	ld h,(iy+003h)		;8f85   ; +0x03 casilla clavada (alta)
 rompe_casilla:		; Quita la casilla HL y rehace los bordes de las de alrededor con el juego de la decena de fases (b02:9184; contrarreloj b02:9190)
 	push hl			;8f88
 	call 050bah		;8f89   ; orden_letras: Copia en 0xE650 la orden de b0
@@ -1913,58 +1913,58 @@ L_8FAD:
 L_8FB1:
 	ld a,(de)			;8fb1   ; el primer byte del juego: la Y de las letras
 	ld (0e032h),a		;8fb2   ; 0xE032 Y de las letras en la pagina 3
-	pop hl			;8fb5
-	push hl			;8fb6
+	pop hl			;8fb5   ; la casilla de arriba a la izquierda
+	push hl			;8fb6   ; guarda la casilla
 	inc de			;8fb7
-	push de			;8fb8
+	push de			;8fb8   ; y el juego
 	call borde_arriba_izq		;8fb9   ; las nueve casillas del 3 x 3, cada una con su regla (b02:9007 ... b02:90D2)
 	pop de			;8fbc
 	pop hl			;8fbd
-	inc hl			;8fbe
+	inc hl			;8fbe   ; la de arriba
 	push hl			;8fbf
 	push de			;8fc0
 	call borde_arriba		;8fc1   ; borde_arriba: Casilla de arriba
 	pop de			;8fc4
 	pop hl			;8fc5
-	inc hl			;8fc6
+	inc hl			;8fc6   ; la de arriba a la derecha
 	push hl			;8fc7
 	push de			;8fc8
 	call borde_arriba_der		;8fc9   ; borde_arriba_der: Casilla de arriba a la derecha
 	pop de			;8fcc
 	pop hl			;8fcd
-	ld bc,0001eh		;8fce
-	add hl,bc			;8fd1
+	ld bc,0001eh		;8fce   ; fila siguiente: 30 mas (la de la izquierda)
+	add hl,bc			;8fd1   ; + 30: la fila de abajo, a la izquierda
 	push hl			;8fd2
 	push de			;8fd3
 	call borde_izq		;8fd4   ; borde_izq: Casilla de la izquierda
 	pop de			;8fd7
 	pop hl			;8fd8
-	inc hl			;8fd9
+	inc hl			;8fd9   ; la del centro
 	push hl			;8fda
 	push de			;8fdb
 	call borde_centro		;8fdc   ; borde_centro: La del centro
 	pop de			;8fdf
 	pop hl			;8fe0
-	inc hl			;8fe1
+	inc hl			;8fe1   ; la de la derecha
 	push hl			;8fe2
 	push de			;8fe3
 	call borde_der		;8fe4   ; borde_der: Casilla de la derecha
 	pop de			;8fe7
 	pop hl			;8fe8
-	ld bc,0001eh		;8fe9
+	ld bc,0001eh		;8fe9   ; fila siguiente: abajo a la izquierda
 	add hl,bc			;8fec
 	push hl			;8fed
 	push de			;8fee
 	call borde_abajo_izq		;8fef   ; borde_abajo_izq: Abajo a la izquierda
 	pop de			;8ff2
 	pop hl			;8ff3
-	inc hl			;8ff4
+	inc hl			;8ff4   ; abajo
 	push hl			;8ff5
 	push de			;8ff6
 	call borde_abajo		;8ff7   ; borde_abajo: Abajo
 	pop de			;8ffa
 	pop hl			;8ffb
-	inc hl			;8ffc
+	inc hl			;8ffc   ; abajo a la derecha
 	call borde_abajo_der		;8ffd   ; borde_abajo_der: Abajo a la derecha
 	ld a,001h		;9000   ; sonido 1; Cy = 1: el tiro se acaba
 	call 05868h		;9002   ; pide_sonido: Efecto A
@@ -2024,9 +2024,9 @@ borde_1:		; Dibujo +1
 	jr pon_borde		;9046
 borde_arriba:		; Casilla de arriba (juego + 4)
 	push hl			;9048
-	ld bc,0ffe0h		;9049
+	ld bc,0ffe0h		;9049   ; la casilla de encima (32 menos)
 	add hl,bc			;904c
-	ld a,e			;904d
+	ld a,e			;904d   ; el dibujo + 4: los del borde de arriba
 	add a,004h		;904e
 	jr nc,L_9053		;9050
 	inc d			;9052
@@ -2285,13 +2285,13 @@ dibuja_guion:		; Dibuja un guion de piezas (DE) hasta 0xFF; 0xFE nn nn: llama a 
 	call pieza		;91c3   ; pieza: Una pieza
 	jr dibuja_guion		;91c6
 guion_llamada:		; El guion de la direccion que sigue, y vuelve
-	ld a,(de)			;91c8
+	ld a,(de)			;91c8   ; el puntero al guion llamado
 	inc de			;91c9
 	ld l,a			;91ca
 	ld a,(de)			;91cb
 	inc de			;91cc
 	ld h,a			;91cd
-	push de			;91ce
+	push de			;91ce   ; guarda donde sigue este
 	ex de,hl			;91cf
 L_91D0:
 	ld a,(de)			;91d0
@@ -2308,14 +2308,14 @@ pieza:		; Una pieza: fila (A, con el bit 7 = repetida en mosaico) y columna; el 
 	jr c,pieza_simple		;91e0
 	sub 080h		;91e2   ; repetida: fila, sitio en el mapa (b02:92FA), dibujo, veces en alto y en ancho
 	call sitio_en_mapa		;91e4   ; sitio_en_mapa: HL = 0xC000 + fila A * 32 + columna
-	ld (0e631h),hl		;91e7
+	ld (0e631h),hl		;91e7   ; 0xE631 pieza: sitio de la fila
 	ld a,(de)			;91ea
 	inc de			;91eb
 	ld l,a			;91ec
 	ld a,(de)			;91ed
 	inc de			;91ee
 	ld h,a			;91ef
-	ld (0e623h),de		;91f0   ; 0xE623 bonificacion: decenas
+	ld (0e623h),de		;91f0   ; 0xE623 donde sigue el guion
 	ex de,hl			;91f4
 	ld a,(de)			;91f5   ; bit 0 del primer byte: letras normales (b0:50BA) o las de 0x98 (b0:50CC)
 	push de			;91f6
@@ -2334,31 +2334,31 @@ L_9204:
 	ld (0e032h),a		;9209   ; 0xE032 Y de las letras en la pagina 3
 	ld a,(de)			;920c
 	inc de			;920d
-	ld (0e621h),a		;920e   ; 0xE621 ya ha salido una cifra
-	ld (0e625h),a		;9211   ; 0xE625 cifra que gira
-	ld (0e635h),a		;9214
+	ld (0e621h),a		;920e   ; 0xE621 pieza: filas que quedan
+	ld (0e625h),a		;9211   ; 0xE625 alto del dibujo
+	ld (0e635h),a		;9214   ; 0xE635 filas del dibujo que quedan
 	ld a,(de)			;9217
 	inc de			;9218
-	ld (0e622h),a		;9219   ; 0xE622 bonificacion: centenas
-	ld (0e626h),a		;921c
-	ld (0e627h),de		;921f
-	ld (0e633h),de		;9223
+	ld (0e622h),a		;9219   ; 0xE622 pieza: columnas
+	ld (0e626h),a		;921c   ; 0xE626 ancho del dibujo
+	ld (0e627h),de		;921f   ; 0xE627 principio del dibujo
+	ld (0e633h),de		;9223   ; 0xE633 fila del dibujo
 	jp pieza_filas		;9227   ; pieza_filas: Fila a fila
 pieza_simple:		; Pieza de una vez: alto, ancho y el dibujo
 	call sitio_en_mapa		;922a   ; sitio_en_mapa: HL = 0xC000 + fila A * 32 + columna
-	ld (0e631h),hl		;922d
+	ld (0e631h),hl		;922d   ; 0xE631 pieza: sitio de la fila
 	ld a,(de)			;9230
 	inc de			;9231
-	ld (0e621h),a		;9232   ; 0xE621 ya ha salido una cifra
+	ld (0e621h),a		;9232   ; 0xE621 pieza: filas que quedan
 	ld a,(de)			;9235
 	inc de			;9236
-	ld (0e622h),a		;9237   ; 0xE622 bonificacion: centenas
+	ld (0e622h),a		;9237   ; 0xE622 pieza: columnas
 	ld a,(de)			;923a
 	inc de			;923b
 	ld l,a			;923c
 	ld a,(de)			;923d
 	inc de			;923e
-	ld (0e623h),de		;923f   ; 0xE623 bonificacion: decenas
+	ld (0e623h),de		;923f   ; 0xE623 donde sigue el guion
 	ld h,a			;9243
 	ex de,hl			;9244
 	ld a,(de)			;9245
@@ -2378,55 +2378,55 @@ L_9254:
 	ld (0e032h),a		;9259   ; 0xE032 Y de las letras en la pagina 3
 	ld a,(de)			;925c
 	inc de			;925d
-	ld (0e625h),a		;925e   ; 0xE625 cifra que gira
-	ld (0e635h),a		;9261
+	ld (0e625h),a		;925e   ; 0xE625 alto del dibujo
+	ld (0e635h),a		;9261   ; 0xE635 filas del dibujo que quedan
 	ld a,(de)			;9264
 	inc de			;9265
-	ld (0e626h),a		;9266
-	ld (0e627h),de		;9269
-	ld (0e633h),de		;926d
+	ld (0e626h),a		;9266   ; 0xE626 ancho del dibujo
+	ld (0e627h),de		;9269   ; 0xE627 principio del dibujo
+	ld (0e633h),de		;926d   ; 0xE633 fila del dibujo
 pieza_filas:		; Fila a fila: las letras del dibujo (0 = hueco) en la pantalla y en el mapa
-	ld hl,(0e631h)		;9271
-	ld a,(0e622h)		;9274   ; 0xE622 bonificacion: centenas
+	ld hl,(0e631h)		;9271   ; 0xE631 pieza: sitio de la fila
+	ld a,(0e622h)		;9274   ; 0xE622 pieza: columnas
 	ld b,a			;9277
 L_9278:
-	ld de,(0e633h)		;9278
-	ld a,(0e626h)		;927c
+	ld de,(0e633h)		;9278   ; 0xE633 fila del dibujo
+	ld a,(0e626h)		;927c   ; 0xE626 ancho del dibujo
 	ld c,a			;927f
 L_9280:
-	ld a,(de)			;9280
+	ld a,(de)			;9280   ; 0: hueco, no se pinta
 	and a			;9281
 	jr z,L_9291		;9282
 	push hl			;9284
 	push de			;9285
 	push bc			;9286
-	ld hl,(0e637h)		;9287
+	ld hl,(0e637h)		;9287   ; la casilla de la pantalla
 	ld a,(de)			;928a
 	call 050d5h		;928b   ; letra: La letra A en la casilla HL
-	pop bc			;928e
+	pop bc			;928e   ; vuelve
 	pop de			;928f
 	pop hl			;9290
 L_9291:
-	inc de			;9291
+	inc de			;9291   ; letra siguiente del dibujo y casilla siguiente
 	inc hl			;9292
 	push hl			;9293
-	ld hl,(0e637h)		;9294
+	ld hl,(0e637h)		;9294   ; 0xE637 casilla
 	inc hl			;9297
-	ld (0e637h),hl		;9298
+	ld (0e637h),hl		;9298   ; 0xE637 casilla
 	pop hl			;929b
-	dec b			;929c
+	dec b			;929c   ; quedan columnas?
 	jr z,pieza_otra_vez		;929d
-	dec c			;929f
+	dec c			;929f   ; mas del dibujo en esta fila?
 	jr nz,L_9280		;92a0
-	ld de,(0e627h)		;92a2
+	ld de,(0e627h)		;92a2   ; 0xE627 principio del dibujo
 	jr L_9278		;92a6
 pieza_otra_vez:		; Repite el mosaico en ancho o en alto
-	ld a,(0e621h)		;92a8   ; 0xE621 ya ha salido una cifra
+	ld a,(0e621h)		;92a8   ; 0xE621 pieza: filas que quedan
 	dec a			;92ab
-	ld (0e621h),a		;92ac   ; 0xE621 ya ha salido una cifra
+	ld (0e621h),a		;92ac   ; 0xE621 pieza: filas que quedan
 	and a			;92af
 	jr nz,L_92B7		;92b0
-	ld de,(0e623h)		;92b2   ; 0xE623 bonificacion: decenas
+	ld de,(0e623h)		;92b2   ; 0xE623 donde sigue el guion
 	ret			;92b6
 L_92B7:
 	dec c			;92b7
@@ -2434,37 +2434,37 @@ L_92B7:
 	inc de			;92ba
 	jr L_92B7		;92bb
 L_92BD:
-	ld (0e633h),de		;92bd
-	ld a,(0e635h)		;92c1
+	ld (0e633h),de		;92bd   ; donde sigue el dibujo
+	ld a,(0e635h)		;92c1   ; filas de la repeticion
 	dec a			;92c4
-	ld (0e635h),a		;92c5
-	and a			;92c8
+	ld (0e635h),a		;92c5   ; 0xE635 filas del dibujo que quedan
+	and a			;92c8   ; acabadas: vuelve a empezar el dibujo
 	jr z,L_92E9		;92c9
 L_92CB:
-	ld hl,(0e631h)		;92cb
+	ld hl,(0e631h)		;92cb   ; fila siguiente: 32 casillas mas en el mapa...
 	push de			;92ce
 	ld de,00020h		;92cf
 	add hl,de			;92d2
 	pop de			;92d3
-	ld (0e631h),hl		;92d4
-	ld hl,(0e639h)		;92d7
+	ld (0e631h),hl		;92d4   ; 0xE631 pieza: sitio de la fila
+	ld hl,(0e639h)		;92d7   ; ...y en la pantalla
 	push de			;92da
 	ld de,00020h		;92db
 	add hl,de			;92de
 	pop de			;92df
-	ld (0e639h),hl		;92e0
-	ld (0e637h),hl		;92e3
+	ld (0e639h),hl		;92e0   ; 0xE639 casilla de la fila
+	ld (0e637h),hl		;92e3   ; 0xE637 casilla
 	jp pieza_filas		;92e6   ; pieza_filas: Fila a fila
 L_92E9:
-	ld a,(0e625h)		;92e9   ; 0xE625 cifra que gira
-	ld (0e635h),a		;92ec
-	ld de,(0e627h)		;92ef
-	ld (0e633h),de		;92f3
+	ld a,(0e625h)		;92e9   ; 0xE625 alto del dibujo
+	ld (0e635h),a		;92ec   ; 0xE635 filas del dibujo que quedan
+	ld de,(0e627h)		;92ef   ; 0xE627 principio del dibujo
+	ld (0e633h),de		;92f3   ; 0xE633 fila del dibujo
 	jp L_92CB		;92f7
 sitio_en_mapa:		; HL = 0xC000 + fila A * 32 + columna (DE); y su casilla en pantalla en 0xE637/0xE639 (con la pagina 0xE62C)
-	ld hl,0c000h		;92fa
+	ld hl,0c000h		;92fa   ; el mapa empieza en 0xC000
 	and a			;92fd
-	ld c,a			;92fe
+	ld c,a			;92fe   ; A filas x 32
 	jr z,L_930A		;92ff
 	ld b,a			;9301
 	push de			;9302
@@ -2481,13 +2481,13 @@ L_930A:
 	jr nc,L_9311		;930e
 	inc h			;9310   ; acarreo
 L_9311:
-	ld l,a			;9311
+	ld l,a			;9311   ; + la columna
 	push hl			;9312
-	ld hl,00000h		;9313
-	ld a,(0e62ch)		;9316
+	ld hl,00000h		;9313   ; la casilla de pantalla: la pagina (0xE62C) en H
+	ld a,(0e62ch)		;9316   ; 0xE62C pagina de la pantalla
 	add a,h			;9319
 	ld h,a			;931a
-	ld a,c			;931b
+	ld a,c			;931b   ; + filas x 32
 	and a			;931c
 	jr z,L_932A		;931d
 	ld c,b			;931f
@@ -2506,19 +2506,19 @@ L_932A:
 	inc h			;932e
 L_932F:
 	ld l,a			;932f
-	ld (0e639h),hl		;9330
-	ld (0e637h),hl		;9333
+	ld (0e639h),hl		;9330   ; 0xE639 casilla de la fila
+	ld (0e637h),hl		;9333   ; 0xE637 casilla
 	pop hl			;9336
 	ret			;9337
 dibujo_letras:		; Un dibujo de letras en la casilla HL: byte de cabecera (Y de las letras y juego), alto, ancho y las letras (0 = hueco)
-	ld a,(0e62ch)		;9338
+	ld a,(0e62ch)		;9338   ; 0xE62C pagina de la pantalla
 	ld b,a			;933b
 	ld a,h			;933c   ; la pagina (0xE62C) en H; 0xE62E sus bits
 	add a,b			;933d
 	and 00fh		;933e
 	ld h,a			;9340
 	and 00ch		;9341
-	ld (0e62eh),a		;9343
+	ld (0e62eh),a		;9343   ; 0xE62E bits de la pagina
 	ld a,(de)			;9346
 	and 0f0h		;9347
 	ld (0e032h),a		;9349   ; 0xE032 Y de las letras en la pagina 3
@@ -2536,7 +2536,7 @@ L_935A:
 	ld b,a			;935c
 	ld a,(de)			;935d
 	inc de			;935e
-	ld (0e621h),a		;935f   ; 0xE621 ya ha salido una cifra
+	ld (0e621h),a		;935f   ; 0xE621 ancho del dibujo
 L_9362:
 	ld a,(0e621h)		;9362   ; una fila de letras
 	ld c,a			;9365
@@ -2551,18 +2551,18 @@ L_9367:
 	pop de			;9370
 	pop hl			;9371
 L_9372:
-	inc de			;9372
+	inc de			;9372   ; letra y casilla siguientes
 	inc hl			;9373
-	dec c			;9374
+	dec c			;9374   ; el ancho
 	jr nz,L_9367		;9375
 	pop hl			;9377
 	push de			;9378   ; fila siguiente (32 casillas)
-	ld de,00020h		;9379
+	ld de,00020h		;9379   ; fila siguiente (32 casillas)
 	add hl,de			;937c
-	ld a,h			;937d
+	ld a,h			;937d   ; sin salirse de los 0x400 de la pantalla
 	and 003h		;937e
 	ld h,a			;9380
-	ld a,(0e62eh)		;9381
+	ld a,(0e62eh)		;9381   ; con la pagina de 0xE62E
 	or h			;9384
 	ld h,a			;9385
 	pop de			;9386
@@ -2715,11 +2715,11 @@ L_9465:
 	add hl,de			;9465
 	djnz L_9465		;9466
 L_9468:
-	ld a,003h		;9468
+	ld a,003h		;9468   ; 3 - tramos: las filas que sobran por arriba
 	sub c			;946a
 	jr z,L_9474		;946b
 	ld b,a			;946d
-	ld c,016h		;946e
+	ld c,016h		;946e   ; 22 filas cada tramo
 	xor a			;9470
 L_9471:
 	add a,c			;9471
@@ -2734,12 +2734,12 @@ L_9474:
 	ld b,0c0h		;9481
 	ld de,01000h		;9483
 L_9486:
-	ld (hl),032h		;9486
+	ld (hl),032h		;9486   ; casilla de techo
 	push hl			;9488
-	add hl,de			;9489
+	add hl,de			;9489   ; y su Y de letras a 0 (0x1000 mas alla)
 	ld (hl),000h		;948a
 	pop hl			;948c
-	inc hl			;948d
+	inc hl			;948d   ; las 0xC0
 	djnz L_9486		;948e
 	ret			;9490
 tramo:		; Un tramo: el guion de piezas de 0x6000 + 2 * A, en 0xC000 + 0x2C0 * tramo
@@ -2768,13 +2768,13 @@ tramo_guion:		; Piezas hasta 0xFF; 0xFE nn nn llama a otro guion
 	call tramo_pieza		;94b7   ; tramo_pieza: Una pieza del tramo
 	jr tramo_guion		;94ba
 L_94BC:
-	ld a,(de)			;94bc
+	ld a,(de)			;94bc   ; el puntero al guion llamado
 	inc de			;94bd
 	ld l,a			;94be
 	ld a,(de)			;94bf
 	inc de			;94c0
 	ld h,a			;94c1
-	push de			;94c2
+	push de			;94c2   ; guarda donde sigue este
 	ex de,hl			;94c3
 tramo_sub:		; El guion llamado
 	ld a,(de)			;94c4
@@ -2791,45 +2791,45 @@ tramo_pieza:		; Una pieza del tramo (como b02:91DE, pero solo en el mapa: casill
 	jr c,tramo_pieza_simple		;94d4
 	sub 080h		;94d6
 	call sitio_en_tramo		;94d8   ; sitio_en_tramo: HL = 0xE049 + fila * 32 + columna
-	ld (0e631h),hl		;94db
+	ld (0e631h),hl		;94db   ; 0xE631 pieza: sitio de la fila
 	ld a,(de)			;94de
 	inc de			;94df
 	ld l,a			;94e0
 	ld a,(de)			;94e1
 	inc de			;94e2
 	ld h,a			;94e3
-	ld (0e623h),de		;94e4   ; 0xE623 bonificacion: decenas
+	ld (0e623h),de		;94e4   ; 0xE623 donde sigue el guion
 	ex de,hl			;94e8
 	ld a,(de)			;94e9
 	ld (0e032h),a		;94ea   ; 0xE032 Y de las letras en la pagina 3
 	inc de			;94ed
 	ld a,(de)			;94ee
 	inc de			;94ef
-	ld (0e621h),a		;94f0   ; 0xE621 ya ha salido una cifra
-	ld (0e625h),a		;94f3   ; 0xE625 cifra que gira
-	ld (0e635h),a		;94f6
+	ld (0e621h),a		;94f0   ; 0xE621 pieza: filas que quedan
+	ld (0e625h),a		;94f3   ; 0xE625 alto del dibujo
+	ld (0e635h),a		;94f6   ; 0xE635 filas del dibujo que quedan
 	ld a,(de)			;94f9
 	inc de			;94fa
-	ld (0e622h),a		;94fb   ; 0xE622 bonificacion: centenas
-	ld (0e626h),a		;94fe
-	ld (0e627h),de		;9501
-	ld (0e633h),de		;9505
+	ld (0e622h),a		;94fb   ; 0xE622 pieza: columnas
+	ld (0e626h),a		;94fe   ; 0xE626 ancho del dibujo
+	ld (0e627h),de		;9501   ; 0xE627 principio del dibujo
+	ld (0e633h),de		;9505   ; 0xE633 fila del dibujo
 	jp tramo_filas		;9509   ; tramo_filas: Fila a fila
 tramo_pieza_simple:		; Pieza de una vez
 	call sitio_en_tramo		;950c   ; sitio_en_tramo: HL = 0xE049 + fila * 32 + columna
-	ld (0e631h),hl		;950f
+	ld (0e631h),hl		;950f   ; 0xE631 pieza: sitio de la fila
 	ld a,(de)			;9512
 	inc de			;9513
-	ld (0e621h),a		;9514   ; 0xE621 ya ha salido una cifra
+	ld (0e621h),a		;9514   ; 0xE621 pieza: filas que quedan
 	ld a,(de)			;9517
 	inc de			;9518
-	ld (0e622h),a		;9519   ; 0xE622 bonificacion: centenas
+	ld (0e622h),a		;9519   ; 0xE622 pieza: columnas
 	ld a,(de)			;951c
 	inc de			;951d
 	ld l,a			;951e
 	ld a,(de)			;951f
 	inc de			;9520
-	ld (0e623h),de		;9521   ; 0xE623 bonificacion: decenas
+	ld (0e623h),de		;9521   ; 0xE623 donde sigue el guion
 	ld h,a			;9525
 	ex de,hl			;9526
 	ld a,(de)			;9527
@@ -2837,56 +2837,56 @@ tramo_pieza_simple:		; Pieza de una vez
 	ld (0e032h),a		;9529   ; 0xE032 Y de las letras en la pagina 3
 	ld a,(de)			;952c
 	inc de			;952d
-	ld (0e625h),a		;952e   ; 0xE625 cifra que gira
-	ld (0e635h),a		;9531
+	ld (0e625h),a		;952e   ; 0xE625 alto del dibujo
+	ld (0e635h),a		;9531   ; 0xE635 filas del dibujo que quedan
 	ld a,(de)			;9534
 	inc de			;9535
-	ld (0e626h),a		;9536
-	ld (0e627h),de		;9539
-	ld (0e633h),de		;953d
+	ld (0e626h),a		;9536   ; 0xE626 ancho del dibujo
+	ld (0e627h),de		;9539   ; 0xE627 principio del dibujo
+	ld (0e633h),de		;953d   ; 0xE633 fila del dibujo
 tramo_filas:		; Fila a fila
-	ld hl,(0e631h)		;9541
-	ld a,(0e622h)		;9544   ; 0xE622 bonificacion: centenas
+	ld hl,(0e631h)		;9541   ; 0xE631 pieza: sitio de la fila
+	ld a,(0e622h)		;9544   ; 0xE622 pieza: columnas
 	ld b,a			;9547
 L_9548:
-	ld de,(0e633h)		;9548
-	ld a,(0e626h)		;954c
+	ld de,(0e633h)		;9548   ; 0xE633 fila del dibujo
+	ld a,(0e626h)		;954c   ; 0xE626 ancho del dibujo
 	ld c,a			;954f
 L_9550:
-	ld a,(de)			;9550
+	ld a,(de)			;9550   ; 0: hueco
 	and a			;9551
 	jr z,L_9563		;9552
-	ld hl,(0e637h)		;9554
+	ld hl,(0e637h)		;9554   ; la letra al mapa
 	ld a,(de)			;9557
 	ld (hl),a			;9558
 	push hl			;9559
-	ld a,h			;955a
+	ld a,h			;955a   ; y su Y de letras 0x1000 mas alla
 	add a,010h		;955b
 	ld h,a			;955d
 	ld a,(0e032h)		;955e   ; 0xE032 Y de las letras en la pagina 3
 	ld (hl),a			;9561
 	pop hl			;9562
 L_9563:
-	inc de			;9563
+	inc de			;9563   ; siguiente
 	inc hl			;9564
 	push hl			;9565
-	ld hl,(0e637h)		;9566
+	ld hl,(0e637h)		;9566   ; 0xE637 casilla
 	inc hl			;9569
-	ld (0e637h),hl		;956a
+	ld (0e637h),hl		;956a   ; 0xE637 casilla
 	pop hl			;956d
-	dec b			;956e
+	dec b			;956e   ; quedan columnas?
 	jr z,tramo_repite		;956f
-	dec c			;9571
+	dec c			;9571   ; mas del dibujo en esta fila?
 	jr nz,L_9550		;9572
-	ld de,(0e627h)		;9574
+	ld de,(0e627h)		;9574   ; 0xE627 principio del dibujo
 	jr L_9548		;9578
 tramo_repite:		; Repite el mosaico
-	ld a,(0e621h)		;957a   ; 0xE621 ya ha salido una cifra
+	ld a,(0e621h)		;957a   ; 0xE621 pieza: filas que quedan
 	dec a			;957d
-	ld (0e621h),a		;957e   ; 0xE621 ya ha salido una cifra
+	ld (0e621h),a		;957e   ; 0xE621 pieza: filas que quedan
 	and a			;9581
 	jr nz,L_9589		;9582
-	ld de,(0e623h)		;9584   ; 0xE623 bonificacion: decenas
+	ld de,(0e623h)		;9584   ; 0xE623 donde sigue el guion
 	ret			;9588
 L_9589:
 	dec c			;9589
@@ -2894,32 +2894,32 @@ L_9589:
 	inc de			;958c
 	jr L_9589		;958d
 L_958F:
-	ld (0e633h),de		;958f
-	ld a,(0e635h)		;9593
+	ld (0e633h),de		;958f   ; donde sigue
+	ld a,(0e635h)		;9593   ; filas de la repeticion
 	dec a			;9596
-	ld (0e635h),a		;9597
-	and a			;959a
+	ld (0e635h),a		;9597   ; 0xE635 filas del dibujo que quedan
+	and a			;959a   ; acabadas: el dibujo otra vez
 	jr z,L_95BB		;959b
 L_959D:
-	ld hl,(0e631h)		;959d
+	ld hl,(0e631h)		;959d   ; fila siguiente en el mapa...
 	push de			;95a0
 	ld de,00020h		;95a1
 	add hl,de			;95a4
 	pop de			;95a5
-	ld (0e631h),hl		;95a6
-	ld hl,(0e639h)		;95a9
+	ld (0e631h),hl		;95a6   ; 0xE631 pieza: sitio de la fila
+	ld hl,(0e639h)		;95a9   ; ...y en el sitio
 	push de			;95ac
 	ld de,00020h		;95ad
 	add hl,de			;95b0
 	pop de			;95b1
-	ld (0e639h),hl		;95b2
-	ld (0e637h),hl		;95b5
+	ld (0e639h),hl		;95b2   ; 0xE639 casilla de la fila
+	ld (0e637h),hl		;95b5   ; 0xE637 casilla
 	jp tramo_filas		;95b8   ; tramo_filas: Fila a fila
 L_95BB:
-	ld a,(0e625h)		;95bb   ; 0xE625 cifra que gira
-	ld (0e635h),a		;95be
-	ld de,(0e627h)		;95c1
-	ld (0e633h),de		;95c5
+	ld a,(0e625h)		;95bb   ; 0xE625 alto del dibujo
+	ld (0e635h),a		;95be   ; 0xE635 filas del dibujo que quedan
+	ld de,(0e627h)		;95c1   ; 0xE627 principio del dibujo
+	ld (0e633h),de		;95c5   ; 0xE633 fila del dibujo
 	jp L_959D		;95c9
 sitio_en_tramo:		; HL = 0xE049 + fila * 32 + columna
 	ld hl,(0e049h)		;95cc   ; 0xE049 sitio del tramo en el mapa
@@ -2942,8 +2942,8 @@ L_95DC:
 	inc h			;95e2   ; acarreo
 L_95E3:
 	ld l,a			;95e3
-	ld (0e639h),hl		;95e4
-	ld (0e637h),hl		;95e7
+	ld (0e639h),hl		;95e4   ; 0xE639 casilla de la fila
+	ld (0e637h),hl		;95e7   ; 0xE637 casilla
 	ret			;95ea
 
 ; ----------------------------------------------------------------------
@@ -3000,18 +3000,18 @@ L_9639:
 	add hl,de			;9639
 	djnz L_9639		;963a
 L_963C:
-	ex de,hl			;963c
+	ex de,hl			;963c   ; HL = casilla de la pantalla
 	pop hl			;963d
 	push de			;963e
-	ld a,d			;963f
+	ld a,d			;963f   ; IX = su Y de letras (0x1000 mas alla)
 	add a,010h		;9640
 	ld d,a			;9642
 	push de			;9643
 	pop ix		;9644
 	pop de			;9646
-	ld b,004h		;9647
+	ld b,004h		;9647   ; cuatro casillas
 	ld a,d			;9649   ; fuera del mapa (por debajo de 0xC000): casillas de techo 0x32
-	cp 0c0h		;964a
+	cp 0c0h		;964a   ; fuera del mapa?
 	jr c,pinta_techo		;964c
 L_964E:
 	ld a,(ix+000h)		;964e
@@ -3136,19 +3136,19 @@ L_9725:
 objetos_de_fase:		; Tras el guion del tramo: los objetos de 0xE900 (tipo, color, fila, columna) hasta 0xFF
 	ld iy,0e900h		;973a   ; 0xE900 objetos (16 x 16 bytes)
 L_973E:
-	ld a,(de)			;973e
+	ld a,(de)			;973e   ; 0xFF: no hay mas objetos
 	inc de			;973f
 	cp 0ffh		;9740
 	jp z,enemigos_de_fase		;9742   ; enemigos_de_fase: Los enemigos de 0xCC00
-	ld (iy+004h),a		;9745
+	ld (iy+004h),a		;9745   ; tipo
 	ld a,(de)			;9748
 	inc de			;9749
-	ld (iy+003h),a		;974a
+	ld (iy+003h),a		;974a   ; color
 	ld a,(de)			;974d
 	inc de			;974e
-	ld (iy+008h),a		;974f
+	ld (iy+008h),a		;974f   ; fila
 	ld c,a			;9752
-	ld a,(de)			;9753
+	ld a,(de)			;9753   ; columna (5 bits) * 8 = X
 	and 01fh		;9754
 	rlca			;9756   ; x2
 	rlca			;9757   ; x4
@@ -3156,8 +3156,8 @@ L_973E:
 	ld (iy+001h),a		;9759
 	push de			;975c
 	ld hl,0cb00h		;975d   ; el sitio en el mapa: 0xCB00 - fila * 32 + columna (+6, +7)
-	ld de,0ffe0h		;9760
-	ld a,c			;9763
+	ld de,0ffe0h		;9760   ; las filas hacia arriba desde la de abajo del todo
+	ld a,c			;9763   ; fila
 	and a			;9764
 	jr z,L_976B		;9765
 	ld b,a			;9767
@@ -3165,14 +3165,14 @@ L_9768:
 	add hl,de			;9768
 	djnz L_9768		;9769
 L_976B:
-	pop de			;976b
+	pop de			;976b   ; + la columna (byte siguiente)
 	ld a,(de)			;976c
 	inc de			;976d
 	add a,l			;976e
 	ld l,a			;976f
-	ld (iy+006h),l		;9770
+	ld (iy+006h),l		;9770   ; el sitio en el mapa (+6, +7)
 	ld (iy+007h),h		;9773
-	ld bc,00010h		;9776
+	ld bc,00010h		;9776   ; objeto siguiente (16 bytes)
 	add iy,bc		;9779
 	jp L_973E		;977b
 
@@ -3194,21 +3194,21 @@ enemigos_de_fase:		; Los enemigos de 0xCC00 (32 bytes): tipo, color, Y y X, hast
 	ld iy,0cc00h		;978c   ; 0xCC00 objetos (16 x 32 bytes)
 	ld b,000h		;9790
 L_9792:
-	ld a,(de)			;9792
+	ld a,(de)			;9792   ; 0xFF: no hay mas enemigos
 	cp 0ffh		;9793
 	jr z,L_97B7		;9795
-	ld (iy+004h),a		;9797
+	ld (iy+004h),a		;9797   ; tipo
 	inc de			;979a
-	ld a,(de)			;979b
+	ld a,(de)			;979b   ; color
 	inc de			;979c
 	ld (iy+003h),a		;979d
-	ld a,(de)			;97a0
+	ld a,(de)			;97a0   ; Y
 	inc de			;97a1
 	ld (iy+00ch),a		;97a2
-	ld a,(de)			;97a5
+	ld a,(de)			;97a5   ; X
 	inc de			;97a6
 	ld (iy+00bh),a		;97a7
-	ld (iy+00fh),b		;97aa
+	ld (iy+00fh),b		;97aa   ; su numero
 	push de			;97ad
 	ld de,00020h		;97ae   ; fichas de 32 bytes
 	add iy,de		;97b1   ; la siguiente
@@ -3218,9 +3218,9 @@ L_9792:
 L_97B7:
 	ret			;97b7
 especial_objetos:		; Fase especial: el tipo en el objeto 0xE7E0 (y en la 6, el 7 en 0xE840)
-	ld iy,0e7e0h		;97b8
+	ld iy,0e7e0h		;97b8   ; la pieza del jefe: tipo A
 	ld (iy+004h),a		;97bc
-	cp 006h		;97bf
+	cp 006h		;97bf   ; el 6 tiene otra pieza, la 7, 0x60 mas alla
 	ret nz			;97c1
 	inc a			;97c2
 	ld de,00060h		;97c3
@@ -3259,16 +3259,16 @@ L_97E4:
 	ld (0e00dh),a		;97f2   ; 0xE00D MSX-MUSIC: 1 APRLOPLL, 2 PAC2OPLL
 	jp cierra_sram		;97f5   ; cierra_sram: La cierra y vuelve a poner el cartucho en la pagina 1
 siguiente_slot:		; Slot siguiente: 0x00-0x03, luego los expandidos 0x80-0x8F
-	pop af			;97f8
+	pop af			;97f8   ; el slot siguiente
 	inc a			;97f9
-	cp 090h		;97fa
+	cp 090h		;97fa   ; pasado el 0x8F, ninguno
 	jr nc,busca_pac2		;97fc
 	ld b,a			;97fe
-	and 01fh		;97ff
+	and 01fh		;97ff   ; el secundario: de 0 a 3, luego el primario siguiente
 	cp 010h		;9801
 	ld a,b			;9803
 	jr c,L_97CE		;9804
-	ld a,080h		;9806
+	ld a,080h		;9806   ; del 0x0F... al 0x80 (expandido)
 	jr L_97CE		;9808
 busca_pac2:		; Si no: "PAC2OPLL" (el FM-PAC); se enciende su OPLL con 0x7FF6 = 1 (0xE00D = 2)
 	xor a			;980a
@@ -3299,16 +3299,16 @@ L_9821:
 	ld (07ff6h),a		;9834
 	jp cierra_sram		;9837   ; cierra_sram: La cierra y vuelve a poner el cartucho en la pagina 1
 L_983A:
-	pop af			;983a
+	pop af			;983a   ; el slot siguiente
 	inc a			;983b
-	cp 090h		;983c
+	cp 090h		;983c   ; pasado el 0x8F, ninguno
 	jr nc,sin_fm		;983e
 	ld b,a			;9840
-	and 01fh		;9841
+	and 01fh		;9841   ; secundario de 0 a 3
 	cp 010h		;9843
 	ld a,b			;9845
 	jr c,L_980B		;9846
-	ld a,080h		;9848
+	ld a,080h		;9848   ; expandido
 	jr L_980B		;984a
 sin_fm:		; Ninguno: 0xE00C = 0xE00D = 0
 	xor a			;984c
@@ -3353,13 +3353,13 @@ L_9868:
 	cp (hl)			;988d
 	jr nz,prueba_sram		;988e
 L_9890:
-	ld (05ffeh),de		;9890
+	ld (05ffeh),de		;9890   ; deja 0x5FFE, 0x5FFF como estaban
 	pop af			;9894
-	inc a			;9895
-	cp 090h		;9896
+	inc a			;9895   ; el slot siguiente
+	cp 090h		;9896   ; pasado el 0x8F, no hay SRAM
 	jr nc,sin_sram		;9898
 	ld b,a			;989a
-	and 01fh		;989b
+	and 01fh		;989b   ; secundario de 0 a 3
 	cp 010h		;989d
 	ld a,b			;989f
 	jr c,L_9868		;98a0
@@ -3531,30 +3531,30 @@ L_99D2:
 	ld de,00004h		;99e3
 	ld b,020h		;99e6
 L_99E8:
-	ld (hl),a			;99e8
+	ld (hl),a			;99e8   ; la Y de los 32 sprites
 	add hl,de			;99e9
 	djnz L_99E8		;99ea
 	call 05498h		;99ec   ; manda_sprites: Los atributos de 0xE680 a la VRAM 0xFA00
-	ld hl,09cc2h		;99ef
+	ld hl,09cc2h		;99ef   ; la orden de b02:9CC2 (guardar la parte de la pantalla de la ventana)
 	ld de,0e650h		;99f2   ; 0xE650 orden del VDP (R#32-R#46)
 	ld bc,0000fh		;99f5
 	ldir		;99f8
-	ld b,020h		;99fa
+	ld b,020h		;99fa   ; desde R#32
 	call 05936h		;99fc   ; orden_vdp: Manda al VDP la orden de 0xE650 desde el registro B
 	pop af			;99ff   ; A = 0: solo quitar los sprites
 	and a			;9a00
 	ret z			;9a01
 	ld hl,(0e045h)		;9a02   ; la ventana, 4 filas y 8 casillas por debajo de la de arriba de la pantalla (0xE630)
-	ld de,00104h		;9a05
+	ld de,00104h		;9a05   ; 4 filas y 8 casillas por debajo de la de arriba
 	add hl,de			;9a08
 	ld a,h			;9a09
 	and 003h		;9a0a
 	ld h,a			;9a0c
-	ld (0e630h),hl		;9a0d
+	ld (0e630h),hl		;9a0d   ; 0xE630 casilla de la ventana
 	call 050cch		;9a10   ; orden_letras_98: La misma con la Y de origen 0x98
 	ld de,00162h		;9a13   ; la flecha (sprite IX) en su sitio
 	call en_ventana		;9a16   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld a,h			;9a19
+	ld a,h			;9a19   ; la Y de la flecha: (casilla / 32) * 8
 	rrca			;9a1a
 	rr l		;9a1b
 	rrca			;9a1d
@@ -3563,40 +3563,40 @@ L_99E8:
 	ld b,a			;9a23
 	ld a,l			;9a24
 	sub b			;9a25
-	sub 008h		;9a26
+	sub 008h		;9a26   ; - 8 y el scroll
 	ld (ix+000h),a		;9a28
 	ld (ix+001h),030h		;9a2b
 	ld a,0c0h		;9a2f   ; el fondo: 19 filas de 18 casillas de la letra 0x32
 	ld (0e032h),a		;9a31   ; 0xE032 Y de las letras en la pagina 3
-	ld hl,(0e630h)		;9a34
-	ld (0e632h),hl		;9a37
-	ld c,013h		;9a3a
+	ld hl,(0e630h)		;9a34   ; 0xE630 casilla de la ventana
+	ld (0e632h),hl		;9a37   ; 0xE632 fila de la ventana
+	ld c,013h		;9a3a   ; 19 filas
 L_9A3C:
-	ld b,012h		;9a3c
+	ld b,012h		;9a3c   ; de 18 casillas
 L_9A3E:
 	ld a,032h		;9a3e
 	call 050d5h		;9a40   ; letra: La letra A en la casilla HL
 	inc hl			;9a43
 	djnz L_9A3E		;9a44
-	ld hl,(0e632h)		;9a46
+	ld hl,(0e632h)		;9a46   ; 0xE632 fila de la ventana
 	ld de,00020h		;9a49
 	add hl,de			;9a4c
 	ld a,h			;9a4d
 	and 003h		;9a4e
 	ld h,a			;9a50
-	ld (0e632h),hl		;9a51
+	ld (0e632h),hl		;9a51   ; 0xE632 fila de la ventana
 	dec c			;9a54
 	jr nz,L_9A3C		;9a55
 	xor a			;9a57   ; el marco (letra 0x42): arriba, derecha, abajo e izquierda
 	ld (0e032h),a		;9a58   ; 0xE032 Y de las letras en la pagina 3
-	ld hl,(0e630h)		;9a5b
-	ld b,011h		;9a5e
+	ld hl,(0e630h)		;9a5b   ; 0xE630 casilla de la ventana
+	ld b,011h		;9a5e   ; arriba: 17 casillas
 L_9A60:
 	ld a,042h		;9a60
 	call 050d5h		;9a62   ; letra: La letra A en la casilla HL
 	inc hl			;9a65
 	djnz L_9A60		;9a66
-	ld b,012h		;9a68
+	ld b,012h		;9a68   ; derecha: 18
 	ld de,00020h		;9a6a
 L_9A6D:
 	ld a,042h		;9a6d
@@ -3606,14 +3606,14 @@ L_9A6D:
 	and 003h		;9a74
 	ld h,a			;9a76
 	djnz L_9A6D		;9a77
-	ld b,011h		;9a79
+	ld b,011h		;9a79   ; abajo: 17, hacia la izquierda
 L_9A7B:
 	ld a,042h		;9a7b
 	call 050d5h		;9a7d   ; letra: La letra A en la casilla HL
 	dec hl			;9a80
 	djnz L_9A7B		;9a81
-	ld b,012h		;9a83
-	ld de,0ffe0h		;9a85
+	ld b,012h		;9a83   ; izquierda: 18, hacia arriba
+	ld de,0ffe0h		;9a85   ; una fila menos
 L_9A88:
 	ld a,042h		;9a88
 	call 050d5h		;9a8a   ; letra: La letra A en la casilla HL
@@ -3625,41 +3625,41 @@ L_9A88:
 	djnz L_9A88		;9a93
 	ld de,00069h		;9a95   ; la cara (0x7B), y la del jugador 2 (0x45)
 	call en_ventana		;9a98   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld a,07bh		;9a9b
+	ld a,07bh		;9a9b   ; la cara del jugador 1
 	call 050d5h		;9a9d   ; letra: La letra A en la casilla HL
 	ld a,(0e009h)		;9aa0   ; 0xE009 modo: 0 = 1P, 1 = 2P
 	and a			;9aa3
 	jr z,L_9AAC		;9aa4
 	inc hl			;9aa6
-	ld a,045h		;9aa7
+	ld a,045h		;9aa7   ; y la del 2
 	call 050d5h		;9aa9   ; letra: La letra A en la casilla HL
 L_9AAC:
 	ld a,0c0h		;9aac
 	ld (0e032h),a		;9aae   ; 0xE032 Y de las letras en la pagina 3
 	ld de,00062h		;9ab1   ; "PLAYER", el otro letrero (b02:9CE0) y "SCORE" (b02:9CE7)
 	call en_ventana		;9ab4   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld de,09cb6h		;9ab7
+	ld de,09cb6h		;9ab7   ; "PLAYER"
 	call 05129h		;9aba   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
-	ld hl,(0e630h)		;9abd
+	ld hl,(0e630h)		;9abd   ; 0xE630 casilla de la ventana
 	ld de,000a2h		;9ac0
 	add hl,de			;9ac3
 	ld a,h			;9ac4
 	and 003h		;9ac5
 	ld h,a			;9ac7
-	ld de,09ce0h		;9ac8
+	ld de,09ce0h		;9ac8   ; el otro letrero
 	call 05129h		;9acb   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	ld de,00146h		;9ace
 	call en_ventana		;9ad1   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld de,09ce7h		;9ad4
+	ld de,09ce7h		;9ad4   ; "SCORE"
 	call 05129h		;9ad7   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
 	ld a,(0e019h)		;9ada   ; el nombre de la tanda de fases (b02:9CEC, de 0xE012) o "BONUS STAGE" en contrarreloj
 	and a			;9add
 	jr z,L_9AE5		;9ade
-	ld de,09d00h		;9ae0
+	ld de,09d00h		;9ae0   ; "BONUS STAGE"
 	jr L_9AF4		;9ae3
 L_9AE5:
 	ld a,(0e012h)		;9ae5   ; 0xE012 tanda de musica de la fase
-	ld hl,09cech		;9ae8
+	ld hl,09cech		;9ae8   ; el nombre de la tanda
 	add a,a			;9aeb   ; x2: palabras
 	add a,l			;9aec   ; HL + A
 	jr nz,L_9AF0		;9aed
@@ -3670,104 +3670,104 @@ L_9AF0:
 	inc hl			;9af2
 	ld d,(hl)			;9af3
 L_9AF4:
-	ld hl,(0e630h)		;9af4
+	ld hl,(0e630h)		;9af4   ; 0xE630 casilla de la ventana
 	ld bc,00022h		;9af7
 	add hl,bc			;9afa
 	ld a,h			;9afb
 	and 003h		;9afc
 	ld h,a			;9afe
-	call 05129h		;9aff   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
+	call 05129h		;9aff   ; escrito
 	ld de,000a8h		;9b02   ; la puntuacion y las vidas (BCD)
 	call en_ventana		;9b05   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld de,0e200h		;9b08   ; 0xE200 puntuacion en cifras (8)
+	ld de,0e200h		;9b08   ; la puntuacion
 	ld b,008h		;9b0b
 L_9B0D:
-	ld a,(de)			;9b0d
+	ld a,(de)			;9b0d   ; las 8 cifras de la puntuacion
 	call 050d5h		;9b0e   ; letra: La letra A en la casilla HL
-	inc hl			;9b11
+	inc hl			;9b11   ; siguiente cifra y casilla
 	inc de			;9b12
 	djnz L_9B0D		;9b13
-	ld de,0006ch		;9b15
+	ld de,0006ch		;9b15   ; la casilla de las vidas
 	call en_ventana		;9b18   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	ld a,(0e011h)		;9b1b   ; 0xE011 vidas de reserva (BCD)
-	push af			;9b1e
-	and 0f0h		;9b1f
+	push af			;9b1e   ; las vidas en BCD
+	and 0f0h		;9b1f   ; decenas de las vidas
 	rrca			;9b21   ; nibble alto
 	rrca			;9b22
 	rrca			;9b23
 	rrca			;9b24   ; abajo
 	call 050d5h		;9b25   ; letra: La letra A en la casilla HL
 	pop af			;9b28
-	and 00fh		;9b29
+	and 00fh		;9b29   ; unidades
 	inc hl			;9b2b
 	call 050d5h		;9b2c   ; letra: La letra A en la casilla HL
-	ld de,000e2h		;9b2f
+	ld de,000e2h		;9b2f   ; la casilla de b02:9CBD
 	call en_ventana		;9b32   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld de,09cbdh		;9b35   ; b02:9CBD y los cinco objetos con cuantos lleva (b02:9BFE)
+	ld de,09cbdh		;9b35   ; el letrero de b02:9CBD
 	call 05129h		;9b38   ; texto: Las letras de DE en la casilla HL, seguidas, hasta 0xFF
-	push iy		;9b3b
-	ld de,00182h		;9b3d
+	push iy		;9b3b   ; guarda IY
+	ld de,00182h		;9b3d   ; los objetos 0-4 con su cifra
 	call en_ventana		;9b40   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
-	ld (0e632h),hl		;9b43
-	push hl			;9b46
+	ld (0e632h),hl		;9b43   ; 0xE632 fila de la ventana
+	push hl			;9b46   ; IY = la casilla del icono
 	pop iy		;9b47
-	ld a,000h		;9b49
+	ld a,000h		;9b49   ; objeto 0
 	ld hl,0e020h		;9b4b   ; 0xE020 objetos que lleva el jugador (5)
 	call icono_con_cuenta		;9b4e   ; icono_con_cuenta: El icono A, la "x"
-	ld de,00187h		;9b51
+	ld de,00187h		;9b51   ; la casilla del objeto 1
 	call en_ventana		;9b54   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9b57
 	pop iy		;9b58
-	ld a,001h		;9b5a
+	ld a,001h		;9b5a   ; objeto 1 y su cuenta (0xE021)
 	ld hl,0e021h		;9b5c
 	call icono_con_cuenta		;9b5f   ; icono_con_cuenta: El icono A, la "x"
-	ld de,0018ch		;9b62
+	ld de,0018ch		;9b62   ; la casilla del objeto 2
 	call en_ventana		;9b65   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9b68
 	pop iy		;9b69
-	ld a,002h		;9b6b
-	ld hl,0e022h		;9b6d
+	ld a,002h		;9b6b   ; objeto 2
+	ld hl,0e022h		;9b6d   ; su cuenta
 	call icono_con_cuenta		;9b70   ; icono_con_cuenta: El icono A, la "x"
-	ld de,001e2h		;9b73
+	ld de,001e2h		;9b73   ; la casilla del objeto 3
 	call en_ventana		;9b76   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9b79
 	pop iy		;9b7a
-	ld a,003h		;9b7c
-	ld hl,0e023h		;9b7e
+	ld a,003h		;9b7c   ; objeto 3
+	ld hl,0e023h		;9b7e   ; su cuenta
 	call icono_con_cuenta		;9b81   ; icono_con_cuenta: El icono A, la "x"
-	ld de,001e7h		;9b84
+	ld de,001e7h		;9b84   ; la casilla del objeto 4
 	call en_ventana		;9b87   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9b8a
 	pop iy		;9b8b
-	ld a,004h		;9b8d
-	ld hl,0e024h		;9b8f
+	ld a,004h		;9b8d   ; objeto 4
+	ld hl,0e024h		;9b8f   ; su cuenta
 	call icono_con_cuenta		;9b92   ; icono_con_cuenta: El icono A, la "x"
 	ld a,(0e026h)		;9b95   ; los objetos de 0xE026-0xE029 que ya tiene (las llaves): b02:9BF7
 	and a			;9b98
 	jr z,L_9BAC		;9b99
-	ld de,00107h		;9b9b
+	ld de,00107h		;9b9b   ; su casilla
 	call en_ventana		;9b9e   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9ba1
 	pop iy		;9ba2
-	ld a,00ch		;9ba4
+	ld a,00ch		;9ba4   ; el icono 0x0C, sin cuenta
 	ld hl,0e024h		;9ba6
 	call icono_sin_cuenta		;9ba9   ; icono_sin_cuenta: El icono A
 L_9BAC:
 	ld a,(0e027h)		;9bac   ; 0xE027 marca 1 cogida
 	and a			;9baf
 	jr z,L_9BC3		;9bb0
-	ld de,00109h		;9bb2
+	ld de,00109h		;9bb2   ; su casilla
 	call en_ventana		;9bb5   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9bb8
 	pop iy		;9bb9
-	ld a,006h		;9bbb
+	ld a,006h		;9bbb   ; el icono 6
 	ld hl,0e024h		;9bbd
 	call icono_sin_cuenta		;9bc0   ; icono_sin_cuenta: El icono A
 L_9BC3:
 	ld a,(0e028h)		;9bc3   ; 0xE028 marca 2 cogida
 	and a			;9bc6
 	jr z,L_9BDA		;9bc7
-	ld de,0010bh		;9bc9
+	ld de,0010bh		;9bc9   ; su casilla
 	call en_ventana		;9bcc   ; en_ventana: HL = la casilla DE dentro de la ventana de pausa
 	push hl			;9bcf
 	pop iy		;9bd0
@@ -3790,29 +3790,29 @@ pausa_fin:		; El cursor (b02:9DD3)
 	pop iy		;9bf4
 	ret			;9bf6
 icono_sin_cuenta:		; El icono A (0xE634) sin numero
-	ld de,0e634h		;9bf7
+	ld de,0e634h		;9bf7   ; 0xE634 icono
 	ld (de),a			;9bfa
 	jp icono		;9bfb   ; icono: Pinta el icono 0xE634
 icono_con_cuenta:		; El icono A, la "x" (0x0C) y la cifra de HL
-	push hl			;9bfe
-	ld de,0e634h		;9bff
+	push hl			;9bfe   ; icono A en IY
+	ld de,0e634h		;9bff   ; 0xE634 icono
 	ld (de),a			;9c02
 	call icono		;9c03   ; icono: Pinta el icono 0xE634
-	ld a,0c0h		;9c06
+	ld a,0c0h		;9c06   ; letras de 0xC0
 	ld (0e032h),a		;9c08   ; 0xE032 Y de las letras en la pagina 3
-	ld de,00022h		;9c0b
+	ld de,00022h		;9c0b   ; la "x" dos filas mas abajo y dos casillas a la derecha
 	add iy,de		;9c0e
 	push iy		;9c10
 	pop hl			;9c12   ; HL = la ficha
 	ld a,h			;9c13
 	and 003h		;9c14
 	ld h,a			;9c16
-	ld a,00ch		;9c17
+	ld a,00ch		;9c17   ; 0x0C: la "x"
 	call 050d5h		;9c19   ; letra: La letra A en la casilla HL
 	pop hl			;9c1c
-	ld a,(hl)			;9c1d
+	ld a,(hl)			;9c1d   ; la cifra (nibble bajo)
 	and 00fh		;9c1e
-	ld de,00001h		;9c20
+	ld de,00001h		;9c20   ; una casilla mas
 	add iy,de		;9c23
 	push iy		;9c25
 	pop hl			;9c27   ; HL = la ficha
@@ -3823,9 +3823,9 @@ icono_con_cuenta:		; El icono A, la "x" (0x0C) y la cifra de HL
 	ld a,d			;9c2d
 	jp 050d5h		;9c2e   ; letra: La letra A en la casilla HL
 en_ventana:		; HL = la casilla DE dentro de la ventana de pausa (0xE630), dando la vuelta a los 0x400
-	ld hl,(0e630h)		;9c31
+	ld hl,(0e630h)		;9c31   ; la casilla de la ventana + DE
 	add hl,de			;9c34
-	ld a,h			;9c35
+	ld a,h			;9c35   ; dando la vuelta a los 0x400
 	and 003h		;9c36
 	ld h,a			;9c38
 	ret			;9c39
@@ -3844,10 +3844,10 @@ quita_pausa:		; Quita la ventana: sprites fuera, sus colores, los dibujos y los 
 	ld bc,00010h		;9c58
 	call 05d90h		;9c5b   ; rellena_vram: DE bytes de la VRAM HL con A
 	ld hl,0efe0h		;9c5e
-	ld de,0e620h		;9c61   ; 0xE620 casilla del reloj
+	ld de,0e620h		;9c61   ; 0xE620 dibujos guardados
 	ld bc,00020h		;9c64
 	call 05dceh		;9c67   ; copia_de_vram: BC bytes de la VRAM HL a DE
-	ld hl,0e620h		;9c6a   ; 0xE620 casilla del reloj
+	ld hl,0e620h		;9c6a   ; 0xE620 dibujos guardados
 	ld de,0f000h		;9c6d
 	ld bc,00020h		;9c70
 	call 05da3h		;9c73   ; copia_a_vram: BC bytes de HL a la VRAM DE
@@ -3981,11 +3981,11 @@ DATA_iconos_dibujos:
 
 cursor_pausa:		; Los dibujos de la flecha a la VRAM (guardando los de alli), sus colores y la flecha junto al primer objeto (y la del J2)
 	ld hl,0f000h		;9dd3
-	ld de,0e620h		;9dd6   ; 0xE620 casilla del reloj
+	ld de,0e620h		;9dd6   ; 0xE620 dibujos guardados
 	ld bc,00020h		;9dd9
 	call 05dceh		;9ddc   ; copia_de_vram: BC bytes de la VRAM HL a DE
 	ld de,0efe0h		;9ddf
-	ld hl,0e620h		;9de2   ; 0xE620 casilla del reloj
+	ld hl,0e620h		;9de2   ; 0xE620 dibujos guardados
 	ld bc,00020h		;9de5
 	call 05da3h		;9de8   ; copia_a_vram: BC bytes de HL a la VRAM DE
 	ld de,0f000h		;9deb
@@ -4010,33 +4010,33 @@ cursor_pausa:		; Los dibujos de la flecha a la VRAM (guardando los de alli), sus
 	ld de,00004h		;9e1d
 	ld b,020h		;9e20
 L_9E22:
-	ld (iy+000h),a		;9e22
-	add iy,de		;9e25
+	ld (iy+000h),a		;9e22   ; los 32 sprites fuera (Y en la parte de abajo)
+	add iy,de		;9e25   ; siguiente sprite
 	djnz L_9E22		;9e27
 	pop iy		;9e29
-	xor a			;9e2b
-	ld (iy+003h),a		;9e2c
-	ld (iy+007h),a		;9e2f
+	xor a			;9e2b   ; la flecha: color 0, dibujo 0
+	ld (iy+003h),a		;9e2c   ; colores de los primeros sprites a 0 (y +3/+7: fila y columna de la flecha)
+	ld (iy+007h),a		;9e2f   ; columna 0 de la flecha
 	ld (iy+00bh),a		;9e32
 	ld (iy+00fh),a		;9e35
 	ld (iy+002h),a		;9e38
 	ld (iy+00ah),a		;9e3b
 	ld hl,(0e045h)		;9e3e   ; 0xE045 casilla de pantalla de arriba
-	ld de,00260h		;9e41
+	ld de,00260h		;9e41   ; la flecha: casilla de la pantalla de arriba + 0x260
 	add hl,de			;9e44
 	ld a,h			;9e45
 	and 003h		;9e46
-	rra			;9e48
+	rra			;9e48   ; su Y
 	rr l		;9e49
 	rra			;9e4b
 	rr l		;9e4c
 	ld a,l			;9e4e
-	dec a			;9e4f
-	ld (iy+000h),a		;9e50
+	dec a			;9e4f   ; una linea mas arriba
+	ld (iy+000h),a		;9e50   ; Y de la flecha
 	ld b,a			;9e53
-	ld (iy+001h),030h		;9e54
+	ld (iy+001h),030h		;9e54   ; X 0x30
 	ld a,(0e009h)		;9e58   ; 0xE009 modo: 0 = 1P, 1 = 2P
-	and a			;9e5b
+	and a			;9e5b   ; en 2P la del jugador 2 al lado (X 0x38)
 	jr z,L_9E66		;9e5c
 	ld a,b			;9e5e
 	ld (iy+008h),a		;9e5f
@@ -4145,7 +4145,7 @@ L_9F2C:
 	djnz L_9F2C		;9f2e
 	ld l,a			;9f30
 L_9F31:
-	ld a,(iy+003h)		;9f31
+	ld a,(iy+003h)		;9f31   ; fila 1 de la ventana: 3 filas de casillas mas abajo
 	and a			;9f34
 	jr z,L_9F3F		;9f35
 	ld de,00060h		;9f37
@@ -4235,12 +4235,12 @@ DATA_usos_objetos:
 
 pausa_flecha:		; Mueve la flecha de la pausa con la palanca; A = 0x10 (los cuadros de espera)
 	ld a,(0e234h)		;9fac   ; 0xE234 fase especial
-	and a			;9faf
+	and a			;9faf   ; en fase de jefe no hay ventana
 	ret nz			;9fb0
 	ld a,(0e618h)		;9fb1   ; 0xE618 palanca del jugador que se mueve
-	and a			;9fb4
+	and a			;9fb4   ; sin palanca: nada
 	jr z,L_9FD5		;9fb5
-	cp 001h		;9fb7
+	cp 001h		;9fb7   ; 1 arriba; 2-4 derecha; 5 abajo; 6-8 izquierda
 	jr z,flecha_arriba		;9fb9
 	cp 002h		;9fbb
 	jr z,flecha_derecha		;9fbd
@@ -4259,11 +4259,11 @@ L_9FD5:
 	ld a,010h		;9fd5
 	ret			;9fd7
 flecha_arriba:		; Arriba: a la fila 0 (24 puntos mas arriba)
-	ld a,(iy+003h)		;9fd8
-	and a			;9fdb
+	ld a,(iy+003h)		;9fd8   ; la fila de la flecha: el byte de color del primer sprite (+3)
+	and a			;9fdb   ; ya en la 0
 	jr z,L_9FD5		;9fdc
-	ld (iy+003h),000h		;9fde
-	ld a,(iy+000h)		;9fe2
+	ld (iy+003h),000h		;9fde   ; fila 0
+	ld a,(iy+000h)		;9fe2   ; 24 puntos mas arriba
 	sub 018h		;9fe5
 	ld (iy+000h),a		;9fe7
 	jr $+122		;9fea

@@ -397,3 +397,47 @@ L 0xBFD6 objeto_nada Objeto 0x10: nada
 D 0xBFD7 0xC000 restos_bfd7 Bytes sin lectores al final del banco: parecen codigo de otra version (`ld (E61C),a / jp A286`, `call BB54 / ret nc`...); nadie salta aqui (ni puntero en la ROM)
 L 0xAE4F ret_suelto_ae4f `ret` sin llamar (ni puntero en la ROM)
 L 0xB7D4 ret_suelto_b7d4 `ret` sin llamar
+C 0xA01F ya en la fila 1
+C 0xA025 desde la columna 2 no se baja
+C 0xA02C fila 1 (en +3 vale 3)
+C 0xA030 24 puntos mas abajo
+C 0xA0B6 la palabra de la tabla
+C 0xA0BA y alli
+C 0xA11F la palabra de la tabla
+C 0xA123 y alli
+C 0xA179 la palabra de la tabla
+C 0xA17D y alli (banco 0x15)
+C 0xA224 el hueco: numero (+0x0F) * 32 desde 0xE7E0
+C 0xA22D bits 0-2 x 32 en E
+C 0xA231 bit 3 en D (256 mas)
+C 0xA3B1 cada tiro
+C 0xA3B8 Cy: le da (aturde)
+C 0xA3BA Z: rebota y se pierde
+C 0xA3BC el siguiente
+C 0xA832 estos no se tiran por el borde
+C 0xA8A9 estos no se tiran por el borde
+C 0xA9B8 el numero del hueco
+C 0xA9B9 bits 0-2 x 32
+C 0xA9C2 bit 3: 256 mas
+C 0xA9C7 su sitio en 0xE7E0
+C 0xA9CF los 5 primeros bytes del sprite de arriba
+C 0xA9D4 y los 5 del de abajo, 16 mas alla
+C 0xAC1D color del sprite de arriba
+C 0xAC22 y del de abajo
+C 0xAC29 la tabla de colores del primer hueco (0xF8E0), 32 bytes por hueco
+C 0xB616 los que disparan: 7, 0x0C, 0x0D, 0x10 (si persigue), 0x13 y 5
+C 0xB91B dos filas mas arriba en la pantalla
+C 0xB91F sin salirse de los 0x400
+C 0xB923 la grande
+C 0xB9D7 cabecera: la Y de las letras
+C 0xB9DA el alto
+C 0xB9DE dos de ancho
+C 0xB9E1 la letra al mapa
+C 0xB9E7 y su Y de letras 0x1000 mas alla
+C 0xB9ED siguiente columna
+C 0xBA1E su casilla: si es pared, alguien la tapo
+C 0xBA23 la pequena entera (b03:BA01)?
+C 0xBA27 compara las tres casillas
+C 0xBE87 un hueco de sprite libre entre los 9?
+C 0xBE8D el siguiente
+C 0xBE91 no hay

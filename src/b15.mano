@@ -199,3 +199,5 @@ L 0x7FD4 explosion_pos_2 La otra
 L 0x7FDA explosion_sprite Su sprite; fuera de la pantalla se apaga
 L 0x7FF6 explosion_trozo_fuera Fuera (Y 0xEC); sigue en b02:8000 (la instruccion de 7FFE esta partida)
 D 0x7FFE 0x8000 instruccion_partida_b15 Los dos primeros bytes de `ld de,0010h` (11 10): el 00 es el primer byte del banco 2 (b02:8000)
+C 0x7114 256 bytes de 0xE7A0 a 0
+C 0x7119 y las 16 Y a 0xEC

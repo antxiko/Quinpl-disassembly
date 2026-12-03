@@ -389,3 +389,114 @@ L 0x51E5 huerfano_borra_32 Codigo sin llamar (ni call, ni jp, ni puntero en la R
 L 0x51F8 huerfano_cerca_y Codigo sin llamar: Cy si (Y de IY - Y de IX) esta entre B y C
 L 0x5CC8 huerfano_fundido Codigo sin llamar: `inc hl` y vuelve al bucle del fundido
 L 0x5207 huerfano_cerca_x Codigo sin llamar (ni call, ni jp, ni puntero en los bancos de codigo): lo mismo con la X
+C 0x43D9 primer color de la pareja 1: rojo * 16 + azul
+C 0x43DE y su verde
+C 0x43E3 la pareja 2: rojo y azul
+C 0x43E8 y verde
+C 0x43EB la tanda comun de b0:4413: ocho bytes a 0xE662
+C 0x50BA guarda BC, DE y HL
+C 0x50BD la orden de b0:5112 (15 bytes)
+C 0x50C6 a 0xE650
+C 0x5157 0xE018 + BC a cero, byte a byte
+C 0x515B hasta BC = 0
+C 0x515F y 0xC000-0xCFFF
+C 0x5165 a cero
+C 0x5169 hasta BC = 0
+C 0x516D otra vez 0xC000-0xC3FF
+C 0x5173 a cero
+C 0x5177 hasta BC = 0
+C 0x52D8 el numero de la pieza; 0: hueco
+C 0x52E4 256 bytes
+C 0x52FF siguiente sitio de la VRAM: 256 mas alla
+C 0x5306 pieza siguiente; las cuatro
+C 0x538C el color en las 16 lineas del sprite
+C 0x5390 siguiente objeto
+C 0x5395 la tabla de colores de 0xC000 a la VRAM 0xF800 (512 bytes)
+C 0x54E9 X y dibujo
+C 0x54EB se salta el color
+C 0x54EC el resto de la ficha (13 bytes)
+C 0x54F1 los 32
+C 0x58EB registro de frecuencia del canal: 0x10 + n
+C 0x58EE de tecla: 0x20 + n
+C 0x58F1 de volumen: 0x30 + n
+C 0x58F4 y su numero
+C 0x58FB canal siguiente (48 bytes)
+C 0x5C57 la cifra alta (o espacio)
+C 0x5C59 la baja
+C 0x5C5D distinta de 0: se escribe
+C 0x5C65 0 sin cifras antes: espacio
+C 0x5C97 azul (nibble bajo) - 1 sin bajar de 0
+C 0x5CA6 rojo y azul de vuelta
+C 0x5CA9 el verde
+C 0x5CAE - 1 sin bajar de 0
+C 0x5D08 el puntero a la lista de colores quietos
+C 0x5D0C cuantos
+C 0x5D0E el numero de este color (16 - B)
+C 0x5D13 esta en la lista?
+C 0x5D18 el siguiente de la lista
+C 0x5D2A azul del color actual
+C 0x5D2E y del de destino
+C 0x5D34 si no ha llegado, + 1
+C 0x5D9A el byte A al puerto 0x98
+C 0x5D9C DE veces
+C 0x5DA8 un byte de HL al puerto 0x98
+C 0x5DAA DE veces
+C 0x5DEB un byte del puerto 0x98 a HL
+C 0x5DED DE veces
+C 0x5EDF el segundo bit de la pareja
+C 0x5EE3 a 1: el punto de la derecha tambien (0x0E)
+C 0x5EE5 color 0xE en el nibble bajo
+C 0x4060 byte a cero
+C 0x4063 C vueltas de 256...
+C 0x4066 ...B veces
+C 0x406B la pila del juego, bajo la de la BIOS
+C 0x4073 IX = la rutina 0x01B5 de la SUB-ROM
+C 0x407E y el color de 0xF3DB
+C 0x408C paleta 0
+C 0x4093 bit TP
+C 0x4099 en R#8
+C 0x40A4 32 KB
+C 0x40AE otros 32 KB
+C 0x40B1 a 0xFF
+C 0x40BE el registro a mano (C = puerto 0x99)
+C 0x4010 sin interrupciones
+C 0x4011 la pila de la BIOS
+C 0x4022 bits 2-3: el slot de la pagina 1
+C 0x4026 C = slot primario
+C 0x402E bit 7 de EXPTBL: expandido
+C 0x4034 SLTTBL esta 4 bytes mas alla
+C 0x4038 bits 2-3: el secundario de la pagina 1
+C 0x50D5 guarda los registros
+C 0x50D9 la casilla HL: fila (HL / 32) * 8 = Y de destino
+C 0x50E5 la pagina en 0xE657
+C 0x50E9 columna * 8 = X de destino
+C 0x50F2 la letra A
+C 0x50F4 fila de la letra (A / 32) * 8 + 0xE032 = Y de origen
+C 0x5100 columna de la letra * 8 = X de origen
+C 0x5109 la orden desde R#32
+C 0x552C R#15 = 1 (los dos bytes de b0:555E)
+C 0x5530 lee S#1
+C 0x5532 R#15 = 2
+C 0x5536 lee S#2
+C 0x5538 R#15 = 0
+C 0x5540 una interrupcion mas dentro
+C 0x554A y una menos
+C 0x5550 los registros guardados por la BIOS en 0x0038
+C 0x5556 los alternativos
+C 0x49FB fila de arriba: Y 0x20
+C 0x4A03 la de abajo: Y 0x30
+C 0x4A11 X 0x40 la primera columna
+C 0x4A19 0x38 la segunda
+C 0x4A21 0x48 la tercera
+C 0x59AF pagina 0
+C 0x59B7 8 KB de la pagina 1 a 0xFF
+C 0x59C2 letras de 0xC0
+C 0x5A06 letras de 0xC0
+C 0x50DA la parte de fila de L
+C 0x50DC HL / 4: la fila * 8
+C 0x50EA la columna
+C 0x50F6 / 4: la fila de la letra * 8
+C 0x50F9 + la Y de las letras
+C 0x5101 la columna de la letra
+C 0x5106 X de origen
+C 0x50EF X de destino

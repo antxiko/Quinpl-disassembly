@@ -171,10 +171,42 @@ ENEMIGO = {0x00: "Y del sprite", 0x01: "X del sprite", 0x02: "dibujo", 0x03: "co
 OBJETO = {0x00: "Y del sprite", 0x01: "X del sprite", 0x02: "dibujo", 0x03: "color", 0x04: "tipo",
           0x05: "estado", 0x06: "sitio en el mapa (bajo)", 0x07: "sitio en el mapa (alto)", 0x08: "fila",
           0x0A: "casilla de pantalla (baja)", 0x0B: "casilla de pantalla (alta)", 0x0F: "grande"}
+CANAL_FM = {0x00: "estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)", 0x01: "pista (baja)", 0x02: "pista (alta)",
+            0x03: "cuenta de la tecla", 0x04: "tecla (1 dentro, 2 fuera)", 0x05: "duracion", 0x06: "frecuencia (baja)",
+            0x07: "frecuencia (alta)", 0x08: "principio (bajo)", 0x09: "principio (alto)", 0x0A: "vuelta de la frase (baja)",
+            0x0B: "vuelta de la frase (alta)", 0x0C: "veces de la frase", 0x0D: "frase (baja)", 0x0E: "frase (alta)",
+            0x0F: "cambio de tecla (0x10 dentro, 0x80 fuera)", 0x10: "repetir", 0x13: "vibrato",
+            0x14: "velocidad del vibrato", 0x17: "cuenta del vibrato", 0x18: "paso del vibrato",
+            0x1A: "vibrato (bajo)", 0x1B: "vibrato (alto)", 0x22: "frecuencia escrita (baja)",
+            0x23: "frecuencia escrita (alta)", 0x24: "registro de frecuencia (0x10+n)", 0x25: "registro de tecla (0x20+n)",
+            0x26: "registro de volumen (0x30+n)", 0x28: "numero de canal", 0x2B: "cuenta de la nota"}
+CANAL_PSG = {0x00: "estado (0 libre, 1 leer, 2 nota nueva, 3 sonando)", 0x01: "pista (baja)", 0x02: "pista (alta)",
+             0x03: "envolvente de volumen (baja)", 0x04: "envolvente de volumen (alta)", 0x05: "duracion",
+             0x06: "frecuencia (baja)", 0x07: "frecuencia (alta)", 0x08: "principio (bajo)", 0x09: "principio (alto)",
+             0x0A: "vuelta (baja)", 0x0B: "vuelta (alta)", 0x0C: "vueltas que quedan", 0x0F: "volumen",
+             0x10: "repetir", 0x11: "paso de la envolvente", 0x12: "vibrato fijo", 0x13: "vibrato",
+             0x14: "velocidad del vibrato", 0x15: "vibrato: paso", 0x17: "cuenta del vibrato", 0x19: "paso de la envolvente de tono",
+             0x1A: "vibrato (bajo)", 0x1B: "vibrato (alto)", 0x1D: "eco en este canal", 0x1E: "posicion del eco",
+             0x1F: "retraso del eco"}
+JEFE = {0x00: "Y del sprite", 0x01: "X del sprite", 0x02: "dibujo", 0x03: "trozo (paso)", 0x04: "tipo", 0x05: "estado",
+        0x06: "cuadros", 0x07: "direccion (0 der, 0xFF izq)", 0x08: "cuenta", 0x09: "recarga", 0x0A: "Y", 0x0B: "X",
+        0x0C: "paso del dibujo", 0x0D: "paso", 0x0E: "paso de la curva", 0x0F: "golpes",
+        0x10: "Y del segundo sprite", 0x12: "dibujo del segundo", 0x20: "pieza 2: Y", 0x21: "pieza 2: X",
+        0x40: "pieza 3: Y", 0x41: "pieza 3: X", 0x42: "pieza 3: dibujo", 0x50: "pieza 4: Y", 0x51: "pieza 4: X",
+        0x52: "pieza 4: dibujo"}
 FICHA_IX = {}
 FICHA_IY = {}
 # (banco, desde, hasta, ficha de IX, ficha de IY)
 RANGOS = [
+    (0x14, 0x6000, 0x664E, None, CANAL_FM),
+    (0x14, 0x664E, 0x7031, None, CANAL_PSG),
+    (0x15, 0x7273, 0x7352, TIRO, JEFE),
+    (0x15, 0x7600, 0x768E, TIRO, JEFE),
+    (0x15, 0x779D, 0x7816, TIRO, JEFE),
+    (0x15, 0x7A5F, 0x7AF7, TIRO, JEFE),
+    (0x15, 0x70E0, 0x8000, JUGADOR, JEFE),
+    (0x02, 0x8000, 0x8270, None, JEFE),
+    (0x02, 0x8A43, 0x9000, JUGADOR, TIRO),
     (0, 0x4282, 0x4CB8, JUGADOR, SPRITE),
     (2, 0x8440, 0x8A43, JUGADOR, TIRO),
     (3, 0xA1E7, 0xA3FA, JUGADOR, ENEMIGO),
@@ -222,4 +254,43 @@ MODISMOS = [
     [(r"ld hl,0cb00h", "el mapa: la fila de abajo del todo")],
     [(r"rlca", "x2"), (r"rlca", "x4"), (r"rlca", "x8")],
     [(r"srl a", "/2"), (r"srl a", "/4"), (r"srl a", "/8")],
+]
+
+
+# Variables que solo valen en un tramo (las del motor de sonido cambian de sentido entre el camino FM y el del PSG):
+# (banco, desde, hasta, {direccion: nombre}); mandan sobre VARIABLES.
+SONIDO_FM = {0xEE04: "veces de la frase (orden 0xFD)", 0xEE05: "frase (baja)", 0xEE06: "frase (alta)",
+             0xEE0C: "tempo", 0xEE0D: "volumen general (15 = todo)", 0xEE10: "instrumento propio (8 bytes)",
+             0xEE18: "volumenes de los canales", 0xEE20: "canal FM 0", 0xEEB0: "canal de efectos",
+             0xEF40: "pista de bateria"}
+SONIDO_PSG = {0xE001: "R#7 del PSG (copia)", 0xEE04: "canal A: volumen", 0xEE05: "canal A: frecuencia (alta)",
+              0xEE06: "canal A: frecuencia (baja)", 0xEE07: "canal B: volumen", 0xEE08: "canal B: frecuencia (alta)",
+              0xEE09: "canal B: frecuencia (baja)", 0xEE0A: "canal C: volumen", 0xEE0B: "canal C: frecuencia (alta)",
+              0xEE0C: "canal C: frecuencia (baja)", 0xEE0D: "canal A: volumen escrito (0xFF: reescribir)",
+              0xEE0E: "canal B: volumen escrito", 0xEE0F: "canal C: volumen escrito", 0xEE10: "volumen de la nota (1)",
+              0xEE11: "volumen de la nota (2)", 0xEE12: "byte de la orden (1)", 0xEE13: "byte de la orden (2)",
+              0xEE15: "el efecto acabo", 0xEE16: "frecuencia del ruido", 0xEE17: "el mezclador cambio",
+              0xEE18: "mezclador escrito", 0xEE19: "tempo", 0xEE1A: "el ruido cambio", 0xEE1C: "fundido: lo que se resta",
+              0xEE1D: "tipo de fundido", 0xEE1E: "fundido: cuadros", 0xEE1F: "fundido: pasos",
+              0xEE20: "canal A: estado", 0xEE26: "canal A: frecuencia (baja)", 0xEE27: "canal A: frecuencia (alta)",
+              0xEE2F: "canal A: volumen", 0xEE39: "eco: posicion", 0xEE3D: "eco: lento",
+              0xEE40: "canal B: estado", 0xEE46: "canal B: frecuencia (baja)", 0xEE47: "canal B: frecuencia (alta)",
+              0xEE4F: "canal B: volumen", 0xEE59: "eco: retraso del B", 0xEE60: "canal C: estado",
+              0xEE66: "canal C: frecuencia (baja)", 0xEE67: "canal C: frecuencia (alta)", 0xEE6F: "canal C: volumen",
+              0xEE79: "eco: retraso del C", 0xEE80: "efecto: estado", 0xEE86: "efecto: frecuencia (baja)",
+              0xEE87: "efecto: frecuencia (alta)", 0xEE8F: "efecto: volumen", 0xED00: "bufer del eco"}
+PIEZAS = {0xE621: "pieza: filas que quedan", 0xE622: "pieza: columnas", 0xE623: "donde sigue el guion",
+          0xE625: "alto del dibujo", 0xE626: "ancho del dibujo", 0xE627: "principio del dibujo",
+          0xE631: "pieza: sitio de la fila", 0xE633: "fila del dibujo", 0xE635: "filas del dibujo que quedan",
+          0xE637: "casilla", 0xE639: "casilla de la fila", 0xE62C: "pagina de la pantalla",
+          0xE62E: "bits de la pagina"}
+DIBUJO = {0xE621: "ancho del dibujo", 0xE62C: "pagina de la pantalla", 0xE62E: "bits de la pagina"}
+PAUSA = {0xE630: "casilla de la ventana", 0xE632: "fila de la ventana", 0xE634: "icono", 0xE620: "dibujos guardados"}
+VARIABLES_TRAMO = [
+    (0x02, 0x91BA, 0x9338, PIEZAS),
+    (0x02, 0x9338, 0x938D, DIBUJO),
+    (0x02, 0x94AC, 0x95EB, PIEZAS),
+    (0x02, 0x99C0, 0xA000, PAUSA),
+    (0x14, 0x6000, 0x664E, SONIDO_FM),
+    (0x14, 0x664E, 0x8000, SONIDO_PSG),
 ]

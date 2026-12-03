@@ -37,14 +37,14 @@ flecha_der_mas:		; Columna + 1: 40 puntos a la derecha
 	ld (iy+001h),a		;a01a
 	jr flecha_hecha		;a01d
 flecha_abajo:		; Abajo: de la fila 0 a la 1 (24 puntos mas abajo), salvo desde la columna 2
-	ld a,(iy+003h)		;a01f
+	ld a,(iy+003h)		;a01f   ; ya en la fila 1
 	and a			;a022
 	jr nz,$-78		;a023
-	ld a,(iy+007h)		;a025
+	ld a,(iy+007h)		;a025   ; desde la columna 2 no se baja
 	cp 002h		;a028
 	jr z,$-85		;a02a
-	ld (iy+003h),003h		;a02c
-	ld a,(iy+000h)		;a030
+	ld (iy+003h),003h		;a02c   ; fila 1 (en +3 vale 3)
+	ld a,(iy+000h)		;a030   ; 24 puntos mas abajo
 	add a,018h		;a033
 	ld (iy+000h),a		;a035
 	jr flecha_hecha		;a038
@@ -130,11 +130,11 @@ despacha_enemigo:		; Salta a la rutina del tipo A (b03:A0BC); los tipos 0x18-0x1
 	jr nc,L_A0B6		;a0b3
 	inc h			;a0b5
 L_A0B6:
-	ld l,a			;a0b6
+	ld l,a			;a0b6   ; la palabra de la tabla
 	ld e,(hl)			;a0b7
 	inc hl			;a0b8
 	ld d,(hl)			;a0b9
-	ex de,hl			;a0ba
+	ex de,hl			;a0ba   ; y alli
 	jp (hl)			;a0bb
 
 ; ----------------------------------------------------------------------
@@ -203,11 +203,11 @@ despacha_objeto:		; Salta a la rutina del objeto de tipo A (b03:A125)
 	jr nc,L_A11F		;a11c
 	inc h			;a11e
 L_A11F:
-	ld l,a			;a11f
+	ld l,a			;a11f   ; la palabra de la tabla
 	ld e,(hl)			;a120
 	inc hl			;a121
 	ld d,(hl)			;a122
-	ex de,hl			;a123
+	ex de,hl			;a123   ; y alli
 	jp (hl)			;a124
 
 ; ----------------------------------------------------------------------
@@ -262,11 +262,11 @@ despacha_jefe:		; Salta a la rutina de la pieza de jefe de tipo (+4) (b03:A17F, 
 	jr nc,L_A179		;a176
 	inc h			;a178
 L_A179:
-	ld l,a			;a179
+	ld l,a			;a179   ; la palabra de la tabla
 	ld e,(hl)			;a17a
 	inc hl			;a17b
 	ld d,(hl)			;a17c
-	ex de,hl			;a17d
+	ex de,hl			;a17d   ; y alli (banco 0x15)
 	jp (hl)			;a17e
 
 ; ----------------------------------------------------------------------
@@ -374,16 +374,16 @@ L_A20F:
 	ldir		;a221
 	ret			;a223
 borra_hueco_jefe:		; Borra el hueco del jefe del numero de IY
-	push iy		;a224
+	push iy		;a224   ; el hueco: numero (+0x0F) * 32 desde 0xE7E0
 	ld a,(iy+00fh)		;a226   ; +0x0F numero
 	rrca			;a229
 	rrca			;a22a
 	rrca			;a22b
 	ld b,a			;a22c
-	and 0e0h		;a22d
+	and 0e0h		;a22d   ; bits 0-2 x 32 en E
 	ld e,a			;a22f
 	ld a,b			;a230
-	and 003h		;a231
+	and 003h		;a231   ; bit 3 en D (256 mas)
 	ld d,a			;a233
 	ld hl,0e7e0h		;a234
 	add hl,de			;a237
@@ -573,14 +573,14 @@ golpe_al_enemigo:		; Algun tiro le da (b03:A3FA)? Cy: el enemigo queda tipo 0x11
 	ld b,006h		;a3ab
 	ld ix,0e740h		;a3ad   ; 0xE740 objetos del tablero
 L_A3B1:
-	push de			;a3b1
+	push de			;a3b1   ; cada tiro
 	push bc			;a3b2
 	call tiro_da		;a3b3   ; tiro_da: Le da el tiro IX
 	pop bc			;a3b6
 	pop de			;a3b7
-	jr c,pasa_a_aturdido		;a3b8
-	jr z,tiro_perdido		;a3ba
-	add ix,de		;a3bc
+	jr c,pasa_a_aturdido		;a3b8   ; Cy: le da (aturde)
+	jr z,tiro_perdido		;a3ba   ; Z: rebota y se pierde
+	add ix,de		;a3bc   ; el siguiente
 	djnz L_A3B1		;a3be
 	pop ix		;a3c0
 	ret			;a3c2
@@ -1174,7 +1174,7 @@ L_A81B:
 	jp rodador_toca		;a82c   ; rodador_toca: Mueve y mira si toca al jugador
 L_A82F:
 	ld a,(iy+004h)		;a82f   ; los 1, 7, 9, 0x0A, 0x0C y 0x0D no se tiran: al borde del suelo dan la vuelta
-	cp 001h		;a832
+	cp 001h		;a832   ; estos no se tiran por el borde
 	jr z,L_A84C		;a834
 	cp 00dh		;a836
 	jr z,L_A84C		;a838
@@ -1233,7 +1233,7 @@ L_A892:
 	jp rodador_toca		;a8a3   ; rodador_toca: Mueve y mira si toca al jugador
 L_A8A6:
 	ld a,(iy+004h)		;a8a6   ; +0x04 tipo
-	cp 001h		;a8a9
+	cp 001h		;a8a9   ; estos no se tiran por el borde
 	jr z,L_A8C3		;a8ab
 	cp 00dh		;a8ad
 	jr z,L_A8C3		;a8af
@@ -1356,26 +1356,26 @@ sprite_en_sitio:		; El sprite (y el de abajo) en la Y, X del enemigo
 	ld (iy+011h),a		;a9b2
 a_su_hueco:		; Copia Y, X, dibujo, color y tipo (los dos sprites) al hueco de sprites de 0xE7E0 de su numero (+0x0F)
 	ld a,(iy+00fh)		;a9b5   ; +0x0F numero
-	ld d,a			;a9b8
-	and 007h		;a9b9
+	ld d,a			;a9b8   ; el numero del hueco
+	and 007h		;a9b9   ; bits 0-2 x 32
 	rrca			;a9bb
 	rrca			;a9bc
 	rrca			;a9bd
 	ld e,a			;a9be
 	ld a,d			;a9bf
 	ld d,000h		;a9c0
-	and 008h		;a9c2
+	and 008h		;a9c2   ; bit 3: 256 mas
 	jr z,L_A9C7		;a9c4
 	inc d			;a9c6
 L_A9C7:
-	ld hl,0e7e0h		;a9c7
+	ld hl,0e7e0h		;a9c7   ; su sitio en 0xE7E0
 	add hl,de			;a9ca
 	ex de,hl			;a9cb
 	push iy		;a9cc
 	pop hl			;a9ce   ; HL = la ficha
-	ld bc,00005h		;a9cf
+	ld bc,00005h		;a9cf   ; los 5 primeros bytes del sprite de arriba
 	ldir		;a9d2
-	ld bc,0000bh		;a9d4
+	ld bc,0000bh		;a9d4   ; y los 5 del de abajo, 16 mas alla
 	add hl,bc			;a9d7
 	ex de,hl			;a9d8
 	add hl,bc			;a9d9
@@ -1720,13 +1720,13 @@ L_AC0F:
 L_AC1C:
 	ld l,a			;ac1c
 L_AC1D:
-	ld a,(hl)			;ac1d
+	ld a,(hl)			;ac1d   ; color del sprite de arriba
 	ld (iy+015h),a		;ac1e
 	inc hl			;ac21
-	ld a,(hl)			;ac22
+	ld a,(hl)			;ac22   ; y del de abajo
 	ld (iy+016h),a		;ac23
 	ld a,(iy+00fh)		;ac26   ; +0x0F numero
-	ld hl,0f8e0h		;ac29
+	ld hl,0f8e0h		;ac29   ; la tabla de colores del primer hueco (0xF8E0), 32 bytes por hueco
 	ld de,00020h		;ac2c
 	and a			;ac2f
 	jr z,L_AC36		;ac30
@@ -2971,7 +2971,7 @@ revive_tipo:		; Vuelve a ser el de antes (+0x1E), a nacer
 ; ----------------------------------------------------------------------
 dispara:		; Los tipos 7, 0x0C, 0x0D, 0x13, 5 (y el 0x10 cuando persigue) disparan si tienen delante a un jugador (b03:B648)
 	ld a,(iy+004h)		;b613   ; +0x04 tipo
-	cp 007h		;b616
+	cp 007h		;b616   ; los que disparan: 7, 0x0C, 0x0D, 0x10 (si persigue), 0x13 y 5
 	jr z,dispara_jugadores		;b618
 	cp 00ch		;b61a
 	jr z,dispara_jugadores		;b61c
@@ -3375,12 +3375,12 @@ L_B903:
 	ld de,0b9feh		;b916
 	jr L_B926		;b919
 puerta_grande_pantalla:		; En pantalla, igual
-	ld de,0ffc0h		;b91b
+	ld de,0ffc0h		;b91b   ; dos filas mas arriba en la pantalla
 	add hl,de			;b91e
-	ld a,h			;b91f
+	ld a,h			;b91f   ; sin salirse de los 0x400
 	and 003h		;b920
 	ld h,a			;b922
-	ld de,0ba13h		;b923
+	ld de,0ba13h		;b923   ; la grande
 L_B926:
 	xor a			;b926
 	ld (0e62ch),a		;b927
@@ -3476,27 +3476,27 @@ puerta_rehace_abajo:		; Rehace la mitad de abajo
 	call 09338h		;b9d2   ; b02 dibujo_letras: Un dibujo de letras en la casilla HL
 	jr $+122		;b9d5
 dibujo_en_mapa:		; Pone el dibujo DE (2 de ancho; alto y Y de letras en la cabecera) en el mapa HL, con su Y de letras 0x1000 mas alla
-	ld a,(de)			;b9d7
+	ld a,(de)			;b9d7   ; cabecera: la Y de las letras
 	ld c,a			;b9d8
 	inc de			;b9d9
-	ld a,(de)			;b9da
+	ld a,(de)			;b9da   ; el alto
 	ld b,a			;b9db
 	inc de			;b9dc
 	ld a,c			;b9dd
-	ld c,002h		;b9de
+	ld c,002h		;b9de   ; dos de ancho
 	inc de			;b9e0
 L_B9E1:
-	push bc			;b9e1
+	push bc			;b9e1   ; la letra al mapa
 	push af			;b9e2
 	ld a,(de)			;b9e3
 	ld (hl),a			;b9e4
 	pop af			;b9e5
 	push hl			;b9e6
-	ld bc,01000h		;b9e7
+	ld bc,01000h		;b9e7   ; y su Y de letras 0x1000 mas alla
 	add hl,bc			;b9ea
 	ld (hl),a			;b9eb
 	pop hl			;b9ec
-	inc hl			;b9ed
+	inc hl			;b9ed   ; siguiente columna
 	inc de			;b9ee
 	pop bc			;b9ef
 	dec c			;b9f0
@@ -3523,12 +3523,12 @@ DATA_dibujos_puerta:
 
 
 puerta_pequena:		; La pequena: si la rompieron, se rehace (b03:B9FE)
-	ld a,(hl)			;ba1e
+	ld a,(hl)			;ba1e   ; su casilla: si es pared, alguien la tapo
 	cp 050h		;ba1f   ; pared? (las casillas de 0x50 en adelante)
 	jr nc,puerta_entrar		;ba21
-	ld de,0ba01h		;ba23
+	ld de,0ba01h		;ba23   ; la pequena entera (b03:BA01)?
 	ld a,(de)			;ba26
-	cp (hl)			;ba27
+	cp (hl)			;ba27   ; compara las tres casillas
 	jr nz,L_BA39		;ba28
 	inc de			;ba2a
 	inc hl			;ba2b
@@ -4131,12 +4131,12 @@ nido_saca:		; Si hay hueco de sprite y de enemigo (0xCC00), uno nuevo: tipo 0x16
 	ld ix,0e7e0h		;be81
 	ld b,009h		;be85
 L_BE87:
-	ld a,(ix+004h)		;be87
+	ld a,(ix+004h)		;be87   ; un hueco de sprite libre entre los 9?
 	and a			;be8a
 	jr z,nido_busca		;be8b
-	add ix,de		;be8d
+	add ix,de		;be8d   ; el siguiente
 	djnz L_BE87		;be8f
-	jr nido_lleno		;be91
+	jr nido_lleno		;be91   ; no hay
 nido_busca:		; Busca enemigo libre
 	ld ix,0cc00h		;be93   ; 0xCC00 objetos (16 x 32 bytes)
 	ld b,010h		;be97

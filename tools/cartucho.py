@@ -29,6 +29,7 @@ COPIAS_RAM = {}
 # Llamadas a la ventana de 0x6000 cuyo banco no sale de la busqueda hacia atras: (modulo, pc) -> banco.
 BANCO_A_MANO = {
     ("b00", 0x406E): 1,     # el arranque: `xor a / ... / inc a` y ld (6800),a en b0:404C
+    ("b02", 0x801B): 0x15,  # la explosion del jefe (b15:7F5A, banco 0x15 en 0x6000) acaba con `jp 710F`
 }
 
 # Despachadores con la tabla pegada detras del call: modulo -> {destino}.

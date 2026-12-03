@@ -113,10 +113,16 @@ def propuestas(b, nom, ventana):
                 if dd and n in dd:
                     txt = "%+d %s" % (n, dd[n]) if n < 0 else "+0x%02X %s" % (n, dd[n])
         if txt is None:
+            locales = {}
+            for bb, desde, hasta, dic in V.VARIABLES_TRAMO:
+                if bb == b and desde <= ad < hasta:
+                    locales = dic
+                    break
             for m in RE_DIR.finditer(ins):
                 v = int(m.group(1), 16)
-                if v in V.VARIABLES and not ins.startswith(("jp", "call", "jr", "djnz")):
-                    txt = "0x%04X %s" % (v, V.VARIABLES[v])
+                nombre = locales.get(v, V.VARIABLES.get(v))
+                if nombre and not ins.startswith(("jp", "call", "jr", "djnz")):
+                    txt = "0x%04X %s" % (v, nombre)
                     break
         if txt:
             out[ad] = txt

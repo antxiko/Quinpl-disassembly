@@ -31,3 +31,6 @@ D 0x7CE0 0x7E70 logotipo_patrones Los patrones del logotipo (50 de 8 bytes)
 F 0x7CE0 8
 D 0x7E70 0x8000 logotipo_colores Sus colores (50 de 8 bytes) y lo que sobra hasta el final del banco
 F 0x7E70 8
+C 0x77AB Y, X, dibujo y color
+C 0x77B0 el resto de la ficha (12 bytes)
+C 0x77B5 los cuatro

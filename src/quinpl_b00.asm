@@ -26,31 +26,31 @@ DATA_cabecera:
 ; ===== Arranque (INIT) =====
 ; ----------------------------------------------------------------------
 arranque:		; INIT: ganchos fuera, slot de la pagina 2, mapper, RAM a cero, SCREEN 5, VDP y al titulo
-	di			;4010
-	ld sp,0f380h		;4011
+	di			;4010   ; sin interrupciones
+	ld sp,0f380h		;4011   ; la pila de la BIOS
 	ld a,0c9h		;4014   ; `ret` en H.KEYI y H.TIMI mientras se prepara todo
 	ld (0fd9ah),a		;4016   ; 0xFD9A H.KEYI
 	ld (0fd9fh),a		;4019   ; 0xFD9F H.TIMI
 	call 00041h		;401c   ; BIOS DISSCR - Inhibits the screen display
 	call 00138h		;401f   ; BIOS RSLREG - Reads the primary slot register | slot primario de la pagina 1 (la del cartucho)
-	rrca			;4022
+	rrca			;4022   ; bits 2-3: el slot de la pagina 1
 	rrca			;4023
 	and 003h		;4024
-	ld c,a			;4026
+	ld c,a			;4026   ; C = slot primario
 	ld b,000h		;4027
 	ld hl,0fcc1h		;4029   ; EXPTBL: si ese slot esta expandido
 	add hl,bc			;402c
 	ld c,a			;402d
-	ld a,(hl)			;402e
+	ld a,(hl)			;402e   ; bit 7 de EXPTBL: expandido
 	and 080h		;402f
 	or c			;4031
 	ld c,a			;4032
 	inc hl			;4033   ; SLTTBL del slot: el secundario de la pagina 1
-	inc hl			;4034
+	inc hl			;4034   ; SLTTBL esta 4 bytes mas alla
 	inc hl			;4035
 	inc hl			;4036
 	ld a,(hl)			;4037
-	and 00ch		;4038
+	and 00ch		;4038   ; bits 2-3: el secundario de la pagina 1
 	or c			;403a
 	ld (0e00bh),a		;403b   ; guarda el slot del cartucho en 0xE00B (formato ENASLT)
 	ld h,080h		;403e   ; ENASLT pagina 2 (H = 0x80): el cartucho tambien en 0x8000-0xBFFF
@@ -69,45 +69,45 @@ arranque:		; INIT: ganchos fuera, slot de la pagina 2, mapper, RAM a cero, SCREE
 	ld hl,0e000h		;405a   ; 0xE000-0xF37F a cero (0x13 x 0x80... B x C vueltas)
 	ld bc,01380h		;405d
 L_4060:
-	ld (hl),000h		;4060
+	ld (hl),000h		;4060   ; byte a cero
 	inc hl			;4062
-	dec c			;4063
+	dec c			;4063   ; C vueltas de 256...
 	jr nz,L_4060		;4064
-	djnz L_4060		;4066
+	djnz L_4060		;4066   ; ...B veces
 	ld (0e00bh),a		;4068   ; 0xE00B slot del cartucho (formato ENASLT)
-	ld sp,0f378h		;406b
+	ld sp,0f378h		;406b   ; la pila del juego, bajo la de la BIOS
 	call 07600h		;406e   ; b01:7600, la preparacion del banco 1 (solo al arrancar)
 	ld a,005h		;4071   ; SUB-ROM 0x01B5 = CHGMOD con A = 5: SCREEN 5
-	ld ix,001b5h		;4073
+	ld ix,001b5h		;4073   ; IX = la rutina 0x01B5 de la SUB-ROM
 	call 0015fh		;4077   ; BIOS EXTROM - Calls a routine in SUB-ROM. Most common way
 	xor a			;407a   ; fondo y borde negros (BAKCLR, BDRCLR)
 	ld (0f3eah),a		;407b   ; 0xF3EA BAKCLR
-	ld (0f3dbh),a		;407e
+	ld (0f3dbh),a		;407e   ; y el color de 0xF3DB
 	ld a,00fh		;4081   ; tinta 15
 	ld (0f3e9h),a		;4083   ; 0xF3E9 FORCLR
 	ld (0f3ebh),a		;4086   ; 0xF3EB BDRCLR
 	call 00062h		;4089   ; BIOS CHGCLR - Changes the screen colors
-	xor a			;408c
+	xor a			;408c   ; paleta 0
 	call pon_paleta		;408d   ; paleta 0 (b0:4DE3)
 	ld a,(0ffe7h)		;4090   ; R#8 bit 5 (TP): el color 0 es un color mas, no transparente
-	set 5,a		;4093
+	set 5,a		;4093   ; bit TP
 	ld (0ffe7h),a		;4095   ; 0xFFE7 RG8SAV
 	ld b,a			;4098
-	ld c,008h		;4099
+	ld c,008h		;4099   ; en R#8
 	call 00047h		;409b   ; BIOS WRTVDP - Writes data in the VDP-register
 	call 00041h		;409e   ; BIOS DISSCR - Inhibits the screen display
 	ld hl,00000h		;40a1   ; VRAM 0x00000-0x07FFF a 0
-	ld bc,08000h		;40a4
+	ld bc,08000h		;40a4   ; 32 KB
 	xor a			;40a7
 	call 0016bh		;40a8   ; BIOS BIGFIL - Same function as FILVRM (with 16-bit VRAM-address)
 	ld hl,08000h		;40ab   ; VRAM 0x08000-0x0FFFF a 0xFF
-	ld bc,08000h		;40ae
-	ld a,0ffh		;40b1
+	ld bc,08000h		;40ae   ; otros 32 KB
+	ld a,0ffh		;40b1   ; a 0xFF
 	call 0016bh		;40b3   ; BIOS BIGFIL - Same function as FILVRM (with 16-bit VRAM-address)
 	call 00041h		;40b6   ; BIOS DISSCR - Inhibits the screen display
 	ld a,01eh		;40b9   ; R#6 = 0x1E: patrones de sprites en 0xF000
 	call pon_r6		;40bb   ; pon_r6: R#6
-	di			;40be
+	di			;40be   ; el registro a mano (C = puerto 0x99)
 	ld a,0f7h		;40bf   ; R#5 = 0xF7 y R#11 = 1: atributos de sprites en 0xFB80... (0x1FA00 >> 7)
 	out (c),a		;40c1
 	ld a,085h		;40c3
@@ -489,17 +489,17 @@ L_43D0:
 	jp fase_en_marcha		;43d5   ; fase_en_marcha: Enciende la pantalla y entra en el bucle del cuadro
 colores_de_fase:		; Pone dos parejas de colores (0xE66C, 0xE670) de la tabla HL y la tanda de 0x4413 en 0xE662
 	ld a,(hl)			;43d8
-	ld (0e66ch),a		;43d9
+	ld (0e66ch),a		;43d9   ; primer color de la pareja 1: rojo * 16 + azul
 	inc hl			;43dc
 	ld a,(hl)			;43dd
-	ld (0e66dh),a		;43de
+	ld (0e66dh),a		;43de   ; y su verde
 	inc hl			;43e1
 	ld a,(hl)			;43e2
-	ld (0e670h),a		;43e3
+	ld (0e670h),a		;43e3   ; la pareja 2: rojo y azul
 	inc hl			;43e6
 	ld a,(hl)			;43e7
-	ld (0e671h),a		;43e8
-	ld hl,04413h		;43eb
+	ld (0e671h),a		;43e8   ; y verde
+	ld hl,04413h		;43eb   ; la tanda comun de b0:4413: ocho bytes a 0xE662
 	ld de,0e662h		;43ee
 	ld bc,00008h		;43f1
 	ldir		;43f4
@@ -1224,21 +1224,21 @@ titulo_pequeno:		; Los sprites del jugador (y el 2) junto al letrero, y el titul
 	ld (iy+00eh),014h		;49f3
 L_49F7:
 	ld iy,0e6b8h		;49f7   ; los seis sprites del titulo pequeno (0xE6B8): dos filas de tres en (0x20-0x30, 0x38-0x48)
-	ld a,020h		;49fb
+	ld a,020h		;49fb   ; fila de arriba: Y 0x20
 	ld (iy+000h),a		;49fd   ; +0x00 Y
 	ld (iy+004h),a		;4a00
-	add a,010h		;4a03
+	add a,010h		;4a03   ; la de abajo: Y 0x30
 	ld (iy+008h),a		;4a05
 	ld (iy+00ch),a		;4a08
 	ld (iy+010h),a		;4a0b
 	ld (iy+014h),a		;4a0e
-	ld a,040h		;4a11
+	ld a,040h		;4a11   ; X 0x40 la primera columna
 	ld (iy+001h),a		;4a13   ; +0x01 X
 	ld (iy+005h),a		;4a16
-	sub 008h		;4a19
+	sub 008h		;4a19   ; 0x38 la segunda
 	ld (iy+009h),a		;4a1b
 	ld (iy+00dh),a		;4a1e
-	add a,010h		;4a21
+	add a,010h		;4a21   ; 0x48 la tercera
 	ld (iy+011h),a		;4a23
 	ld (iy+015h),a		;4a26
 	ld (iy+002h),080h		;4a29   ; sus dibujos: 0x80, 0xB0, 0xC8 y los de color (+4)
@@ -2138,13 +2138,13 @@ L_50B2:
 	out (c),a		;50b7
 	ret			;50b9
 orden_letras:		; Copia en 0xE650 la orden de b0:5112 (HMMM de 8 x 8: una letra de la pagina 3 a la pantalla)
-	push bc			;50ba
+	push bc			;50ba   ; guarda BC, DE y HL
 	push de			;50bb
 	push hl			;50bc
-	ld hl,05112h		;50bd
+	ld hl,05112h		;50bd   ; la orden de b0:5112 (15 bytes)
 	ld de,0e650h		;50c0   ; 0xE650 orden del VDP (R#32-R#46)
 	ld bc,0000fh		;50c3
-	ldir		;50c6
+	ldir		;50c6   ; a 0xE650
 	pop hl			;50c8
 	pop de			;50c9
 	pop bc			;50ca
@@ -2155,41 +2155,41 @@ orden_letras_98:		; La misma con la Y de origen 0x98
 	ld (0e65eh),a		;50d1   ; 0xE65E orden: Y de origen (letras)
 	ret			;50d4
 letra:		; La letra A en la casilla HL (32 columnas, fila = HL / 32): de la pagina 3 (X = (A & 0x1F) * 8, Y = 0xE032 + (A & 0xE0) / 4)
-	push de			;50d5
+	push de			;50d5   ; guarda los registros
 	push hl			;50d6
 	push bc			;50d7
 	push af			;50d8
-	ld a,l			;50d9
-	and 0e0h		;50da
-	rrc h		;50dc
+	ld a,l			;50d9   ; la casilla HL: fila (HL / 32) * 8 = Y de destino
+	and 0e0h		;50da   ; la parte de fila de L
+	rrc h		;50dc   ; HL / 4: la fila * 8
 	rra			;50de
 	rrc h		;50df
 	rra			;50e1
 	ld (0e656h),a		;50e2   ; 0xE656 orden: Y de destino
-	ld a,h			;50e5
+	ld a,h			;50e5   ; la pagina en 0xE657
 	ld (0e657h),a		;50e6
-	ld a,l			;50e9
-	and 01fh		;50ea
+	ld a,l			;50e9   ; columna * 8 = X de destino
+	and 01fh		;50ea   ; la columna
 	rlca			;50ec   ; x2
 	rlca			;50ed   ; x4
 	rlca			;50ee   ; x8
-	ld (0e654h),a		;50ef   ; 0xE654 orden: X de destino
-	pop af			;50f2
+	ld (0e654h),a		;50ef   ; X de destino
+	pop af			;50f2   ; la letra A
 	ld l,a			;50f3
-	and 0e0h		;50f4
-	rrca			;50f6
+	and 0e0h		;50f4   ; fila de la letra (A / 32) * 8 + 0xE032 = Y de origen
+	rrca			;50f6   ; / 4: la fila de la letra * 8
 	rrca			;50f7
 	ld h,a			;50f8
-	ld a,(0e032h)		;50f9   ; 0xE032 Y de las letras en la pagina 3
+	ld a,(0e032h)		;50f9   ; + la Y de las letras
 	add a,h			;50fc
 	ld (0e652h),a		;50fd   ; 0xE652 orden: Y de origen
-	ld a,l			;5100
-	and 01fh		;5101
+	ld a,l			;5100   ; columna de la letra * 8 = X de origen
+	and 01fh		;5101   ; la columna de la letra
 	rlca			;5103   ; x2
 	rlca			;5104   ; x4
 	rlca			;5105   ; x8
-	ld (0e650h),a		;5106   ; 0xE650 orden del VDP (R#32-R#46)
-	ld b,020h		;5109   ; desde R#32
+	ld (0e650h),a		;5106   ; X de origen
+	ld b,020h		;5109   ; la orden desde R#32
 	call orden_vdp		;510b   ; orden_vdp: Manda al VDP la orden de 0xE650 desde el registro B
 	pop bc			;510e
 	pop hl			;510f
@@ -2237,28 +2237,28 @@ borra_todo:		; Pantalla apagada y a cero 0xE018-0xE067 y 0xC000-0xCFFF
 	ld hl,0e018h		;5151   ; 0xE018 interrupciones anidadas
 	ld bc,00050h		;5154
 L_5157:
-	ld (hl),000h		;5157
+	ld (hl),000h		;5157   ; 0xE018 + BC a cero, byte a byte
 	inc hl			;5159
 	dec bc			;515a
-	ld a,c			;515b
+	ld a,c			;515b   ; hasta BC = 0
 	or b			;515c
 	jr nz,L_5157		;515d
-	ld hl,0c000h		;515f
+	ld hl,0c000h		;515f   ; y 0xC000-0xCFFF
 	ld bc,01000h		;5162
 L_5165:
-	ld (hl),000h		;5165
+	ld (hl),000h		;5165   ; a cero
 	inc hl			;5167
 	dec bc			;5168
-	ld a,c			;5169
+	ld a,c			;5169   ; hasta BC = 0
 	or b			;516a
 	jr nz,L_5165		;516b
-	ld hl,0c000h		;516d
+	ld hl,0c000h		;516d   ; otra vez 0xC000-0xC3FF
 	ld bc,00400h		;5170
 L_5173:
-	ld (hl),000h		;5173
+	ld (hl),000h		;5173   ; a cero
 	inc hl			;5175
 	dec bc			;5176
-	ld a,c			;5177
+	ld a,c			;5177   ; hasta BC = 0
 	or b			;5178
 	jr nz,L_5173		;5179
 quita_sprites:		; Los 8 sprites de 0xE700 fuera (Y = 0xEC), objetos a cero y pulsaciones borradas
@@ -2321,13 +2321,13 @@ L_51DF:
 	ret			;51e4
 huerfano_borra_32:		; Codigo sin llamar (ni call, ni jp, ni puntero en la ROM): borra los 32 bytes de IY y quita sus dos sprites
 	push iy		;51e5
-	pop hl			;51e7
+	pop hl			;51e7   ; HL = la ficha
 	ld b,020h		;51e8
 L_51EA:
 	ld (hl),000h		;51ea
 	inc hl			;51ec
 	djnz L_51EA		;51ed
-	ld (iy+000h),0ech		;51ef
+	ld (iy+000h),0ech		;51ef   ; sprite fuera (Y 0xEC)
 	ld (iy+010h),0ech		;51f3
 	ret			;51f7
 huerfano_cerca_y:		; Codigo sin llamar: Cy si (Y de IY - Y de IX) esta entre B y C
@@ -2338,12 +2338,12 @@ L_51FE:
 	ret c			;51ff
 	cp c			;5200
 	jr c,L_5205		;5201
-	scf			;5203
+	scf			;5203   ; Cy = 1
 	ret			;5204
 L_5205:
 	xor a			;5205
 	ret			;5206
-huerfano_cerca_x:		; Codigo sin llamar: lo mismo con la X
+huerfano_cerca_x:		; Codigo sin llamar (ni call, ni jp, ni puntero en los bancos de codigo): lo mismo con la X
 	ld a,(iy+001h)		;5207
 	sub (ix+001h)		;520a
 	jr L_51FE		;520d
@@ -2438,14 +2438,14 @@ L_52D0:
 L_52D6:
 	push bc			;52d6
 	push hl			;52d7
-	ld a,(hl)			;52d8
+	ld a,(hl)			;52d8   ; el numero de la pieza; 0: hueco
 	and a			;52d9
 	jr z,L_530B		;52da
 	cp 00bh		;52dc   ; las piezas 0x0B y 0x0C son de 512 bytes
 	jr z,L_52E9		;52de
 	cp 00ch		;52e0
 	jr z,L_52E9		;52e2
-	ld bc,00100h		;52e4
+	ld bc,00100h		;52e4   ; 256 bytes
 	jr L_52EC		;52e7
 L_52E9:
 	ld bc,00200h		;52e9
@@ -2466,12 +2466,12 @@ L_52F5:
 	pop de			;52fb
 	call 0005ch		;52fc   ; BIOS LDIRVM - Block transfers to VRAM from memory
 L_52FF:
-	ld bc,00100h		;52ff
+	ld bc,00100h		;52ff   ; siguiente sitio de la VRAM: 256 mas alla
 	add hl,bc			;5302
 	ex de,hl			;5303
 	pop hl			;5304
 	pop bc			;5305
-	inc hl			;5306
+	inc hl			;5306   ; pieza siguiente; las cuatro
 	djnz L_52D6		;5307
 	jr sprites_copia		;5309
 L_530B:
@@ -2527,13 +2527,13 @@ L_5387:
 	ld a,(iy+003h)		;5387
 	ld b,010h		;538a
 L_538C:
-	ld (hl),a			;538c
+	ld (hl),a			;538c   ; el color en las 16 lineas del sprite
 	inc hl			;538d
 	djnz L_538C		;538e
-	add iy,de		;5390
+	add iy,de		;5390   ; siguiente objeto
 	dec c			;5392
 	jr nz,L_5387		;5393
-	ld hl,0c000h		;5395
+	ld hl,0c000h		;5395   ; la tabla de colores de 0xC000 a la VRAM 0xF800 (512 bytes)
 	ld de,0f800h		;5398
 	ld bc,00200h		;539b
 	call 0005ch		;539e   ; BIOS LDIRVM - Block transfers to VRAM from memory
@@ -2691,12 +2691,12 @@ L_54DE:
 bc_3:		; Codigo saltado (ver arriba)
 	ld bc,00003h		;54e6
 copia_xy:		; X y dibujo
-	ldir		;54e9
-	inc de			;54eb
-	ld bc,0000dh		;54ec
+	ldir		;54e9   ; X y dibujo
+	inc de			;54eb   ; se salta el color
+	ld bc,0000dh		;54ec   ; el resto de la ficha (13 bytes)
 	add hl,bc			;54ef
 	pop bc			;54f0
-	djnz L_54D3		;54f1
+	djnz L_54D3		;54f1   ; los 32
 	ret			;54f3
 colores_viejo:		; Codigo sin llamar: 512 bytes de 0xC000 a la tabla de colores de los sprites (0xF800)
 	ld hl,0c000h		;54f4
@@ -2735,29 +2735,29 @@ interrupcion:		; H.KEYI: lee S#1 y S#2, mueve la partida y vuelve por su cuenta 
 	ld c,a			;5526   ; en C
 	in a,(c)		;5527   ; S#0 (borra el VBLANK)
 	ld hl,0555eh		;5529   ; R#15 = 1 y lee S#1, R#15 = 2 y lee S#2, R#15 = 0
-	outi		;552c
+	outi		;552c   ; R#15 = 1 (los dos bytes de b0:555E)
 	outi		;552e
-	in a,(c)		;5530
-	outi		;5532
+	in a,(c)		;5530   ; lee S#1
+	outi		;5532   ; R#15 = 2
 	outi		;5534
-	in a,(c)		;5536
-	outi		;5538
+	in a,(c)		;5536   ; lee S#2
+	outi		;5538   ; R#15 = 0
 	outi		;553a
 	ld b,a			;553c   ; B = S#2
 	ld a,(0e018h)		;553d   ; 0xE018: anidamiento de la interrupcion
-	inc a			;5540
+	inc a			;5540   ; una interrupcion mas dentro
 	ld (0e018h),a		;5541   ; 0xE018 interrupciones anidadas
 	call cuadro		;5544   ; cuadro: Lo de cada cuadro
 	ld a,(0e018h)		;5547   ; 0xE018 interrupciones anidadas
-	dec a			;554a
+	dec a			;554a   ; y una menos
 	ld (0e018h),a		;554b   ; 0xE018 interrupciones anidadas
 	pop ix		;554e   ; los registros que guardo la BIOS y `ei; ret` al programa
-	pop iy		;5550
+	pop iy		;5550   ; los registros guardados por la BIOS en 0x0038
 	pop af			;5552
 	pop bc			;5553
 	pop de			;5554
 	pop hl			;5555
-	exx			;5556
+	exx			;5556   ; los alternativos
 	ex af,af'			;5557
 	pop af			;5558
 	pop bc			;5559
@@ -3277,15 +3277,15 @@ L_58C5:
 	ld h,020h		;58e7
 	ld l,030h		;58e9
 L_58EB:
-	ld (iy+024h),a		;58eb
-	ld (iy+025h),h		;58ee
-	ld (iy+026h),l		;58f1
-	ld (iy+028h),c		;58f4
+	ld (iy+024h),a		;58eb   ; registro de frecuencia del canal: 0x10 + n
+	ld (iy+025h),h		;58ee   ; de tecla: 0x20 + n
+	ld (iy+026h),l		;58f1   ; de volumen: 0x30 + n
+	ld (iy+028h),c		;58f4   ; y su numero
 	inc a			;58f7
 	inc c			;58f8
 	inc h			;58f9
 	inc l			;58fa
-	add iy,de		;58fb
+	add iy,de		;58fb   ; canal siguiente (48 bytes)
 	djnz L_58EB		;58fd
 	ei			;58ff
 	pop bc			;5900
@@ -3374,14 +3374,14 @@ DATA_letreros_titulo:
 ; ===== El marcador =====
 ; ----------------------------------------------------------------------
 marcador:		; La parte de arriba (pagina 1): los cinco objetos con su numero, STAGE n, las vidas y lo que lleva el jugador
-	ld a,000h		;59af
+	ld a,000h		;59af   ; pagina 0
 	ld (0e62ch),a		;59b1
 	ld hl,08000h		;59b4   ; la pagina 1 (0x8000-0x9FFF) a 0xFF
-	ld bc,02000h		;59b7
+	ld bc,02000h		;59b7   ; 8 KB de la pagina 1 a 0xFF
 	ld a,0ffh		;59ba
 	call 0016bh		;59bc   ; BIOS BIGFIL - Same function as FILVRM (with 16-bit VRAM-address)
 	call orden_letras_98		;59bf   ; orden_letras_98: La misma con la Y de origen 0x98
-	ld a,0c0h		;59c2
+	ld a,0c0h		;59c2   ; letras de 0xC0
 	ld (0e032h),a		;59c4   ; 0xE032 Y de las letras en la pagina 3
 	ld hl,00423h		;59c7   ; b0:5A7A: la fila de "x0" de los objetos
 	ld de,05a7ah		;59ca   ; el texto
@@ -3404,7 +3404,7 @@ marcador:		; La parte de arriba (pagina 1): los cinco objetos con su numero, STA
 	ld hl,0041ah		;59fd
 	ld de,05ab0h		;5a00
 	call 09338h		;5a03   ; b02 dibujo_letras: Un dibujo de letras en la casilla HL
-	ld a,0c0h		;5a06
+	ld a,0c0h		;5a06   ; letras de 0xC0
 	ld (0e032h),a		;5a08   ; 0xE032 Y de las letras en la pagina 3
 	call orden_letras_98		;5a0b   ; orden_letras_98: La misma con la Y de origen 0x98
 	ld a,(0e019h)		;5a0e   ; "STAGE" o, en contrarreloj, el otro letrero (b0:5ADC)
@@ -3697,16 +3697,16 @@ L_5C51:
 L_5C56:
 	xor a			;5c56
 L_5C57:
-	ld (hl),a			;5c57
+	ld (hl),a			;5c57   ; la cifra alta (o espacio)
 	inc hl			;5c58
-	ld a,c			;5c59
+	ld a,c			;5c59   ; la baja
 	and 00fh		;5c5a
 	and a			;5c5c
-	jr nz,L_5C69		;5c5d
+	jr nz,L_5C69		;5c5d   ; distinta de 0: se escribe
 	ld a,(0e621h)		;5c5f   ; 0xE621 ya ha salido una cifra
 	and a			;5c62
 	jr nz,L_5C6E		;5c63
-	ld a,010h		;5c65
+	ld a,010h		;5c65   ; 0 sin cifras antes: espacio
 	jr L_5C6F		;5c67
 L_5C69:
 	ld (0e621h),a		;5c69   ; 0xE621 ya ha salido una cifra
@@ -3742,7 +3742,7 @@ fundido:		; 0xE239 = 1: la paleta baja un punto cada 8 cuadros, 8 veces (a negro
 	ld b,00fh		;5c92   ; los 15 colores de 0xE660: rojo, azul y verde - 1 sin bajar de 0
 	ld hl,0e660h		;5c94   ; 0xE660 paleta en RAM (16 x 2)
 L_5C97:
-	ld a,(hl)			;5c97
+	ld a,(hl)			;5c97   ; azul (nibble bajo) - 1 sin bajar de 0
 	and 00fh		;5c98
 	ld c,a			;5c9a
 	jr z,L_5C9F		;5c9b
@@ -3754,13 +3754,13 @@ L_5C9F:
 	jr z,L_5CA6		;5ca2
 	sub 010h		;5ca4
 L_5CA6:
-	add a,c			;5ca6
+	add a,c			;5ca6   ; rojo y azul de vuelta
 	ld (hl),a			;5ca7
 	inc hl			;5ca8
-	ld a,(hl)			;5ca9
+	ld a,(hl)			;5ca9   ; el verde
 	and 00fh		;5caa
 	jr z,L_5CB0		;5cac
-	dec a			;5cae
+	dec a			;5cae   ; - 1 sin bajar de 0
 	ld (hl),a			;5caf
 L_5CB0:
 	inc hl			;5cb0
@@ -3817,21 +3817,21 @@ L_5CF7:
 	inc h			;5d06
 L_5D07:
 	ld l,a			;5d07
-	ld e,(hl)			;5d08
+	ld e,(hl)			;5d08   ; el puntero a la lista de colores quietos
 	inc hl			;5d09
 	ld d,(hl)			;5d0a
 	ex de,hl			;5d0b
-	ld c,(hl)			;5d0c
+	ld c,(hl)			;5d0c   ; cuantos
 	inc hl			;5d0d
-	ld a,b			;5d0e
+	ld a,b			;5d0e   ; el numero de este color (16 - B)
 	neg		;5d0f
 	and 00fh		;5d11
 L_5D13:
-	cp (hl)			;5d13
+	cp (hl)			;5d13   ; esta en la lista?
 	jr z,color_quieto		;5d14
 	inc hl			;5d16
 	dec c			;5d17
-	jr nz,L_5D13		;5d18
+	jr nz,L_5D13		;5d18   ; el siguiente de la lista
 	pop de			;5d1a
 	pop hl			;5d1b
 L_5D1C:
@@ -3846,14 +3846,14 @@ L_5D1C:
 	add a,010h		;5d27
 	ld b,a			;5d29
 L_5D2A:
-	ld a,(hl)			;5d2a
+	ld a,(hl)			;5d2a   ; azul del color actual
 	and 00fh		;5d2b
 	ld c,a			;5d2d
-	ld a,(de)			;5d2e
+	ld a,(de)			;5d2e   ; y del de destino
 	and 00fh		;5d2f
 	cp c			;5d31
 	jr z,L_5D35		;5d32
-	inc a			;5d34
+	inc a			;5d34   ; si no ha llegado, + 1
 L_5D35:
 	add a,b			;5d35
 	ld (de),a			;5d36
@@ -3930,8 +3930,8 @@ rellena_vram:		; DE bytes de la VRAM HL con A (puerto 0x98)
 	ld l,a			;5d98
 	pop de			;5d99
 L_5D9A:
-	out (c),l		;5d9a
-	dec de			;5d9c
+	out (c),l		;5d9a   ; el byte A al puerto 0x98
+	dec de			;5d9c   ; DE veces
 	ld a,e			;5d9d
 	or d			;5d9e
 	jr nz,L_5D9A		;5d9f
@@ -3942,8 +3942,8 @@ copia_a_vram:		; BC bytes de HL a la VRAM DE (direccion de 17 bits: R#14 con los
 	call vram_escribir		;5da4   ; vram_escribir: Pone la direccion DE de la VRAM para escribir
 	pop de			;5da7
 L_5DA8:
-	outi		;5da8
-	dec de			;5daa
+	outi		;5da8   ; un byte de HL al puerto 0x98
+	dec de			;5daa   ; DE veces
 	ld a,d			;5dab
 	or e			;5dac
 	jr nz,L_5DA8		;5dad
@@ -3991,8 +3991,8 @@ copia_de_vram:		; BC bytes de la VRAM HL a DE (para leer)
 	dec c			;5de9
 	pop de			;5dea
 L_5DEB:
-	ini		;5deb
-	dec de			;5ded
+	ini		;5deb   ; un byte del puerto 0x98 a HL
+	dec de			;5ded   ; DE veces
 	ld a,d			;5dee
 	or e			;5def
 	jr nz,L_5DEB		;5df0
@@ -4101,10 +4101,10 @@ L_5EDD:
 	xor a			;5edd
 	ld (de),a			;5ede
 L_5EDF:
-	rlc c		;5edf
+	rlc c		;5edf   ; el segundo bit de la pareja
 	bit 7,c		;5ee1
-	jr z,L_5EE9		;5ee3
-	ld a,(de)			;5ee5
+	jr z,L_5EE9		;5ee3   ; a 1: el punto de la derecha tambien (0x0E)
+	ld a,(de)			;5ee5   ; color 0xE en el nibble bajo
 	add a,00eh		;5ee6
 	ld (de),a			;5ee8
 L_5EE9:

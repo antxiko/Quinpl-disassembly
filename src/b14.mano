@@ -236,7 +236,6 @@ F 0x7040 w12
 D 0x70F8 0x714A envolventes_tono Las envolventes de tono (punteros y pasos)
 D 0x714A 0x723C efectos Los efectos de sonido: punteros (b14:714A) y sus pistas
 D 0x723C 0x72C8 bateria_frases Las frases de bateria del OPLL (punteros y golpes)
-D 0x72C8 0x7818 canciones_fm Las canciones de MSX-MUSIC: 14 bytes cada una (seis pistas y la bateria) y sus pistas
 D 0x7818 0x8000 canciones_psg Las canciones del PSG: tres pistas cada una (b14:7818) y sus pistas
 L 0x6399 fm_frase 0xFD n nn nn: toca la frase de nn n veces (guarda la vuelta en +0x0A, +0x0B y la cuenta en +0x0C)
 L 0x6224 fm_orden Ordenes (medidas en la cadena de `cp`): 0xFF fin, 0xFE punto de vuelta, 0xFD frase n veces, 0xFC tempo, 0xFB un byte (y tres mas si no es 0), 0xF7 instrumento propio
@@ -244,3 +243,24 @@ D 0x609D 0x60B5 frecuencias_fm Los F-Number del OPLL de las doce notas (palabras
 F 0x609D w12
 L 0x7008 psg_registro_mas_1 Sin llamar: registro B + 1 = A
 L 0x7016 psg_ruido_r6 Sin llamar: R#6 (frecuencia del ruido) = A
+C 0x605D 15 - volumen general: lo que se le suma (en el OPLL, mas es mas bajo)
+C 0x6062 el volumen de la nota
+C 0x6065 tope 15 (callado)
+C 0x6069 15
+C 0x63DB 0: nada mas
+C 0x63DE si no, tres bytes que no se usan
+C 0x6416 los propios empiezan en 0x10
+C 0x6418 la tabla de instrumentos propios (b14:730E), 8 bytes cada uno
+C 0x6421 el 0x10: el primero
+C 0x66B4 fundido 1: un paso cada 0x20 cuadros
+C 0x66BA fundido 2: cada 0x80
+C 0x6B4E HL + el paso
+C 0x6B52 nibble alto: el signo y cuanto
+C 0x6B58 nibble bajo: las veces que se suma
+C 0x6B5F 0: sin cambio
+C 0x6B63 +0x18 la cantidad base
+C 0x6FE8 los registros de volumen (8, 9, 10) bajan 2 en todo; los demas tal cual
+C 0x6FF5 deja el bit de envolvente
+C 0x6FF9 2 menos sin bajar de 0
+C 0x6FFD 0
+D 0x72C8 0x7818 canciones_fm Las canciones de MSX-MUSIC: 14 bytes cada una (seis pistas y la bateria), los instrumentos propios (b14:730E, 8 bytes) y las pistas
